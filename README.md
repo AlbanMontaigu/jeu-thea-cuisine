@@ -79,5 +79,5 @@ On mange le plat : chaque tape croque une bouchée (marque de dents) là où on 
 
 `thea-kit.js` (copie de `workspace/projects/thea/thea-kit.js` côté OpenClaw) ajoute :
 - un bouton 🌈 en bas à gauche pour revenir à la liste des jeux (https://thea.montaigu.org), 2 tapes pour éviter les sorties accidentelles ;
-- un bouton 🔄 vert qui apparaît quand une nouvelle version est en ligne (vérification toutes les 60 s) ; une tape recharge le jeu ;
+- un petit bouton 🔄 discret (blanc, pastille verte, en haut à droite ; la barre du jeu se décale pour lui laisser le coin) qui apparaît quand une nouvelle version est en ligne (vérification toutes les 60 s) ; une tape recharge le jeu ;
 - un bouton plein écran (en haut à gauche sur l'accueil, à côté du 🌈 pendant une recette).

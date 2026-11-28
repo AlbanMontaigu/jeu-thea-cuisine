@@ -577,7 +577,6 @@ svg { display: block; overflow: visible; }
   #game .guide { width: 34vmin; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2.5vmin; padding: 21vmin 1vmin 16vmin 2vmin; }
   #game .bubble { max-width: 31vmin; }
   #game .bubble::before { left: 50%; bottom: -3.4vmin; transform: translateX(-50%); border-right-color: transparent; border-top-color: #ffd23f; }
-  body[data-screen="game"] .tk-upd { top: 17.5vmin; left: 9.5vmin; right: auto; bottom: auto; margin: 0; }
   /* plein écran : à côté du 🌈, sous l'ours */
   body[data-screen="game"] .tk-fs { top: auto; bottom: 2vmin; left: 14vmin; }
 }
@@ -589,6 +588,9 @@ svg { display: block; overflow: visible; }
   /* plein écran : au-dessus du 🌈, dans la bande de l'ours */
   body[data-screen="game"] .tk-fs { top: auto; bottom: 14vmin; left: 2vmin; }
 }
+
+/* 🔄 discret en haut à droite ; quand il est là, la barre du jeu se pousse pour lui laisser le coin */
+body:has(.tk-upd) .topbar { padding-right: 10vmin; }
 
 /* Barre d'étapes : 10 étapes et plus */
 .progress.lots { gap: .5vmin; padding: .8vmin 1.4vmin; }
