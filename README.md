@@ -1,12 +1,13 @@
 # La cuisine de Théa
 
 Petit jeu de cuisine pour une enfant de 3 ans, pensé pour la tablette.
-HTML / CSS / JavaScript pur : aucune installation, aucun son, aucune lecture nécessaire.
+HTML / CSS / SVG / JavaScript, animé avec GSAP (copié dans `vendor/`) : aucune installation, aucun son, aucune lecture nécessaire.
+Conçu selon le framework commun des jeux de Théa (`docs/FRAMEWORK.md`).
 
 ## Jouer
 
 - Sur ordinateur : double-clic sur `index.html`.
-- Sur tablette : héberger le dossier (par ex. GitHub Pages), ouvrir l'adresse puis « Ajouter à l'écran d'accueil ».
+- Sur tablette : https://cuisine.montaigu.org (Coolify, derrière Cloudflare Access), puis « Ajouter à l'écran d'accueil ».
   Le jeu s'ouvre alors en plein écran comme une appli et fonctionne hors ligne.
 
 ## Recettes
@@ -66,8 +67,8 @@ On mange le plat : chaque tape croque une bouchée (marque de dents) là où on 
 - L'ours et sa carte ont leur bande à eux (à gauche en paysage, en bas en portrait) ; le jeu est dans `#stage` uniquement.
 - Les boutons du kit (🌈, 🔄, plein écran) ont leurs coins réservés, placés par écran dans `style.css` (`body[data-screen=…]`).
 - Chaque étape range ses éléments selon la taille réelle de la scène (`stageSize()`, `share()` dans `steps.js`).
-- Partie complète : `node tools/play-check.js [--only sables,carottes] [--size 1280x800]` joue chaque recette du début à la fin (tapes, glissés, tours), vérifie qu'aucune étape ne bloque, que le four froid refuse le plat et qu'en versant le bol est au-dessus et devant ; dernière ligne `VERDICT: OK|FAIL`.
-- Contrôle : `npm i playwright-core` puis `node tools/overlap-check.js [--shots DIR]` : accueil, chaque étape de chaque recette et écran de fin, sur 6 tailles de tablette/téléphone ; dernière ligne `VERDICT: OK|FAIL`. À relancer après chaque ajout de recette ou de geste.
+- Partie complète : `node tools/play-check.js [--only sables,carottes] [--size 1280x800]` joue chaque recette du début à la fin (tapes, glissés, tours), vérifie qu'aucune étape ne bloque, que le four froid refuse le plat et qu'en versant le bol est au-dessus et devant ; dernière ligne `VERDICT: OK|FAIL`. Il tape un objet une fois arrivé à sa place (fin de ses transitions CSS).
+- Contrôle : `npm i playwright-core` puis `node tools/overlap-check.js [--shots DIR]` : accueil, chaque étape de chaque recette et écran de fin, sur 6 tailles de tablette/téléphone ; dernière ligne `VERDICT: OK|FAIL`. À relancer après chaque ajout de recette ou de geste. Les apparitions et rebonds GSAP (`data: 'pop'`) sont terminés d'un coup avant chaque mesure.
 
 ## Comment l'enfant est guidée (sans texte ni voix)
 
@@ -87,17 +88,26 @@ On mange le plat : chaque tape croque une bouchée (marque de dents) là où on 
 
 ## Fichiers
 
-- `index.html`, `style.css` : page et décor
+- `index.html`, `style.css` : page, mise en page et décor (le CSS n'anime que le décor)
 - `art.js` : tous les dessins (SVG style livre d'enfant)
 - `recipes.js` : les recettes
-- `steps.js` : le fonctionnement de chaque étape (ajouter, couper, mélanger, verser, cuire, décorer, façonner, étaler, brochettes)
-- `gestes.js` : les gestes avancés (casser, râper, presser, emporte-pièce, sucre glace)
-- `game.js` : écrans, plat, repères visuels, glisser-déposer
+- `game.js` : moteur — écrans, plat, l'ours et les aides, effets, et les briques GSAP communes (portée d'étape, glisser-déposer, vols)
+- `steps.js` : positions, gestes communs (étagère, frotter, tourner) et étapes de base (ajouter, couper, mélanger, verser, cuire, décorer)
+- `gestes.js` : gestes de préparation (façonner, rouleau, étaler, brochettes, casser, râper, presser, emporte-pièce, sucre glace)
+- `vendor/` : GSAP 3.15.1 (cœur, Draggable, MotionPathPlugin) et canvas-confetti 1.9.4, copiés pour marcher hors ligne et derrière Cloudflare Access
 - `manifest.json`, `sw.js`, `icons/` : mode appli tablette et hors ligne
+- `tools/` : tests automatiques (partie complète, chevauchements)
+
+## Animations (GSAP)
+
+- Tout ce qui réagit à l'enfant est animé par GSAP : prendre/glisser un ingrédient (Draggable), vols en arc (MotionPath), verser, retourner la crêpe, la main qui montre le geste, les étoiles, la cuisson (une animation de 0 à 1 qu'on met en pause pour retourner la crêpe).
+- Chaque étape a sa portée (`gsap.context`) : en changeant d'étape tout s'arrête net, aucune minuterie ne déborde sur l'étape suivante.
+- Mélanger et presser : on tourne autour du bol (Draggable « rotation » sur un pivot invisible). Rouler, étaler, râper, tamiser : l'outil suit le doigt (Draggable sur toute la scène).
+- La fête de fin : confettis canvas-confetti.
 
 ## Kit commun des jeux de Théa
 
-`thea-kit.js` (copie de `workspace/projects/thea/thea-kit.js` côté OpenClaw) ajoute :
+`thea-kit.js` (copie du kit dont la source est dans le dépôt `jeux-thea` ; ne pas la modifier ici) ajoute :
 - un bouton 🌈 en bas à gauche pour revenir à la liste des jeux (https://thea.montaigu.org), 2 tapes pour éviter les sorties accidentelles ;
 - un petit bouton 🔄 discret (blanc, pastille verte, en haut à droite ; la barre du jeu se décale pour lui laisser le coin) qui apparaît quand une nouvelle version est en ligne (vérification toutes les 60 s) ; une tape recharge le jeu ;
 - un bouton plein écran (en haut à gauche sur l'accueil, à côté du 🌈 pendant une recette).

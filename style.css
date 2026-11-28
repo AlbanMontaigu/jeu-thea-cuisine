@@ -1,3 +1,9 @@
+/* La cuisine de Théa — mise en page.
+   Le CSS ne fait bouger que le décor (soleil, nuages, titres qui se balancent, flammes, pulsations d'appel).
+   Tout ce qui réagit à l'enfant est animé par GSAP (game.js, steps.js, gestes.js) : ne pas remettre ici
+   d'animation ni de transition sur `transform` pour ces éléments, les deux se battraient (FRAMEWORK § 6.9).
+   Jamais un bouton sur le jeu : contrôle automatique node tools/overlap-check.js. */
+
 /* ===== Base ===== */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
@@ -9,7 +15,12 @@ html, body {
 }
 button { font: inherit; border: none; cursor: pointer; touch-action: none; }
 img, * { -webkit-user-drag: none; }
+svg { display: block; overflow: visible; }
 .hidden { display: none !important; }
+
+@keyframes bob { 50% { transform: translateY(-1.2vmin) rotate(-2deg); } }
+@keyframes pop-in { from { transform: scale(0); } 70% { transform: scale(1.1); } }
+@keyframes wobble { 25% { transform: rotate(-6deg) scale(1.04); } 75% { transform: rotate(6deg) scale(1.04); } }
 
 /* ===== Décor ===== */
 #decor { position: fixed; inset: 0; z-index: 0; overflow: hidden;
@@ -60,7 +71,6 @@ img, * { -webkit-user-drag: none; }
   position: absolute; left: 0; right: 0; bottom: 0; height: 5vh;
   background: repeating-conic-gradient(#fff 0 25%, #ff9fbf 0 50%) 0 0 / 5vh 5vh;
 }
-
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes drift { to { transform: translateX(140vw); } }
 
@@ -68,68 +78,158 @@ img, * { -webkit-user-drag: none; }
 .screen { position: fixed; inset: 0; z-index: 1; display: none; flex-direction: column; align-items: center; }
 .screen.active { display: flex; }
 
-/* Accueil */
+/* ===== Accueil : la liste défile entre deux gouttières où vivent 🌈 (gauche) et 🔄 (droite) ;
+   le coin haut-gauche est au bouton plein écran ===== */
 .title {
-  margin: 9vh 0 3vh; font-size: 9vmin; text-align: center; line-height: 1.1;
+  flex: none; margin: 5vh 13vmin 2vh; font-size: 9vmin; text-align: center; line-height: 1.1;
   color: #ff5c93; text-shadow: 0 .6vmin 0 #fff, 0 1.2vmin 0 #ffb3cd;
 }
 .title span { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
 .title span:nth-child(2) { animation-delay: .2s; color: #ff9f1c; }
 .title span:nth-child(3) { animation-delay: .4s; color: #2ec4b6; }
 .title span:nth-child(4) { animation-delay: .6s; color: #8e6bff; }
-@keyframes bob { 50% { transform: translateY(-1.2vmin) rotate(-2deg); } }
 
 .recipe-list {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 4vmin;
-  padding: 2vmin 4vmin; max-width: 140vmin;
+  flex: 1; min-height: 0; width: calc(100% - 40vmin); max-width: 150vmin; margin: 0 20vmin;
+  display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 3vmin;
+  overflow-y: auto; overflow-x: hidden; padding: 3vmin 1vmin 5vmin;
+  touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none;
 }
+.recipe-list::-webkit-scrollbar { display: none; }
+/* chaque carte montre le plat fini ; toque = recette plus dure */
 .recipe-card {
-  width: 30vmin; height: 34vmin; border-radius: 6vmin; background: #fff;
+  flex: none; width: 23vmin; height: 27vmin; border-radius: 5vmin; background: #fff;
   box-shadow: 0 1.6vmin 0 var(--c, #ff8fb1), 0 2.4vmin 3vmin rgba(0,0,0,.15);
   border: 1vmin solid var(--c, #ff8fb1);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  position: relative; transition: transform .15s;
+  position: relative; transition: transform .15s; touch-action: pan-y;
   animation: pop-in .5s backwards;
 }
 .recipe-card:active { transform: translateY(1.2vmin) scale(.97); box-shadow: 0 .4vmin 0 var(--c); }
-.recipe-card .emoji { font-size: 17vmin; line-height: 1; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.1)); }
-.recipe-card .name { font-size: 4.2vmin; font-weight: bold; color: #555; margin-top: 1.5vmin; }
-.recipe-card .stars { position: absolute; top: -3vmin; right: -2vmin; font-size: 6vmin; }
-@keyframes pop-in { from { transform: scale(0); } 70% { transform: scale(1.1); } }
+.recipe-card .dish { position: relative; margin-bottom: 1vmin; }
+.recipe-card .name { font-size: 3.4vmin; font-weight: bold; color: #555; margin-top: .6vmin; text-align: center; line-height: 1.1; }
+.recipe-card .stars { position: absolute; top: -3vmin; right: -2vmin; width: 8vmin; height: 8vmin; }
+.recipe-card .stars svg { width: 100%; height: 100%; }
+.recipe-card .level { position: absolute; top: -3vmin; left: -2vmin; width: 8vmin; height: 8vmin; transform: rotate(-15deg); }
+.recipe-card .level svg { width: 100%; height: 100%; filter: drop-shadow(0 .5vmin 0 rgba(0,0,0,.15)); }
+.recipe-card .level.two { width: 13vmin; display: flex; left: -3vmin; }
+.recipe-card .level.two svg { width: 50%; }
 
-/* ===== Jeu ===== */
+/* ===== Jeu : barre du haut ===== */
 .topbar {
   width: 100%; display: flex; align-items: center; justify-content: space-between;
   padding: max(2vmin, env(safe-area-inset-top)) 3vmin 0;
 }
+/* 🔄 discret en haut à droite ; quand il est là, la barre se pousse pour lui laisser le coin */
+body:has(.tk-upd) .topbar { padding-right: 10vmin; }
 .round-btn {
-  width: 12vmin; height: 12vmin; border-radius: 50%; font-size: 6vmin; background: #fff;
+  position: relative; width: 12vmin; height: 12vmin; border-radius: 50%; font-size: 6vmin; background: #fff;
   box-shadow: 0 .8vmin 0 #ffb3cd; border: .6vmin solid #ff8fb1;
 }
 .round-btn:active { transform: translateY(.6vmin); box-shadow: none; }
-.progress { display: flex; gap: 1.6vmin; background: rgba(255,255,255,.8); padding: 1.6vmin 3vmin; border-radius: 10vmin; }
-.progress .dot { width: 4vmin; height: 4vmin; border-radius: 50%; background: #eee; border: .5vmin solid #ddd; transition: all .3s; }
-.progress .dot.done { background: #9be38a; border-color: #5cc44a; }
-.progress .dot.current { background: #ffd23f; border-color: #ff9f1c; transform: scale(1.35); }
+/* maison « armée » : une 2e tape pour quitter */
+.round-btn.armed { background: #ffe066; border-color: #ff9f1c; animation: wobble .4s 2; }
+.round-btn.armed::after { content: "?"; position: absolute; margin: -2vmin 0 0 1vmin; font-size: 5vmin; color: #ff9f1c; font-weight: bold; }
+#btn-help svg { width: 65%; height: 65%; margin: auto; }
+/* bouton d'aide qui bouge quand l'enfant ne fait rien */
+#btn-help.nudge { animation: nudge 1.4s ease-in-out infinite; border-color: #ff9f1c; box-shadow: 0 0 0 1vmin #ffd23f, 0 .8vmin 0 #ffb3cd; }
+@keyframes nudge { 0%, 60%, 100% { transform: none; } 10% { transform: rotate(-14deg) scale(1.15); } 20% { transform: rotate(14deg) scale(1.15); } 30% { transform: rotate(-10deg) scale(1.1); } 40% { transform: rotate(8deg); } }
 
-.stage { position: relative; flex: 1; width: 100%; }
+/* barre de progression : un dessin par étape */
+.progress { display: flex; align-items: center; gap: 1.2vmin; background: rgba(255,255,255,.8); padding: 1vmin 2vmin; border-radius: 10vmin; }
+.pstep { position: relative; width: 7vmin; height: 7vmin; border-radius: 50%; background: #fff; border: .5vmin solid #eee; padding: .9vmin; opacity: .45; transition: all .3s; }
+.pstep svg { width: 100%; height: 100%; }
+.pstep .tick { position: absolute; right: -1vmin; bottom: -1vmin; width: 3.6vmin; height: 3.6vmin; display: none; padding: 0; }
+.pstep.done { opacity: 1; border-color: #9be38a; }
+.pstep.done .tick { display: block; }
+.pstep.current { opacity: 1; transform: scale(1.4); border-color: #ff9f1c; box-shadow: 0 0 0 .6vmin #ffd23f; margin: 0 1.4vmin; }
+.progress.many { gap: .7vmin; padding: 1vmin 1.6vmin; }
+.progress.many .pstep { width: 5.6vmin; height: 5.6vmin; padding: .7vmin; }
+.progress.many .pstep.current { margin: 0 1vmin; }
+.progress.lots { gap: .5vmin; padding: .8vmin 1.4vmin; }
+.progress.lots .pstep { width: 4.6vmin; height: 4.6vmin; padding: .5vmin; border-width: .4vmin; }
+.progress.lots .pstep.current { margin: 0 .9vmin; }
+.progress.lots .pstep .tick { width: 2.8vmin; height: 2.8vmin; }
+
+/* ===== Zones réservées : jamais un bouton sur un élément de jeu =====
+   L'ours et sa carte ont leur bande (gauche en paysage, bas en portrait) ; les boutons 🌈 (bas-gauche)
+   et 🔄 (haut-droite) ont leurs coins ; la scène (#stage) ne contient que le jeu, rangé selon sa taille. */
+#game .play { flex: 1; width: 100%; min-height: 0; display: flex; }
+.stage { position: relative; flex: 1; width: 100%; min-width: 0; min-height: 0; }
+
+/* L'ours et sa carte-image */
+.guide { position: relative; z-index: 5; flex: none; display: flex; pointer-events: none; }
+.guide-char { position: relative; width: 17vmin; height: 17vmin; animation: bob 2s ease-in-out infinite; }
+.guide-char svg { width: 100%; height: 100%; }
+.bubble {
+  position: relative; margin: 0; background: #fff; border-radius: 4vmin; padding: 1.2vmin 2vmin;
+  font-size: 3vmin; color: #444; box-shadow: 0 1vmin 0 rgba(0,0,0,.1); border: .6vmin solid #ffd23f;
+}
+.bubble::before { content: ""; position: absolute; left: -3.2vmin; bottom: 2vmin; border: 1.6vmin solid transparent; border-right-color: #ffd23f; }
+.bubble:empty { display: none; }
+.card-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.2vmin; }
+.card-row.small { gap: .8vmin; }
+.card-art { width: 9vmin; height: 9vmin; border-radius: 50%; transition: transform .25s, opacity .25s; }
+.card-art svg { width: 100%; height: 100%; }
+.card-row.small .card-art { width: 6.5vmin; height: 6.5vmin; }
+.card-arrow { width: 5vmin; height: 5vmin; opacity: .8; }
+/* motif long (brochettes) : le prochain fruit est entouré */
+.card-art.done { opacity: .3; }
+.card-art.next { transform: scale(1.3); background: #fff3c4; box-shadow: 0 0 0 .5vmin #ffd23f; }
+.card-dots { display: flex; flex-direction: column; flex-wrap: wrap; max-height: 12vmin; gap: .8vmin; margin-left: 1vmin; }
+.card-dots span { width: 3vmin; height: 3vmin; border-radius: 50%; border: .5vmin solid #5b3a29; background: #fff; transition: background .3s, transform .3s; }
+.card-dots span.on { background: #6ad35a; transform: scale(1.2); }
+.card-label { font-size: 2.6vmin; color: #8a7060; text-align: center; margin-top: .6vmin; }
+
+@media (orientation: landscape) {
+  #game .play { flex-direction: row; }
+  /* bande de gauche : [place du 🔄] [carte] [ours] [place du 🌈] */
+  .guide { width: 34vmin; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2.5vmin; padding: 21vmin 1vmin 16vmin 2vmin; }
+  .bubble { max-width: 31vmin; }
+  .bubble::before { left: 50%; bottom: -3.4vmin; transform: translateX(-50%); border-right-color: transparent; border-top-color: #ffd23f; }
+  /* plein écran : à côté du 🌈, sous l'ours */
+  body[data-screen="game"] .tk-fs { top: auto; bottom: 2vmin; left: 14vmin; }
+}
+@media (orientation: portrait) {
+  #game .play { flex-direction: column; }
+  /* bande du bas : [place du 🌈] [ours] [carte] ... [place du 🔄] */
+  .guide { order: 2; height: 30vmin; flex-direction: row; align-items: flex-end; gap: 1.5vmin; padding: 1vmin 19vmin 2vmin 13vmin; }
+  .bubble { margin-bottom: 5vmin; max-width: 50vmin; }
+  /* plein écran : au-dessus du 🌈, dans la bande de l'ours */
+  body[data-screen="game"] .tk-fs { top: auto; bottom: 14vmin; left: 2vmin; }
+}
+
+/* ===== Aides : cible qui pulse, flèche, main qui montre le geste ===== */
+.drop-target { outline: 1vmin dashed #ff9f1c; outline-offset: 1.5vmin; animation: target-pulse 1.2s ease-in-out infinite; }
+@keyframes target-pulse { 50% { outline-offset: 3.5vmin; outline-color: #ffd23f; } }
+#cue { position: fixed; inset: 0; z-index: 35; pointer-events: none; }
+#cue svg { width: 100%; height: 100%; }
+.cue-path { fill: none; stroke: #ff9f1c; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 2 18; animation: cue-flow .6s linear infinite; filter: drop-shadow(0 0 3px #fff); }
+@keyframes cue-flow { to { stroke-dashoffset: -20; } }
+/* la main est placée par GSAP (x, y) ; le bout du doigt = le point visé */
+.hand {
+  position: fixed; left: 0; top: 0; z-index: 70; width: 12vmin; height: 12vmin; margin: -.8vmin 0 0 -5.2vmin;
+  pointer-events: none; filter: drop-shadow(0 1vmin 1vmin rgba(0,0,0,.3));
+}
+.hand svg { width: 100%; height: 100%; }
 
 /* ===== Plats ===== */
 .dish {
   position: absolute; width: var(--size, 46vmin); height: var(--size, 46vmin);
-  border-radius: 50%; transition: transform .5s cubic-bezier(.3,1.6,.5,1), left .6s, top .6s;
-  font-size: calc(var(--size, 46vmin) / 7);
+  border-radius: 50%; transition: left .6s, top .6s;
 }
 .dish .fill {
-  position: absolute; inset: 14%; border-radius: 50%; background: var(--fill, transparent);
-  transform: scale(var(--fs, 0)); transition: transform .6s cubic-bezier(.3,1.5,.5,1), background 1s, filter 1s;
-  box-shadow: inset 0 -1.2vmin 0 rgba(0,0,0,.08), inset 0 1vmin 0 rgba(255,255,255,.35);
+  position: absolute; inset: 14%; border-radius: 50%;
+  transform: scale(var(--fs, 0)); transition: transform .6s cubic-bezier(.3,1.5,.5,1), filter 1s;
 }
+.dish .fill svg { width: 100%; height: 100%; }
 .dish .items { position: absolute; inset: 0; }
 .dish .it {
-  position: absolute; transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(var(--s, 1));
-  transition: left .5s, top .5s, opacity .5s, transform .5s; line-height: 1;
+  position: absolute; width: calc(var(--size, 46vmin) * .22); height: calc(var(--size, 46vmin) * .22);
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(var(--s, 1));
+  transition: left .5s, top .5s, opacity .5s, transform .5s;
 }
+.dish .it svg { width: 100%; height: 100%; filter: drop-shadow(0 .4vmin 0 rgba(0,0,0,.15)); }
 .dish.bowl {
   background: radial-gradient(circle, #fff 0 52%, #ffe3ee 70%);
   border: calc(var(--size) * .07) solid #ff8fb1;
@@ -153,371 +253,6 @@ img, * { -webkit-user-drag: none; }
   background: radial-gradient(circle, #fff 0 58%, #eaf6ff 62%, #fff 66%, #dff0ff);
   box-shadow: 0 1.4vmin 0 #b5dcf5, 0 2.5vmin 3vmin rgba(0,0,0,.2);
 }
-.dish.plate .fill, .dish.pan .fill, .dish.mold .fill { inset: 10%; }
-.dish.cooked .fill { filter: saturate(1.2) brightness(.92); }
-.dish.target-hover { transform: scale(1.08); }
-.dish.wobble { animation: wobble .5s; }
-@keyframes wobble { 25% { transform: rotate(-6deg) scale(1.04); } 75% { transform: rotate(6deg) scale(1.04); } }
-
-/* ===== Étagère et ingrédients ===== */
-.shelf {
-  position: absolute; left: 50%; top: 2vmin; transform: translateX(-50%);
-  display: flex; gap: 3vmin; padding: 2vmin 4vmin 3vmin; min-width: 40vmin; justify-content: center;
-  background: linear-gradient(transparent 82%, #c98a50 82%, #b5733b);
-  border-radius: 0 0 2vmin 2vmin;
-}
-.ingredient {
-  position: relative; width: 17vmin; height: 17vmin; font-size: 12vmin; line-height: 17vmin; text-align: center;
-  background: rgba(255,255,255,.85); border-radius: 4vmin; border: .7vmin solid #fff;
-  box-shadow: 0 1vmin 0 rgba(0,0,0,.12); touch-action: none; animation: pop-in .4s backwards;
-}
-.ingredient.dragging { z-index: 50; transition: none; transform: scale(1.2); box-shadow: 0 3vmin 3vmin rgba(0,0,0,.25); background: transparent; border-color: transparent; }
-.ingredient.used { visibility: hidden; }
-.glow { animation: glow 1.2s ease-in-out infinite; }
-@keyframes glow { 50% { box-shadow: 0 0 0 1.5vmin rgba(255,210,63,.8), 0 0 4vmin 2vmin rgba(255,210,63,.6); } }
-
-.flyer { position: fixed; z-index: 60; pointer-events: none; line-height: 1; transform: translate(-50%, -50%); }
-
-/* Compteur (1, 2, 3...) */
-.counter-badge {
-  position: absolute; left: 50%; transform: translateX(-50%); bottom: 2vmin;
-  font-size: 7vmin; font-weight: bold; color: #fff; background: #ff8fb1;
-  padding: .5vmin 4vmin; border-radius: 10vmin; box-shadow: 0 .8vmin 0 #e86b97;
-}
-
-/* ===== Cuillère (mélanger) ===== */
-.spoon {
-  position: absolute; font-size: 14vmin; pointer-events: none; z-index: 5; line-height: 1;
-  transform: translate(-30%, -80%) rotate(-20deg);
-  filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.2));
-}
-.mix-meter {
-  position: absolute; left: 50%; transform: translateX(-50%); bottom: 3vmin;
-  width: 50vmin; height: 5vmin; background: #fff; border-radius: 5vmin; border: .7vmin solid #ff8fb1; overflow: hidden;
-}
-.mix-meter .bar { height: 100%; width: 0; background: repeating-linear-gradient(45deg, #ffd23f 0 3vmin, #ffb703 3vmin 6vmin); transition: width .2s; }
-
-/* ===== Planche à découper ===== */
-.board {
-  position: absolute; width: 44vmin; height: 32vmin; border-radius: 4vmin;
-  background: repeating-linear-gradient(0deg, #e9b77c 0 2vmin, #e3ad6f 2vmin 4vmin);
-  box-shadow: 0 1.4vmin 0 #b9814a, 0 2.5vmin 3vmin rgba(0,0,0,.2);
-  display: flex; align-items: center; justify-content: center;
-}
-.board::after { content: ""; position: absolute; right: -5vmin; top: 12vmin; width: 6vmin; height: 8vmin; background: #e3ad6f; border-radius: 0 3vmin 3vmin 0; }
-.board .fruit { font-size: 20vmin; transition: transform .2s; line-height: 1; }
-.board .fruit.chop { animation: chop .25s; }
-@keyframes chop { 40% { transform: scale(.85, 1.1) rotate(-5deg); } }
-.knife {
-  position: absolute; font-size: 14vmin; pointer-events: none; z-index: 5; top: -10vmin; right: 2vmin;
-  transform-origin: 80% 80%; line-height: 1;
-}
-.knife.cut { animation: cut .25s; }
-@keyframes cut { 50% { transform: translate(-8vmin, 12vmin) rotate(-25deg); } }
-
-/* ===== Four ===== */
-.oven {
-  position: absolute; width: 50vmin; height: 52vmin; border-radius: 5vmin;
-  background: linear-gradient(#ff8fb1, #ff6f9c); box-shadow: 0 1.5vmin 0 #d94c7a, 0 3vmin 3vmin rgba(0,0,0,.2);
-}
-.oven .knobs { position: absolute; top: 2.5vmin; left: 0; right: 0; display: flex; justify-content: center; gap: 4vmin; }
-.oven .knobs span { width: 6vmin; height: 6vmin; border-radius: 50%; background: #fff; box-shadow: inset 0 -.8vmin 0 #ddd; transition: transform .5s; }
-.oven.on .knobs span { transform: rotate(120deg); }
-.oven .knobs span::after { content: ""; display: block; width: 1vmin; height: 3vmin; margin: .6vmin auto; background: #ff6f9c; border-radius: 1vmin; }
-.oven .door {
-  position: absolute; left: 4vmin; right: 4vmin; top: 12vmin; bottom: 4vmin; border-radius: 3vmin;
-  background: #fff; padding: 3vmin; box-shadow: inset 0 -1vmin 0 #eee;
-}
-.oven .glass {
-  width: 100%; height: 100%; border-radius: 2vmin; background: #2b2233; position: relative; overflow: hidden;
-  transition: background 1s, box-shadow 1s;
-}
-.oven.on .glass { background: radial-gradient(circle at 50% 80%, #ffb347, #ff6a00 60%, #b3360a); box-shadow: inset 0 0 4vmin #ffdd88; }
-.oven .glass .inside { position: absolute; left: 50%; top: 50%; }
-.oven .handle { position: absolute; top: 1vmin; left: 8vmin; right: 8vmin; height: 2.4vmin; background: #ffd6e4; border-radius: 2vmin; }
-
-/* ===== Plaque de cuisson ===== */
-.stove {
-  position: absolute; width: 56vmin; height: 44vmin; border-radius: 5vmin;
-  background: linear-gradient(#7ed4ff, #4fb8ee); box-shadow: 0 1.5vmin 0 #2f94c9, 0 3vmin 3vmin rgba(0,0,0,.2);
-}
-.stove .burner {
-  position: absolute; left: 50%; top: 50%; width: 34vmin; height: 34vmin; transform: translate(-50%, -50%);
-  border-radius: 50%; background: radial-gradient(circle, #333 0 20%, #555 21% 30%, #333 31% 45%, #555 46% 55%, #2a2a2a 56%);
-  transition: box-shadow .6s;
-}
-.stove.on .burner { box-shadow: 0 0 0 1.5vmin #ff7b00, 0 0 5vmin 2vmin #ffb347; }
-.stove .knob { position: absolute; right: 2.5vmin; bottom: 2.5vmin; width: 7vmin; height: 7vmin; border-radius: 50%; background: #fff; box-shadow: inset 0 -.8vmin 0 #ddd; transition: transform .5s; }
-.stove .knob::after { content: ""; display: block; width: 1.2vmin; height: 3.4vmin; margin: .6vmin auto; background: #2f94c9; border-radius: 1vmin; }
-.stove.on .knob { transform: rotate(120deg); }
-
-/* Minuteur */
-.timer {
-  position: absolute; width: 16vmin; height: 16vmin; border-radius: 50%;
-  background: conic-gradient(#ffd23f calc(var(--p, 0) * 1%), #fff 0);
-  border: 1vmin solid #ff9f1c; display: flex; align-items: center; justify-content: center; font-size: 8vmin;
-  box-shadow: 0 1vmin 0 rgba(0,0,0,.15);
-}
-.steam { position: absolute; font-size: 7vmin; opacity: 0; animation: steam 2s ease-out infinite; pointer-events: none; }
-@keyframes steam { 0% { opacity: 0; transform: translateY(0) scale(.6); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-12vmin) scale(1.3); } }
-
-/* ===== Décoration ===== */
-.tray {
-  position: absolute; left: 50%; bottom: 2vmin; transform: translateX(-50%);
-  display: flex; gap: 2.5vmin; padding: 2vmin 3vmin; background: rgba(255,255,255,.85); border-radius: 6vmin;
-  border: .8vmin solid #fff; box-shadow: 0 1vmin 0 rgba(0,0,0,.1);
-}
-.tray .ingredient { width: 14vmin; height: 14vmin; font-size: 10vmin; line-height: 14vmin; }
-
-.big-btn {
-  width: 22vmin; height: 22vmin; border-radius: 50%; font-size: 11vmin; color: #fff;
-  box-shadow: 0 1.5vmin 0 rgba(0,0,0,.2); animation: pop-in .4s backwards;
-}
-.big-btn:active { transform: translateY(1vmin); box-shadow: 0 .5vmin 0 rgba(0,0,0,.2); }
-.big-btn.green { background: #6ad35a; border: 1vmin solid #b9f0ad; }
-.big-btn.blue { background: #4fb8ee; border: 1vmin solid #bfe8ff; }
-.done-btn { position: absolute; right: 4vmin; bottom: 4vmin; z-index: 10; }
-
-/* ===== Guide ===== */
-.guide {
-  position: fixed; left: 2vmin; bottom: 2vmin; z-index: 40; display: flex; align-items: flex-end; gap: 1vmin;
-  pointer-events: none; max-width: 60vw;
-}
-.guide-char { position: relative; font-size: 15vmin; line-height: 1; animation: bob 2s ease-in-out infinite; }
-.guide.talking .guide-char { animation: talk .3s ease-in-out infinite alternate; }
-@keyframes talk { to { transform: translateY(-1vmin) rotate(-4deg); } }
-.toque {
-  position: absolute; left: 50%; top: -5.5vmin; transform: translateX(-50%); width: 10vmin; height: 7vmin;
-  background: #fff; border-radius: 5vmin 5vmin 1vmin 1vmin; box-shadow: 0 .6vmin 0 #ddd;
-}
-.toque::before, .toque::after { content: ""; position: absolute; top: -2.5vmin; width: 5.5vmin; height: 5.5vmin; background: #fff; border-radius: 50%; }
-.toque::before { left: -1vmin; } .toque::after { right: -1vmin; }
-.bubble {
-  position: relative; margin-bottom: 9vmin; background: #fff; border-radius: 4vmin; padding: 2vmin 3vmin;
-  font-size: 3vmin; color: #444; box-shadow: 0 1vmin 0 rgba(0,0,0,.1); max-width: 34vmin;
-  border: .6vmin solid #ffd23f; animation: pop-in .3s;
-}
-.bubble::before { content: ""; position: absolute; left: -3.2vmin; bottom: 2vmin; border: 1.6vmin solid transparent; border-right-color: #ffd23f; }
-.bubble:empty { display: none; }
-
-/* Main qui montre */
-.hand {
-  position: fixed; z-index: 70; font-size: 12vmin; pointer-events: none; line-height: 1;
-  filter: drop-shadow(0 1vmin 1vmin rgba(0,0,0,.3));
-  margin: -2vmin 0 0 -4vmin;
-  transition: left .9s ease-in-out, top .9s ease-in-out;
-  animation: tap .8s ease-in-out infinite;
-}
-@keyframes tap { 50% { transform: scale(.85) translateY(1vmin); } }
-
-/* ===== Fin ===== */
-.end-title { margin: 3vh 0 0; font-size: 9vmin; color: #ff5c93; text-shadow: 0 .8vmin 0 #fff, 0 1.6vmin 0 #ffb3cd; animation: bob 1.6s infinite; text-align: center; }
-.end-dish { position: relative; width: 40vmin; height: 40vmin; margin: 2vmin 0 3vmin; }
-.end-dish .dish { left: 0; top: 0; cursor: pointer; }
-.end-stars { font-size: 7vmin; letter-spacing: 1vmin; }
-.end-stars span { display: inline-block; animation: pop-in .5s backwards; }
-.end-buttons { display: flex; gap: 6vmin; margin-top: 2vmin; }
-
-/* ===== Effets ===== */
-#fx { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
-.spark { position: absolute; font-size: 6vmin; animation: spark .9s ease-out forwards; transform: translate(-50%, -50%); }
-@keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.3) rotate(180deg); opacity: 0; } }
-.confetti { position: absolute; top: -4vmin; width: 2vmin; height: 3vmin; border-radius: .5vmin; animation: fall linear forwards; }
-@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
-.big-word {
-  position: fixed; left: 50%; top: 40%; z-index: 85; transform: translate(-50%, -50%); font-size: 14vmin; font-weight: bold;
-  color: #ff9f1c; text-shadow: 0 1vmin 0 #fff, 0 2vmin 0 #ffd23f; pointer-events: none; animation: word 1.2s forwards; white-space: nowrap;
-}
-@keyframes word { 0% { transform: translate(-50%, -50%) scale(0); } 25% { transform: translate(-50%, -50%) scale(1.2); } 40% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%) scale(1); } }
-
-.corner-btn {
-  position: fixed; left: 1vmin; top: 1vmin; z-index: 90; width: 7vmin; height: 7vmin; border-radius: 50%;
-  background: rgba(255,255,255,.7); font-size: 3.5vmin; color: #888; display: none;
-}
-.corner-btn.right { left: auto; right: 1vmin; }
-#home.active ~ .corner-btn { display: block; }
-
-/* Sauce (pizza) et porte du four */
-.dish .fill.sauce { inset: 20%; box-shadow: none; }
-.oven .door { transition: transform .5s; transform-origin: bottom; }
-.oven.open .door { transform: perspective(60vmin) rotateX(-70deg); }
-.flames { position: absolute; left: 50%; top: 88%; transform: translate(-50%, -50%); font-size: 6vmin; opacity: 0; transition: opacity .5s; white-space: nowrap; }
-.stove.on .flames { opacity: 1; animation: flicker .3s infinite alternate; }
-@keyframes flicker { to { transform: translate(-50%, -54%) scale(1.08); } }
-#end .big-btn { width: 17vmin; height: 17vmin; font-size: 8vmin; }
-#end.active ~ .guide .bubble { display: none; }
-
-/* Tablette tenue en portrait : on remonte le plateau au-dessus de l'ours */
-@media (orientation: portrait) {
-  .tray { bottom: 26vmin; }
-  .done-btn { bottom: 50vmin; right: 3vmin; }
-  .mix-meter { bottom: 26vmin; }
-}
-
-/* Tablette : zones sûres (encoche, barre d'accueil) et bouton maison "armé" */
-.guide { left: max(2vmin, env(safe-area-inset-left)); bottom: max(2vmin, env(safe-area-inset-bottom)); }
-.corner-btn { top: max(1vmin, env(safe-area-inset-top)); }
-.round-btn.armed { background: #ffe066; border-color: #ff9f1c; animation: wobble .4s 2; }
-.round-btn.armed::after { content: "?"; position: absolute; margin: -2vmin 0 0 1vmin; font-size: 5vmin; color: #ff9f1c; font-weight: bold; }
-.round-btn { position: relative; }
-
-/* =====================================================================
-   Version dessinée : repères visuels (plus d'audio)
-   ===================================================================== */
-svg { display: block; overflow: visible; }
-
-/* Dessins dans les plats */
-.dish .fill { box-shadow: none; background: none; }
-.dish .fill svg { width: 100%; height: 100%; }
-.dish .it { width: calc(var(--size, 46vmin) * .22); height: calc(var(--size, 46vmin) * .22); }
-.dish .it svg { width: 100%; height: 100%; filter: drop-shadow(0 .4vmin 0 rgba(0,0,0,.15)); }
-
-/* Ingrédients (étagère / plateau) */
-.ingredient { display: flex; align-items: center; justify-content: center; line-height: normal; }
-.ingredient svg { width: 78%; height: 78%; }
-.flyer svg { width: 100%; height: 100%; }
-
-/* Cible : là où il faut poser / taper (anneau pointillé qui respire) */
-.drop-target { outline: 1vmin dashed #ff9f1c; outline-offset: 1.5vmin; animation: target-pulse 1.2s ease-in-out infinite; }
-@keyframes target-pulse { 50% { outline-offset: 3.5vmin; outline-color: #ffd23f; } }
-
-/* Flèche animée de l'ingrédient vers la cible */
-#cue { position: fixed; inset: 0; z-index: 35; pointer-events: none; }
-#cue svg { width: 100%; height: 100%; }
-.cue-path { fill: none; stroke: #ff9f1c; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 2 18; animation: cue-flow .6s linear infinite; filter: drop-shadow(0 0 3px #fff); }
-@keyframes cue-flow { to { stroke-dashoffset: -20; } }
-
-/* Main qui montre le geste (le bout du doigt = le point visé) */
-.hand { width: 12vmin; height: 12vmin; margin: -.8vmin 0 0 -5.2vmin; animation: none; transform: none; font-size: 0; }
-.hand svg { width: 100%; height: 100%; }
-
-/* L'ours et sa carte-image */
-.guide-char { width: 17vmin; height: 17vmin; font-size: 0; }
-.guide-char svg { width: 100%; height: 100%; }
-.bubble { max-width: 60vmin; margin-bottom: 8vmin; padding: 1.6vmin 2.4vmin; animation: none; }
-.bubble.pop { animation: pop-in .35s; }
-.card-row { display: flex; align-items: center; gap: 1.2vmin; }
-.card-art { width: 11vmin; height: 11vmin; }
-.card-art svg { width: 100%; height: 100%; }
-.card-arrow { width: 6vmin; height: 6vmin; opacity: .8; }
-.card-dots { display: flex; flex-direction: column; gap: .8vmin; margin-left: 1vmin; }
-.card-dots span { width: 3vmin; height: 3vmin; border-radius: 50%; border: .5vmin solid #5b3a29; background: #fff; transition: background .3s, transform .3s; }
-.card-dots span.on { background: #6ad35a; transform: scale(1.2); }
-.card-label { font-size: 2.6vmin; color: #8a7060; text-align: center; margin-top: .6vmin; }
-
-/* Barre de progression : un dessin par étape */
-.progress { gap: 1.2vmin; padding: 1vmin 2vmin; align-items: center; }
-.pstep { position: relative; width: 7vmin; height: 7vmin; border-radius: 50%; background: #fff; border: .5vmin solid #eee; padding: .9vmin; opacity: .45; transition: all .3s; }
-.pstep svg { width: 100%; height: 100%; }
-.pstep .tick { position: absolute; right: -1vmin; bottom: -1vmin; width: 3.6vmin; height: 3.6vmin; display: none; padding: 0; }
-.pstep.done { opacity: 1; border-color: #9be38a; }
-.pstep.done .tick { display: block; }
-.pstep.current { opacity: 1; transform: scale(1.4); border-color: #ff9f1c; box-shadow: 0 0 0 .6vmin #ffd23f; margin: 0 1.4vmin; }
-
-/* Planche à découper : les morceaux */
-.board { font-size: 0; }
-.pieces { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1vmin; width: 80%; }
-.piece { width: 12vmin; height: 12vmin; transform: rotate(var(--r, 0deg)); animation: pop-in .3s; }
-.pieces[data-n="1"] .piece { width: 22vmin; height: 22vmin; }
-.pieces[data-n="2"] .piece { width: 16vmin; height: 16vmin; }
-.pieces[data-n="3"] .piece { width: 13vmin; height: 13vmin; }
-.pieces[data-n="6"] .piece { width: 10vmin; height: 10vmin; }
-.piece svg { width: 100%; height: 100%; }
-.knife { width: 14vmin; height: 14vmin; font-size: 0; }
-.knife svg { width: 100%; height: 100%; }
-
-/* Cuillère et anneau de mélange */
-.spoon { width: 15vmin; height: 15vmin; font-size: 0; }
-.spoon svg { width: 100%; height: 100%; }
-.mix-ring { position: absolute; width: 66vmin; height: 66vmin; pointer-events: none; }
-.mix-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.mix-ring .bg { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 4; }
-.mix-ring .fg { fill: none; stroke: #ffd23f; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .15s; }
-
-/* Filet de pâte qui coule */
-.stream { position: absolute; width: 24px; border-radius: 12px; transform-origin: top; animation: stream-in .4s ease-out; box-shadow: inset -4px 0 0 rgba(0,0,0,.08); transition: opacity .4s, transform .4s; }
-.stream.end { opacity: 0; transform: scaleY(0); transform-origin: bottom; }
-@keyframes stream-in { from { transform: scaleY(0); } }
-
-/* Cuisson */
-.flames { display: flex; gap: 1vmin; font-size: 0; }
-.flames svg { width: 7vmin; height: 7vmin; }
-.timer { padding: 2.4vmin; }
-.timer svg { width: 100%; height: 100%; }
-.steam { width: 6vmin; height: 6vmin; border-radius: 50%; background: radial-gradient(circle, #fff 30%, rgba(255,255,255,0) 70%); font-size: 0; }
-
-/* Bouton "j'ai fini" */
-.done-btn { position: absolute; right: 4vmin; bottom: 4vmin; z-index: 10; width: 20vmin; height: 20vmin; padding: 0; background: none; animation: pop-in .4s, bounce 1.4s 1s ease-in-out infinite; }
-.done-btn svg { width: 100%; height: 100%; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.15)); }
-@keyframes bounce { 50% { transform: translateY(-1.5vmin) scale(1.05); } }
-
-/* Accueil : chaque carte montre le plat fini */
-.recipe-card .dish { position: relative; margin-bottom: 1vmin; }
-.recipe-card .stars { width: 8vmin; height: 8vmin; }
-.recipe-card .stars svg { width: 100%; height: 100%; }
-.end-stars { display: flex; gap: 2vmin; }
-.end-stars span { width: 9vmin; height: 9vmin; }
-.end-stars svg { width: 100%; height: 100%; }
-.spark { width: 5vmin; height: 5vmin; font-size: 0; }
-.spark svg { width: 100%; height: 100%; }
-#btn-help svg { width: 65%; height: 65%; margin: auto; }
-
-/* Portrait (rappel en fin de fichier pour passer devant les règles ci-dessus) */
-@media (orientation: portrait) {
-  .tray { bottom: 26vmin; }
-  .done-btn { bottom: 50vmin; right: 3vmin; }
-}
-
-/* La carte de l'ours plus compacte, et on garde le coin bas-gauche libre */
-.card-art { width: 9vmin; height: 9vmin; }
-.card-arrow { width: 5vmin; height: 5vmin; }
-.bubble { padding: 1.2vmin 2vmin; }
-@media (orientation: landscape) {
-  .tray { left: 62%; }
-}
-@media (orientation: landscape) {
-  .done-btn { bottom: 30vmin; right: 3vmin; }
-}
-
-/* =====================================================================
-   Recettes plus dures, aide à la demande
-   ===================================================================== */
-/* Accueil : 8 recettes -> cartes plus petites ; toque = recette plus dure */
-.title { margin: 5vh 0 2vh; }
-.recipe-list { gap: 3vmin; max-width: 150vmin; }
-.recipe-card { width: 25vmin; height: 29vmin; border-radius: 5vmin; }
-.recipe-card .name { font-size: 3.4vmin; margin-top: .6vmin; text-align: center; line-height: 1.1; }
-.recipe-card .level { position: absolute; top: -3vmin; left: -2vmin; width: 8vmin; height: 8vmin; transform: rotate(-15deg); }
-.recipe-card .level svg { width: 100%; height: 100%; filter: drop-shadow(0 .5vmin 0 rgba(0,0,0,.15)); }
-
-/* Bouton d'aide qui bouge quand l'enfant ne fait rien */
-#btn-help.nudge { animation: nudge 1.4s ease-in-out infinite; border-color: #ff9f1c; box-shadow: 0 0 0 1vmin #ffd23f, 0 .8vmin 0 #ffb3cd; }
-@keyframes nudge { 0%, 60%, 100% { transform: none; } 10% { transform: rotate(-14deg) scale(1.15); } 20% { transform: rotate(14deg) scale(1.15); } 30% { transform: rotate(-10deg) scale(1.1); } 40% { transform: rotate(8deg); } }
-
-/* L'ours dit "non" (mauvais ingrédient) */
-.guide-char.nope { animation: nope .6s ease-in-out; }
-@keyframes nope { 20% { transform: rotate(-12deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(6deg); } }
-.ingredient.wobble { animation: wobble .5s; }
-
-/* Carte de l'ours : motif long (brochettes), le prochain fruit est entouré */
-.card-row.small { gap: .8vmin; }
-.card-row.small .card-art { width: 6.5vmin; height: 6.5vmin; }
-.card-art { transition: transform .25s, opacity .25s; border-radius: 50%; }
-.card-art.done { opacity: .3; }
-.card-art.next { transform: scale(1.3); background: #fff3c4; box-shadow: 0 0 0 .5vmin #ffd23f; }
-.card-dots { flex-wrap: wrap; max-height: 12vmin; }
-
-/* Barre du haut avec beaucoup d'étapes */
-.progress.many { gap: .7vmin; padding: 1vmin 1.6vmin; }
-.progress.many .pstep { width: 5.6vmin; height: 5.6vmin; padding: .7vmin; }
-.progress.many .pstep.current { margin: 0 1vmin; }
-
-/* Étagère avec des intrus : on resserre */
-.shelf.many { gap: 2vmin; padding: 2vmin 3vmin 3vmin; }
-.shelf.many .ingredient { width: 14.5vmin; height: 14.5vmin; }
-.ingredient.loose { position: absolute; z-index: 6; }
-
-/* Nouveaux récipients : marmite et plaque de four */
 .dish.pot {
   background: radial-gradient(circle, #8d99a5 0 62%, #c3ccd5 64%, #9aa7b3);
   border: calc(var(--size) * .06) solid #6f7c88;
@@ -533,132 +268,197 @@ svg { display: block; overflow: visible; }
   border: calc(var(--size) * .06) solid #a9b6c2;
   box-shadow: 0 1.4vmin 0 #7f8c98, 0 2.5vmin 3vmin rgba(0,0,0,.2);
 }
-.dish.pot .fill { inset: 9%; }
-
-/* Rouleau à pâtisserie et mixeur */
-.pin { position: absolute; width: 36vmin; height: 18vmin; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.2)); }
-.pin svg { width: 100%; height: 100%; }
-.spoon.blender { width: 19vmin; height: 19vmin; transform: translate(-50%, -88%); animation: buzz .07s linear infinite alternate; }
-@keyframes buzz { to { transform: translate(-47%, -88%) rotate(3deg); } }
-
-/* Brochettes : le pique et les fruits enfilés */
-.stick { position: absolute; width: 76vmin; height: 14vmin; animation: pop-in .4s; }
-.stick::before { content: ""; position: absolute; left: 2%; right: 4%; top: calc(50% - 1vmin); height: 2vmin; background: #d9a066; border-radius: 1vmin; box-shadow: 0 .5vmin 0 #a8743e; }
-.stick::after { content: ""; position: absolute; right: 0; top: calc(50% - 1.5vmin); border: 1.5vmin solid transparent; border-left: 3vmin solid #d9a066; border-right: 0; }
-.skewer-piece { position: absolute; top: 50%; width: 9vmin; height: 9vmin; margin: -4.5vmin 0 0 -4.5vmin; animation: pop-in .25s; }
-.skewer-piece svg { width: 100%; height: 100%; }
-.tray.side { left: auto; right: 3vmin; top: 28%; bottom: auto; transform: none; flex-direction: column; padding: 2vmin; }
-
-/* Planche : 8 tranches de pomme */
-.pieces[data-n="8"] .piece { width: 8.5vmin; height: 8.5vmin; }
-/* Boule de pâte à prendre dans le bol : sans cadre, pour voir la pâte dessous */
-.ingredient.loose { background: transparent; border-color: transparent; box-shadow: none; }
-.ingredient.loose svg { filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.18)); }
-
-/* =====================================================================
-   Zones réservées : jamais un bouton sur un élément de jeu
-   - l'ours et sa carte ont leur bande à eux (gauche en paysage, bas en portrait) ;
-   - les boutons 🌈 (bas-gauche) et 🔄 (bas-droite / haut de la bande de l'ours) ont leurs coins ;
-   - la scène (#stage) ne contient que le jeu, mis en page en fonction de sa taille (steps.js).
-   Contrôle automatique : node tools/overlap-check.js
-   ===================================================================== */
-#game .play { flex: 1; width: 100%; min-height: 0; display: flex; }
-#game .stage { flex: 1; min-width: 0; min-height: 0; }
-#game .guide {
-  position: relative; left: auto; bottom: auto; z-index: 5; flex: none; max-width: none;
-  display: flex; pointer-events: none;
-}
-#game .bubble { margin: 0; }
-#game .card-row { flex-wrap: wrap; justify-content: center; }
-
-@media (orientation: landscape) {
-  #game .play { flex-direction: row; }
-  /* bande de gauche : [place du 🔄] [carte] [ours] [place du 🌈] */
-  #game .guide { width: 34vmin; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2.5vmin; padding: 21vmin 1vmin 16vmin 2vmin; }
-  #game .bubble { max-width: 31vmin; }
-  #game .bubble::before { left: 50%; bottom: -3.4vmin; transform: translateX(-50%); border-right-color: transparent; border-top-color: #ffd23f; }
-  /* plein écran : à côté du 🌈, sous l'ours */
-  body[data-screen="game"] .tk-fs { top: auto; bottom: 2vmin; left: 14vmin; }
-}
-@media (orientation: portrait) {
-  #game .play { flex-direction: column; }
-  /* bande du bas : [place du 🌈] [ours] [carte] ... [place du 🔄] */
-  #game .guide { order: 2; height: 30vmin; flex-direction: row; align-items: flex-end; gap: 1.5vmin; padding: 1vmin 19vmin 2vmin 13vmin; }
-  #game .bubble { margin-bottom: 5vmin; max-width: 50vmin; }
-  /* plein écran : au-dessus du 🌈, dans la bande de l'ours */
-  body[data-screen="game"] .tk-fs { top: auto; bottom: 14vmin; left: 2vmin; }
-}
-
-/* 🔄 discret en haut à droite ; quand il est là, la barre du jeu se pousse pour lui laisser le coin */
-body:has(.tk-upd) .topbar { padding-right: 10vmin; }
-
-/* Barre d'étapes : 10 étapes et plus */
-.progress.lots { gap: .5vmin; padding: .8vmin 1.4vmin; }
-.progress.lots .pstep { width: 4.6vmin; height: 4.6vmin; padding: .5vmin; border-width: .4vmin; }
-.progress.lots .pstep.current { margin: 0 .9vmin; }
-.progress.lots .pstep .tick { width: 2.8vmin; height: 2.8vmin; }
-
-/* Accueil : la liste défile entre deux gouttières où vivent 🌈 (gauche) et 🔄 (droite) */
-#home .recipe-list {
-  flex: 1; min-height: 0; width: calc(100% - 40vmin); max-width: 150vmin; margin: 0 20vmin;
-  overflow-y: auto; overflow-x: hidden; align-content: flex-start;
-  padding: 3vmin 1vmin 5vmin; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-}
-#home .recipe-list::-webkit-scrollbar { display: none; }
-#home .recipe-card { width: 23vmin; height: 27vmin; touch-action: pan-y; flex: none; }
-#home .title, #end .end-title { flex: none; margin-left: 13vmin; margin-right: 13vmin; } /* le coin haut-gauche est au bouton plein écran */
-.recipe-card .level.two { width: 13vmin; display: flex; left: -3vmin; }
-.recipe-card .level.two svg { width: 50%; }
-
-/* Brochettes : taille des fruits sur le pique selon la longueur du motif */
-.skewer-piece { width: var(--pc, 9vmin); height: var(--pc, 9vmin); margin: calc(var(--pc, 9vmin) / -2) 0 0 calc(var(--pc, 9vmin) / -2); }
-
-/* Verre (smoothie) */
 .dish.glass {
   background: radial-gradient(circle, #f2fbff 0 58%, #d6f0ff 61%, #ffffff 65%, #c4e6fa);
   border: calc(var(--size) * .045) solid #9fd6f2;
   box-shadow: 0 1.4vmin 0 #7fbfe0, 0 2.5vmin 3vmin rgba(0,0,0,.2);
 }
+/* garnitures : l'ordre compte (la sauce d'une marmite ou d'un verre prend la marge du récipient) */
+.dish.plate .fill, .dish.pan .fill, .dish.mold .fill { inset: 10%; }
+.dish .fill.sauce { inset: 20%; }
+.dish.pot .fill { inset: 9%; }
 .dish.glass .fill { inset: 12%; }
+/* verser : le bol passe DEVANT le récipient d'arrivée (qui est dessous) et change de place et de taille en douceur */
+.dish.pouring { z-index: 4; transition: left .6s, top .6s, width .6s, height .6s; }
+.stream { position: absolute; z-index: 3; width: 24px; border-radius: 12px; box-shadow: inset -4px 0 0 rgba(0,0,0,.08); }
 
-/* Verser : le bol passe DEVANT le récipient d'arrivée (qui est dessous) */
-.dish.pouring { z-index: 4; }
-.stream { z-index: 3; }
+/* ===== Étagère, plateau et ingrédients ===== */
+.shelf {
+  position: absolute; left: 50%; top: 2vmin; transform: translateX(-50%);
+  display: flex; gap: 3vmin; padding: 2vmin 4vmin 3vmin; min-width: 40vmin; justify-content: center;
+  background: linear-gradient(transparent 82%, #c98a50 82%, #b5733b);
+  border-radius: 0 0 2vmin 2vmin;
+}
+.shelf.many { gap: 2vmin; padding: 2vmin 3vmin 3vmin; }
+.tray {
+  position: absolute; left: 50%; bottom: 2vmin; transform: translateX(-50%);
+  display: flex; gap: 2.5vmin; padding: 2vmin 3vmin; background: rgba(255,255,255,.85); border-radius: 6vmin;
+  border: .8vmin solid #fff; box-shadow: 0 1vmin 0 rgba(0,0,0,.1);
+}
+.tray.side { left: auto; right: 3vmin; bottom: auto; transform: none; flex-direction: column; padding: 2vmin; }
+.ingredient {
+  position: relative; width: 17vmin; height: 17vmin; display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.85); border-radius: 4vmin; border: .7vmin solid #fff;
+  box-shadow: 0 1vmin 0 rgba(0,0,0,.12); touch-action: none;
+}
+.ingredient svg { width: 78%; height: 78%; }
+.shelf.many .ingredient { width: 14.5vmin; height: 14.5vmin; }
+.tray .ingredient { width: 14vmin; height: 14vmin; }
+.ingredient.dragging { box-shadow: 0 3vmin 3vmin rgba(0,0,0,.25); background: transparent; border-color: transparent; }
+.ingredient.used { visibility: hidden; }
+/* posé dans la scène sans cadre (boule de pâte dans le bol, pot de compote, sucre) */
+.ingredient.loose { position: absolute; z-index: 6; background: transparent; border-color: transparent; box-shadow: none; }
+.ingredient.loose svg { filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.18)); }
 
-/* Four : on l'allume d'abord. Bouton qui appelle quand il est froid, thermomètre qui monte en chauffant */
+/* ===== Outils ===== */
+/* placés en left/top par GSAP : leur transform CSS ne sert qu'à caler la prise en main */
+.spoon {
+  position: absolute; width: 15vmin; height: 15vmin; pointer-events: none; z-index: 5;
+  transform: translate(-30%, -80%) rotate(-20deg); filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.2));
+}
+.spoon svg { width: 100%; height: 100%; }
+.spoon.blender { width: 19vmin; height: 19vmin; transform: translate(-50%, -88%); animation: buzz .07s linear infinite alternate; }
+@keyframes buzz { to { transform: translate(-47%, -88%) rotate(3deg); } }
+.pin { position: absolute; width: 36vmin; height: 18vmin; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.2)); }
+.pin svg { width: 100%; height: 100%; }
+/* centrés par GSAP (xPercent / yPercent) parce qu'il les anime : œuf, morceau tenu, emporte-pièce, passoire */
+.egg-rim { position: absolute; z-index: 6; opacity: 0; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.18)); touch-action: none; }
+.egg-rim.in { opacity: 1; }
+.egg-rim svg { width: 100%; height: 100%; }
+.held { position: absolute; width: 17vmin; height: 17vmin; pointer-events: none; z-index: 6; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.18)); }
+.held svg { width: 100%; height: 100%; }
+.orange-on { width: 16vmin; height: 16vmin; opacity: 0; }
+.orange-on.in { opacity: 1; }
+.cutter, .sieve { position: absolute; pointer-events: none; z-index: 5; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.2)); }
+.cutter { width: 15vmin; height: 15vmin; }
+.sieve { width: 26vmin; height: 26vmin; }
+.cutter svg, .sieve svg { width: 100%; height: 100%; }
+.grater, .juicer { position: absolute; filter: drop-shadow(0 1.2vmin 0 rgba(0,0,0,.15)); }
+.grater { width: 22vmin; height: 36vmin; }
+.juicer { width: 28vmin; height: 28vmin; }
+.grater svg, .juicer svg { width: 100%; height: 100%; }
+/* pivot invisible au centre de ce qu'on fait tourner (Draggable « rotation ») */
+.pivot { position: absolute; width: 0; height: 0; }
+
+/* Mélanger : anneau qui se remplit */
+.mix-ring { position: absolute; width: 66vmin; height: 66vmin; pointer-events: none; }
+.mix-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.mix-ring .bg { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 4; }
+.mix-ring .fg { fill: none; stroke: #ffd23f; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .15s; }
+
+/* Planche à découper et morceaux */
+.board {
+  position: absolute; width: 44vmin; height: 32vmin; border-radius: 4vmin;
+  background: repeating-linear-gradient(0deg, #e9b77c 0 2vmin, #e3ad6f 2vmin 4vmin);
+  box-shadow: 0 1.4vmin 0 #b9814a, 0 2.5vmin 3vmin rgba(0,0,0,.2);
+  display: flex; align-items: center; justify-content: center;
+}
+.board::after { content: ""; position: absolute; right: -5vmin; top: 12vmin; width: 6vmin; height: 8vmin; background: #e3ad6f; border-radius: 0 3vmin 3vmin 0; }
+.knife { position: absolute; top: -10vmin; right: 2vmin; width: 14vmin; height: 14vmin; pointer-events: none; z-index: 5; transform-origin: 80% 80%; }
+.knife svg { width: 100%; height: 100%; }
+.pieces { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1vmin; width: 80%; }
+.piece { width: 12vmin; height: 12vmin; transform: rotate(var(--r, 0deg)); animation: pop-in .3s; }
+.piece svg { width: 100%; height: 100%; }
+.pieces[data-n="1"] .piece { width: 22vmin; height: 22vmin; }
+.pieces[data-n="2"] .piece { width: 16vmin; height: 16vmin; }
+.pieces[data-n="3"] .piece { width: 13vmin; height: 13vmin; }
+.pieces[data-n="6"] .piece { width: 10vmin; height: 10vmin; }
+.pieces[data-n="8"] .piece { width: 8.5vmin; height: 8.5vmin; }
+
+/* Brochettes : le pique et les fruits enfilés (taille selon la longueur du motif) */
+.stick { position: absolute; width: 76vmin; height: 14vmin; }
+.stick::before { content: ""; position: absolute; left: 2%; right: 4%; top: calc(50% - 1vmin); height: 2vmin; background: #d9a066; border-radius: 1vmin; box-shadow: 0 .5vmin 0 #a8743e; }
+.stick::after { content: ""; position: absolute; right: 0; top: calc(50% - 1.5vmin); border: 1.5vmin solid transparent; border-left: 3vmin solid #d9a066; border-right: 0; }
+.skewer-piece { position: absolute; top: 50%; width: var(--pc, 9vmin); height: var(--pc, 9vmin); margin: calc(var(--pc, 9vmin) / -2) 0 0 calc(var(--pc, 9vmin) / -2); animation: pop-in .25s; }
+.skewer-piece svg { width: 100%; height: 100%; }
+
+/* ===== Four ===== */
+.oven {
+  position: absolute; width: 50vmin; height: 52vmin; border-radius: 5vmin;
+  background: linear-gradient(#ff8fb1, #ff6f9c); box-shadow: 0 1.5vmin 0 #d94c7a, 0 3vmin 3vmin rgba(0,0,0,.2);
+}
+.oven .knobs { position: absolute; top: 2.5vmin; left: 0; right: 0; display: flex; justify-content: center; gap: 4vmin; }
+.oven .knobs span { width: 6vmin; height: 6vmin; border-radius: 50%; background: #fff; box-shadow: inset 0 -.8vmin 0 #ddd; transition: transform .5s; }
+.oven .knobs span::after { content: ""; display: block; width: 1vmin; height: 3vmin; margin: .6vmin auto; background: #ff6f9c; border-radius: 1vmin; }
+.oven.on .knobs span { transform: rotate(120deg); }
+/* froid : le bouton du milieu appelle */
 .oven.cold .knobs span:nth-child(2) { animation: knob-call 1.2s ease-in-out infinite; }
 @keyframes knob-call { 50% { box-shadow: 0 0 0 1.2vmin rgba(255,210,63,.9), inset 0 -.8vmin 0 #ddd; transform: scale(1.15); } }
 .oven .thermo { position: absolute; right: 3vmin; top: 2.5vmin; width: 3vmin; height: 7vmin; border-radius: 2vmin; background: #fff; overflow: hidden; box-shadow: inset 0 0 0 .5vmin #ffd6e4; }
 .oven .thermo i { position: absolute; left: 0; right: 0; bottom: 0; height: 15%; background: #4fb8ee; transition: height 1.8s ease-in, background 1.8s; }
 .oven.on .thermo i { height: 92%; background: #ff3d00; }
+.oven .door {
+  position: absolute; left: 4vmin; right: 4vmin; top: 12vmin; bottom: 4vmin; border-radius: 3vmin;
+  background: #fff; padding: 3vmin; box-shadow: inset 0 -1vmin 0 #eee;
+  transition: transform .5s; transform-origin: bottom;
+}
+.oven.open .door { transform: perspective(60vmin) rotateX(-70deg); }
+.oven .handle { position: absolute; top: 1vmin; left: 8vmin; right: 8vmin; height: 2.4vmin; background: #ffd6e4; border-radius: 2vmin; }
+.oven .glass {
+  width: 100%; height: 100%; border-radius: 2vmin; background: #2b2233; position: relative; overflow: hidden;
+  transition: background 1s, box-shadow 1s;
+}
+.oven.on .glass { background: radial-gradient(circle at 50% 80%, #ffb347, #ff6a00 60%, #b3360a); box-shadow: inset 0 0 4vmin #ffdd88; }
 .oven.heating .glass { animation: heat .6s ease-in-out infinite alternate; }
 @keyframes heat { to { filter: brightness(1.25); } }
+.oven .glass .inside { position: absolute; left: 50%; top: 50%; }
 
-/* Casser l'œuf sur le bord du bol */
-.egg-rim { position: absolute; transform: translate(-50%, -50%); z-index: 6; opacity: 0; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.18)); touch-action: none; }
-.egg-rim.in { opacity: 1; }
-.egg-rim svg { width: 100%; height: 100%; }
-.egg-rim.knock { animation: knock .25s; }
-@keyframes knock { 40% { transform: translate(-50%, -38%) rotate(-12deg); } }
-.egg-rim.away { transition: opacity .4s; opacity: 0; }
+/* ===== Plaque de cuisson ===== */
+.stove {
+  position: absolute; width: 56vmin; height: 44vmin; border-radius: 5vmin;
+  background: linear-gradient(#7ed4ff, #4fb8ee); box-shadow: 0 1.5vmin 0 #2f94c9, 0 3vmin 3vmin rgba(0,0,0,.2);
+}
+.stove .burner {
+  position: absolute; left: 50%; top: 50%; width: 34vmin; height: 34vmin; transform: translate(-50%, -50%);
+  border-radius: 50%; background: radial-gradient(circle, #333 0 20%, #555 21% 30%, #333 31% 45%, #555 46% 55%, #2a2a2a 56%);
+  transition: box-shadow .6s;
+}
+.stove.on .burner { box-shadow: 0 0 0 1.5vmin #ff7b00, 0 0 5vmin 2vmin #ffb347; }
+.stove .knob { position: absolute; right: 2.5vmin; bottom: 2.5vmin; width: 7vmin; height: 7vmin; border-radius: 50%; background: #fff; box-shadow: inset 0 -.8vmin 0 #ddd; transition: transform .5s; }
+.stove .knob::after { content: ""; display: block; width: 1.2vmin; height: 3.4vmin; margin: .6vmin auto; background: #2f94c9; border-radius: 1vmin; }
+.stove.on .knob { transform: rotate(120deg); }
+.flames { position: absolute; left: 50%; top: 88%; transform: translate(-50%, -50%); display: flex; gap: 1vmin; opacity: 0; transition: opacity .5s; white-space: nowrap; }
+.flames svg { width: 7vmin; height: 7vmin; }
+.stove.on .flames { opacity: 1; animation: flicker .3s infinite alternate; }
+@keyframes flicker { to { transform: translate(-50%, -54%) scale(1.08); } }
 
-/* Râpe, morceau tenu, presse-agrumes, emporte-pièce, passoire */
-.grater, .juicer { position: absolute; filter: drop-shadow(0 1.2vmin 0 rgba(0,0,0,.15)); }
-.grater { width: 22vmin; height: 36vmin; }
-.juicer { width: 28vmin; height: 28vmin; }
-.grater svg, .juicer svg { width: 100%; height: 100%; }
-.grater.shake { animation: grate-shake .15s; }
-@keyframes grate-shake { 50% { transform: translateY(.6vmin); } }
-.held { position: absolute; width: 17vmin; height: 17vmin; transform: translate(-50%, -50%) scale(var(--k, 1)) rotate(var(--rot, 0deg)); pointer-events: none; z-index: 6; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.18)); transition: opacity .4s; }
-.held svg { width: 100%; height: 100%; }
-.orange-on { width: 16vmin; height: 16vmin; opacity: 0; }
-.orange-on.in { opacity: 1; }
-.orange-on.away { opacity: 0; }
-.cutter, .sieve { position: absolute; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.2)); }
-.cutter { width: 15vmin; height: 15vmin; }
-.sieve { width: 26vmin; height: 26vmin; }
-.cutter svg, .sieve svg { width: 100%; height: 100%; }
-.cutter.press { animation: press .3s; }
-@keyframes press { 50% { transform: translate(-50%, -50%) scale(.82); } }
-.sieve.shake { animation: sieve-shake .18s; }
-@keyframes sieve-shake { 50% { transform: translate(-46%, -50%) rotate(4deg); } }
+/* Minuteur et vapeur */
+.timer {
+  position: absolute; width: 16vmin; height: 16vmin; border-radius: 50%; padding: 2.4vmin;
+  background: conic-gradient(#ffd23f calc(var(--p, 0) * 1%), #fff 0);
+  border: 1vmin solid #ff9f1c; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 1vmin 0 rgba(0,0,0,.15);
+}
+.timer svg { width: 100%; height: 100%; }
+.steam { position: absolute; width: 6vmin; height: 6vmin; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(circle, #fff 30%, rgba(255,255,255,0) 70%); }
+
+/* Bouton « j'ai fini » (décorer) */
+.done-btn { position: absolute; z-index: 10; width: 20vmin; height: 20vmin; padding: 0; background: none; animation: pop-in .4s, bounce 1.4s 1s ease-in-out infinite; }
+.done-btn svg { width: 100%; height: 100%; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.15)); }
+@keyframes bounce { 50% { transform: translateY(-1.5vmin) scale(1.05); } }
+
+/* ===== Fin ===== */
+.end-title { flex: none; margin: 3vh 13vmin 0; font-size: 9vmin; color: #ff5c93; text-shadow: 0 .8vmin 0 #fff, 0 1.6vmin 0 #ffb3cd; animation: bob 1.6s infinite; text-align: center; }
+.end-dish { position: relative; width: 40vmin; height: 40vmin; margin: 2vmin 0 3vmin; }
+.end-dish .dish { left: 0; top: 0; cursor: pointer; }
+.end-stars { display: flex; gap: 2vmin; }
+.end-stars span { display: inline-block; width: 9vmin; height: 9vmin; animation: pop-in .5s backwards; }
+.end-stars svg { width: 100%; height: 100%; }
+.end-buttons { display: flex; gap: 6vmin; margin-top: 2vmin; }
+.big-btn {
+  width: 17vmin; height: 17vmin; border-radius: 50%; font-size: 8vmin; color: #fff;
+  box-shadow: 0 1.5vmin 0 rgba(0,0,0,.2); animation: pop-in .4s backwards;
+}
+.big-btn:active { transform: translateY(1vmin); box-shadow: 0 .5vmin 0 rgba(0,0,0,.2); }
+.big-btn.green { background: #6ad35a; border: 1vmin solid #b9f0ad; }
+.big-btn.blue { background: #4fb8ee; border: 1vmin solid #bfe8ff; }
+
+/* ===== Effets (calque #fx, vidé à chaque étape ; tout y est placé et animé par GSAP) ===== */
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+.flyer, .spark { position: absolute; left: 0; top: 0; }
+.flyer svg, .spark svg { width: 100%; height: 100%; }
+.spark { width: 5vmin; height: 5vmin; }
+.big-word {
+  position: absolute; left: 50%; top: 40%; font-size: 14vmin; font-weight: bold; white-space: nowrap;
+  color: #ff9f1c; text-shadow: 0 1vmin 0 #fff, 0 2vmin 0 #ffd23f;
+}

@@ -1,8 +1,9 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    Pense à changer VERSION quand tu modifies le jeu, pour que la tablette prenne la nouvelle version. */
-const VERSION = 'cuisine-v7';
+const VERSION = 'cuisine-v8';
 const FILES = [
   './', './index.html', './style.css', './art.js', './recipes.js', './steps.js', './gestes.js', './game.js', './thea-kit.js',
+  './vendor/gsap.min.js', './vendor/Draggable.min.js', './vendor/MotionPathPlugin.min.js', './vendor/confetti.browser.js',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 

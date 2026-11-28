@@ -29,7 +29,14 @@ const server = http.createServer((req, res) => {
     await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
     const C = sel => page.evaluate(s => { const n = document.querySelector(s); if (!n) return null; const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }, sel);
     const tapAt = async (x, y) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up(); };
-    const tap = async sel => { const c = await C(sel); if (c) await tapAt(c.x, c.y); return !!c; };
+    // on tape un objet arrivé à sa place : un plat qui glisse (transition CSS left/top) n'est plus sous le doigt
+    // quelques ms plus tard. Comparer deux mesures ne suffit pas : sans écran, le navigateur peut ne dessiner
+    // aucune image pendant ~200 ms et l'objet paraît immobile. On attend la fin de ses transitions.
+    const still = async sel => {
+      await page.waitForFunction(s => { const n = document.querySelector(s);
+        return !n || !n.getAnimations().some(a => a instanceof CSSTransition && a.playState === 'running'); }, sel, { timeout: 3000 }).catch(() => {});
+      return C(sel); };
+    const tap = async sel => { const c = await still(sel); if (c) await tapAt(c.x, c.y); return !!c; };
     const drag = async (from, to) => { const a = await C(from), b = await C(to); if (!a || !b) return false;
       await page.mouse.move(a.x, a.y); await page.mouse.down(); for (let k = 1; k <= 8; k++) await page.mouse.move(a.x + (b.x - a.x) * k / 8, a.y + (b.y - a.y) * k / 8); await page.mouse.up(); return true; };
     const circle = async (sel, turns, rf = .3) => { const c = await C(sel); if (!c) return; const R = Math.min(c.w, c.h) * rf;

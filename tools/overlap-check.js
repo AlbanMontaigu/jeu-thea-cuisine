@@ -134,6 +134,8 @@ const PAGE_HELPERS = () => {
     const shot = async tag => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${w}x${h}-${tag}.png`) }); };
     const check = async tag => {
       await page.waitForTimeout(120);
+      // les apparitions « pop » (GSAP, data:'pop') sont finies d'un coup : on mesure la taille réelle
+      await page.evaluate(() => gsap.globalTimeline.getChildren(true, true, false).forEach(t => t.data === 'pop' && t.progress(1)));
       const iss = await page.evaluate(() => window.__measure());
       total++; if (iss.length) { bad++; out.push(`  ✗ ${tag} : ${iss.join(' ; ')}`); await shot(tag); }
     };
@@ -175,7 +177,7 @@ const PAGE_HELPERS = () => {
         }
         if (steps[i] === 'pour' || steps[i] === 'shape') {
           // ces étapes remplacent le plat : on revient à un état cohérent pour la suite
-          await page.evaluate(() => { T.clear(); });
+          await page.evaluate(() => { Scope.reset(); });
         }
       }
       await page.evaluate(() => finish());

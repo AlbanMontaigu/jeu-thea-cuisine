@@ -1,18 +1,29 @@
 # La cuisine de Théa
 
-https://cuisine.montaigu.org — recettes guidées par un ours, sans texte ni son. 16 recettes (faciles, une toque, deux toques). Détail recette par recette et règles de réalisme : `README.md`.
+https://cuisine.montaigu.org — recettes guidées par un ours, sans texte ni son. 17 recettes (faciles, une toque, deux toques). Détail recette par recette et règles de réalisme : `README.md`.
+
+Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun moteur fait main).
 
 ## Fichiers (où chercher)
 
-- `game.js` : **moteur** — écrans, plat, repères visuels, glisser-déposer maison `draggable()`.
-- `steps.js` : une fonction par type d'étape (ajouter, couper, mélanger, verser, cuire, décorer…) ; `stageSize()`, `share()` pour placer selon la taille réelle.
-- `gestes.js` : gestes avancés (casser, râper, presser, emporte-pièce, sucre glace).
+- `game.js` : **moteur** — écrans, plat (`drawDish`), guide et aides (`card`, `Cue`), effets (`sparkle`, `bigWord`, `fly`, `party`), et les briques GSAP communes :
+  `Scope` (portée d'une étape, `gsap.context`), `later(s, fn)`, `drag(node, { target, onDrop })` (Draggable : tape ou glisser), `pop` / `popIn` / `bump`.
+- `steps.js` : positions (`stageSize()`, `share()`, `putAt` / `putDish` qui retiennent `node.box`, `stagePt()`), gestes communs (`shelfOf`, `rub` = frotter, `turn` = tourner, `toolAt`, `onTap`, `onStageTap`) et étapes de base (ajouter, couper, mélanger, verser, cuire, décorer).
+- `gestes.js` : façonner, rouleau, étaler, brochettes, casser, râper, presser, emporte-pièce, sucre glace.
 - `recipes.js` : **contenu** — les recettes (données seulement). `PRENOM` ici.
 - `art.js` : **dessins** SVG. Gros fichier : `grep -n`, jamais lu en entier.
-- `style.css` : mise en page ; coins réservés des boutons par écran (`body[data-screen=…]`).
-- `sw.js` : hors ligne. **Incrémenter `VERSION` après chaque modification.**
+- `style.css` : mise en page et décor ; coins réservés des boutons par écran (`body[data-screen=…]`).
+- `vendor/` : gsap, Draggable, MotionPathPlugin (3.15.1), confetti (1.9.4). Jamais ouvert.
+- `sw.js` : hors ligne. **Incrémenter `VERSION` après chaque modification** ; un nouveau fichier va dans `FILES`.
 - `thea-kit.js` : copie du kit commun, ne pas modifier ici (FRAMEWORK § 9).
 - `docs/FRAMEWORK.md` : copie synchronisée du framework.
+
+## Règles du moteur
+
+- Tout ce qu'une étape lance avec GSAP vit dans sa portée et s'arrête au changement d'étape (`Scope.reset()`). Attente : `later(s, fn)`, jamais `setTimeout`. Rappel d'événement (tape, glisser, arrivée d'un vol) : `Scope.bind(fn)`, déjà fait par `drag`, `rub`, `turn`, `onTap`, `fly(...).then`.
+- Prendre un objet : `drag()` ; `onDrop` renvoie `false` pour refuser (l'objet revient, l'ours dit non). Frotter : `rub()`. Tourner : `turn()`. Pas de `pointermove` à la main.
+- CSS = décor seulement. Pas de `transition` ni d'`animation` sur `transform` d'un élément animé par GSAP ; un élément centré qu'on anime prend `gsap.set(el, { xPercent: -50, yPercent: -50 })`, pas `translate(-50%, -50%)` en CSS (FRAMEWORK § 6.9).
+- Petites animations de forme (`pop`, `popIn`, `bump`) : `data: 'pop'`, le test de chevauchement les termine avant de mesurer.
 
 ## Règles propres à la cuisine
 
@@ -24,16 +35,14 @@ https://cuisine.montaigu.org — recettes guidées par un ours, sans texte ni so
 
 ## Tester (obligatoire avant mise en ligne)
 
-- `node tools/play-check.js --only crepes,sables 2>&1 | tail -20` pendant le dev ; sans `--only` à la fin (lent : une recette par processus en parallèle si besoin).
+- `node tools/play-check.js --only crepes,sables 2>&1 | tail -20` pendant le dev. Tout, en 4 processus parallèles (~4 min) :
+  `for g in crepes,gateau,pizza,fruits cookies,soupe,tarte,brochettes pizza-chef,cupcakes,omelette,tarte-fraises smoothie,brochettes-arc,gateau-anniv,carottes,sables; do node tools/play-check.js --only $g 2>&1 | tail -3 & done; wait`
 - `node tools/overlap-check.js 2>&1 | tail -20` : chevauchements sur 6 tailles d'écran.
+- Le test de partie tape un objet une fois ses transitions CSS finies (un plat qui glisse vers sa place n'est plus sous le doigt).
 
 ## Mise en ligne
 
 `git push`, puis `python3 ~/.openclaw/scripts/coolify-deploy.py cuisine` (Coolify construit depuis le dépôt ; pas de webhook).
-
-## Migration vers le framework (FRAMEWORK § 13)
-
-Pas encore commencée. Ordre prévu : `vendor/` + balises script → **un** geste (« verser » ou « casser l'œuf ») en GSAP, lignes comptées avant/après, validé sur tablette → `draggable()` remplacé par Draggable → les autres gestes un par un → `setTimeout` remplacés par timelines / `delayedCall`.
 
 <!-- COMMUN:DEBUT (bloc synchronisé depuis jeux-thea/docs/CLAUDE-commun.md, ne pas éditer ici) -->
 ## Consignes communes aux jeux de Théa
