@@ -26,7 +26,7 @@ const RECIPES = [
     start: { type: 'bowl' },
     preview: { type: 'plate', base: { kind: 'crepe', t: 1 }, fs: 1, items: [
       { art: 'strawberry-half', x: 38, y: 38, s: .9, r: -20 }, { art: 'strawberry-half', x: 60, y: 60, s: .9, r: 30 },
-      { art: 'banana-slice', x: 62, y: 36, s: .8 }, { art: 'choc-drops', x: 40, y: 62, s: .9 }] },
+      { art: 'banana-slice', x: 62, y: 36, s: .8 }, { art: 'choc-spot', x: 40, y: 62, s: .85 }] },
     steps: [
       { type: 'add', src: 'flour', n: 1, base: { kind: 'flour' }, fs: .55, label: 'la farine' },
       { type: 'add', src: 'egg', n: 2, res: 'egg-cracked', label: 'deux œufs' },
@@ -35,8 +35,8 @@ const RECIPES = [
       { type: 'pour', to: 'pan', base: { kind: 'crepe', t: 0 }, fs: .94, label: 'dans la poêle' },
       { type: 'cook', with: 'stove', time: 6, flip: true, after: 'plate', label: 'on fait cuire' },
       { type: 'decorate', label: 'on décore', toppings: [
-        { src: 'strawberry', res: 'strawberry-half' }, { src: 'chocolate', res: 'choc-drops' },
-        { src: 'banana', res: 'banana-slice' }, { src: 'honey', res: 'honey-drizzle' }] },
+        { src: 'strawberry', res: 'strawberry-half' }, { src: 'chocolate', res: 'choc-spot' },
+        { src: 'banana', res: 'banana-slice' }, { src: 'honey', res: 'honey-spot' }] },
     ],
   },
   {
@@ -171,14 +171,14 @@ RECIPES.push(
     start: { type: 'bowl' },
     preview: { type: 'plate', items: [
       { art: 'brochette', x: 50, y: 40, s: 3.4, r: -20 }, { art: 'brochette', x: 50, y: 62, s: 3.4, r: -20 },
-      { art: 'choc-drizzle', x: 50, y: 50, s: 2.6 }] },
+      { art: 'choc-spot', x: 38, y: 46, s: .8 }, { art: 'choc-spot', x: 62, y: 58, s: .75, r: 120 }, { art: 'choc-spot', x: 56, y: 34, s: .7, r: 240 }] },
     steps: [
       { type: 'cut', src: 'banana', res: 'banana-slice', label: 'la banane',
         stages: [['banana'], ['banana-half', 'banana-half'], N('banana-slice', 6)] },
       { type: 'skewer', pattern: BROCHETTE, reps: 2, count: 2, to: 'plate', label: 'dans l\'ordre !' },
       { type: 'decorate', label: 'on décore', toppings: [
-        { src: 'chocolate', res: 'choc-drizzle' }, { src: 'sprinkles', res: 'sprinkles' },
-        { src: 'honey', res: 'honey-drizzle' }, { src: 'mint', res: 'mint' }] },
+        { src: 'chocolate', res: 'choc-spot' }, { src: 'sprinkles', res: 'sprinkles' },
+        { src: 'honey', res: 'honey-spot' }, { src: 'mint', res: 'mint' }] },
     ],
   },
 );
@@ -272,7 +272,7 @@ RECIPES.push(
       { type: 'sift', src: 'sugar', n: 6, label: 'le sucre glace' },
       { type: 'decorate', label: 'on décore', toppings: [
         { src: 'mint', res: 'mint' }, { src: 'cream', res: 'cream-swirl' },
-        { src: 'honey', res: 'honey-drizzle' }, { src: 'cherry', res: 'cherry' }] },
+        { src: 'honey', res: 'honey-spot' }, { src: 'cherry', res: 'cherry' }] },
     ],
   },
   {
@@ -288,7 +288,7 @@ RECIPES.push(
         stages: [['strawberry', 'strawberry'], ['strawberry-half', 'strawberry-half', 'strawberry'], Q4('strawberry-half')] },
       { type: 'add', src: 'blueberry', n: 2, res: 'blueberry', wrong: ['grape-one', 'mushroom'], label: 'les myrtilles' },
       { type: 'squeeze', n: 2, base: { kind: 'juice' }, fs: .85, wrong: ['apple', 'tomato'], label: 'on presse les oranges' },
-      { type: 'add', src: 'honey', n: 1, res: 'honey-drizzle', wrong: ['cheese', 'olive'], label: 'le miel' },
+      { type: 'add', src: 'honey', n: 1, res: 'honey-spot', wrong: ['cheese', 'olive'], label: 'le miel' },
       { type: 'mix', tool: 'blender', batter: '#f7a1c0', label: 'on mixe' },
       { type: 'pour', to: 'glass', base: { kind: 'batter', color: '#f7a1c0', t: 1 }, fs: .9, label: 'dans le verre' },
       { type: 'decorate', label: 'on décore', toppings: [
@@ -307,7 +307,7 @@ RECIPES.push(
         stages: [['banana'], ['banana-half', 'banana-half'], N('banana-slice', 6)] },
       { type: 'skewer', pattern: BROCHETTE_ARC, reps: 2, count: 3, to: 'plate', art: 'brochette-arc', label: 'dans l\'ordre !' },
       { type: 'decorate', label: 'on décore', toppings: [
-        { src: 'chocolate', res: 'choc-drizzle' }, { src: 'honey', res: 'honey-drizzle' },
+        { src: 'chocolate', res: 'choc-spot' }, { src: 'honey', res: 'honey-spot' },
         { src: 'sprinkles', res: 'sprinkles' }, { src: 'mint', res: 'mint' }] },
     ],
   },
@@ -330,7 +330,7 @@ RECIPES.push(
       { type: 'add', src: 'strawberry', n: 4, res: 'strawberry', wrong: ['tomato'], label: 'les fraises' },
       { type: 'decorate', label: 'on décore', toppings: [
         { src: 'candle', res: 'candle' }, { src: 'sprinkles', res: 'sprinkles' },
-        { src: 'cherry', res: 'cherry' }, { src: 'chocolate', res: 'choc-drops' }] },
+        { src: 'cherry', res: 'cherry' }, { src: 'chocolate', res: 'choc-spot' }] },
     ],
   },
 );
@@ -353,7 +353,7 @@ RECIPES.push(
     steps: [
       { type: 'grate', src: 'carrot', res: 'carrot-shred', n: 5, label: 'on râpe la carotte' },
       { type: 'squeeze', n: 1, base: { kind: 'juice' }, fs: .5, wrong: ['apple'], label: 'on presse l\'orange' },
-      { type: 'add', src: 'honey', n: 1, res: 'honey-drizzle', wrong: ['sauce-jar', 'milk'], label: 'le miel' },
+      { type: 'add', src: 'honey', n: 1, res: 'honey-spot', wrong: ['sauce-jar', 'milk'], label: 'le miel' },
       { type: 'mix', label: 'on mélange' },
       { type: 'decorate', label: 'on décore', toppings: [
         { src: 'grape', res: 'raisin' }, { src: 'parsley', res: 'parsley' },

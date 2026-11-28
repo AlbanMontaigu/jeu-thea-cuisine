@@ -42,6 +42,17 @@ function cube(x, y, s, top, left, right) {
     `<path d="M${x} ${y} l${s} ${s * .45} v${s * .9} l${-s} ${-s * .45}Z" fill="${left}" ${S(2.5)}/>` +
     `<path d="M${x + s} ${y + s * .45} l${s} ${-s * .45} v${s * .9} l${-s} ${s * .45}Z" fill="${right}" ${S(2.5)}/>`;
 }
+/* petite flaque de liquide épais (miel, chocolat fondu) : plate (attribut opacity = pas de relief bombé, cf. RELIEF),
+   bord irrégulier d'un ton plus foncé, reflet en trait, une ou deux éclaboussures. op < 1 : on voit le plat à travers (miel). */
+function liquidSpot(color, seed, op = 1) {
+  const rim = shade(color, -.35), f = `fill="${color}" fill-opacity="${op}" stroke="${rim}" stroke-width="1.6" stroke-linejoin="round"`;
+  return `<g transform="translate(50 54) scale(1 .78) translate(-50 -54)">` +
+    `<path d="${blob(48, 54, 27, .2, 11, seed)}" ${f}/>` +
+    `<path d="${blob(81, 30, 6.5, .25, 7, seed + 1)}" ${f}/>` +
+    `<path d="${blob(22, 80, 4.5, .25, 6, seed + 2)}" ${f}/></g>` +
+    `<path d="M33 46 Q40 39 50 40" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".6"/>` +
+    `<circle cx="57" cy="41" r="1.5" fill="#fff" opacity=".5"/>`;
+}
 const STRAW = 'M50 90 Q18 72 19 44 Q20 27 36 28 Q44 28 50 34 Q56 28 64 28 Q80 27 81 44 Q82 72 50 90Z';
 const APPLE = 'M50 30 Q34 18 22 32 Q10 50 22 72 Q34 92 50 85 Q66 92 78 72 Q90 50 78 32 Q66 18 50 30Z';
 
@@ -189,9 +200,8 @@ const ART = {
     `<path d="M30 41 Q32 54 37 48 Q40 58 45 46 Q50 56 55 45 Q60 53 64 44 Q68 50 70 41Z" fill="#ffcc3d"/>` +
     `<rect x="36" y="58" width="28" height="18" rx="5" fill="#fff6e0" ${S(2)}/>` +
     `<path d="M62 30 L82 8" stroke="#c98a4c" stroke-width="5" stroke-linecap="round"/>`,
-  'honey-drizzle': () =>
-    `<path d="M18 30 Q30 18 38 34 T58 32 T80 30 M22 56 Q34 44 44 58 T66 56 T84 54 M26 78 Q40 66 50 80 T74 76" stroke="#d48a00" stroke-width="8" fill="none" stroke-linecap="round" opacity=".9"/>` +
-    `<path d="M18 30 Q30 18 38 34 T58 32 T80 30 M22 56 Q34 44 44 58 T66 56 T84 54 M26 78 Q40 66 50 80 T74 76" stroke="#ffd25a" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+  /* miel et chocolat fondu : une petite flaque brillante et une ou deux éclaboussures (pas des filets, pas des gouttes) */
+  'honey-spot': () => liquidSpot('#f0a020', 21, .82),
   cherry: () =>
     `<path d="M36 62 Q40 30 58 14 M64 66 Q62 36 58 14" stroke="#5d8a2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>` +
     `<path d="M58 14 Q72 6 80 16 Q68 22 58 14Z" fill="#5cb85c" ${S(2)}/>` +
@@ -307,19 +317,20 @@ const FILL = {
    Absent de ITEM_REAL = 1 (gâteaux, cookies, décors qui couvrent le plat : leur taille vient de la recette). */
 const ITEM_REAL = {
   'egg-cracked': 1.45, candle: 1.25, 'apple-slice': 1.15, 'apple-slice-baked': 1.15, 'apple-quarter': 1.1,
-  'honey-drizzle': 1.1, 'cheese-melted': 1.05, strawberry: 1, 'strawberry-half': 1, grape: 1, 'cream-swirl': 1,
+  'honey-spot': .9, 'cheese-melted': 1.05, strawberry: 1, 'strawberry-half': 1, grape: 1, 'cream-swirl': 1,
   'tomato-quarter': .9, 'mushroom-slice': .9, 'sugar-pile': .9, cherry: .85, 'carrot-shred': .85,
   'banana-slice': .8, 'cheese-shred': .8, 'butter-cube': .75, 'choc-piece': .75, mint: .75, parsley: .75,
-  'carrot-round': .7, 'grape-one': .65, blueberry: .65, 'potato-cube': .65, 'choc-drops': .6, crouton: .6,
+  'carrot-round': .7, 'grape-one': .65, blueberry: .65, 'potato-cube': .65, 'choc-drops': .6, 'choc-spot': .9, crouton: .6,
   raisin: .55, 'olive-ring': .55, 'blueberry-one': .5,
 };
 const ITEM_FOOT = {
   'egg-cracked': 0.77, 'candle': 0.87, 'apple-slice': 0.76, 'apple-slice-baked': 0.76, 'apple-quarter': 0.58,
-  'honey-drizzle': 0.66, 'cheese-melted': 0.75, 'strawberry': 0.73, 'strawberry-half': 0.68, 'grape': 0.73,
+  'honey-spot': 0.68, 'cheese-melted': 0.75, 'strawberry': 0.73, 'strawberry-half': 0.68, 'grape': 0.73,
   'cream-swirl': 0.68, 'tomato-quarter': 0.5, 'mushroom-slice': 0.68, 'sugar-pile': 0.66, 'cherry': 0.78,
   'carrot-shred': 0.65, 'banana-slice': 0.68, 'cheese-shred': 0.62, 'butter-cube': 0.54, 'choc-piece': 0.56,
   'mint': 0.74, 'parsley': 0.66, 'carrot-round': 0.64, 'grape-one': 0.7, 'blueberry': 0.61, 'potato-cube': 0.44,
-  'choc-drops': 0.51, 'crouton': 0.62, 'raisin': 0.52, 'olive-ring': 0.54, 'blueberry-one': 0.6,
+  'choc-drops': 0.51, 'choc-spot': 0.69, 'crouton': 0.62, 'raisin': 0.52, 'olive-ring': 0.54,
+  'blueberry-one': 0.6,
 };
 const itemSize = name => (ITEM_REAL[name] ? ITEM_REAL[name] * ITEM_FOOT['strawberry-half'] / ITEM_FOOT[name] : 1);
 
@@ -483,9 +494,7 @@ Object.assign(ART, {
   brochette: () =>
     `<path d="M4 50 H96" stroke="#c98a4c" stroke-width="5" stroke-linecap="round"/><path d="M4 50 H96" stroke="${OL}" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>` +
     [0, 1, 2, 3, 4, 5].map(i => piece(BROCHETTE[i % 3], 16 + i * 14, 50, .17)).join(''),
-  'choc-drizzle': () =>
-    `<path d="M14 28 Q28 16 38 32 T60 30 T86 28 M16 54 Q30 42 42 56 T66 54 T88 52 M20 78 Q36 66 48 80 T74 76" stroke="#3e1d0c" stroke-width="8" fill="none" stroke-linecap="round"/>` +
-    `<path d="M14 28 Q28 16 38 32 T60 30 T86 28 M16 54 Q30 42 42 56 T66 54 T88 52 M20 78 Q36 66 48 80 T74 76" stroke="#7a4325" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+  'choc-spot': () => liquidSpot('#5a2f19', 33),
 
   'sheet-icon': () =>
     `<rect x="6" y="24" width="88" height="56" rx="8" fill="#b9c4cf" ${S()}/><rect x="14" y="31" width="72" height="42" rx="4" fill="#f8f1e3"/>` +
