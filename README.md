@@ -51,3 +51,9 @@ Recettes plus difficiles (une toque sur la carte de l'accueil). De mauvais ingr�
 - `steps.js` : le fonctionnement de chaque étape (ajouter, couper, mélanger, verser, cuire, décorer, façonner, étaler, brochettes)
 - `game.js` : écrans, plat, repères visuels, glisser-déposer
 - `manifest.json`, `sw.js`, `icons/` : mode appli tablette et hors ligne
+
+## Kit commun des jeux de Théa
+
+`thea-kit.js` (copie de `workspace/projects/thea/thea-kit.js` côté OpenClaw) ajoute :
+- un bouton 🌈 en bas à gauche pour revenir à la liste des jeux (https://thea.montaigu.org), 2 tapes pour éviter les sorties accidentelles ;
+- un bouton 🔄 vert qui apparaît quand une nouvelle version est en ligne (vérification toutes les 60 s) ; une tape recharge le jeu.

@@ -2,7 +2,7 @@
    Pense à changer VERSION quand tu modifies le jeu, pour que la tablette prenne la nouvelle version. */
 const VERSION = 'cuisine-v3';
 const FILES = [
-  './', './index.html', './style.css', './art.js', './recipes.js', './steps.js', './game.js',
+  './', './index.html', './style.css', './art.js', './recipes.js', './steps.js', './game.js', './thea-kit.js',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 
