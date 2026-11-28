@@ -63,7 +63,7 @@ const RECIPES = [
     start: { type: 'plate', base: { kind: 'dough', t: 0 }, fs: 1 },
     preview: { type: 'plate', base: { kind: 'dough', t: 1 }, fs: 1, sauce: { kind: 'sauce', t: 1 }, ss: .8, items: [
       { art: 'cheese-melted', x: 42, y: 40, s: .9 }, { art: 'cheese-melted', x: 60, y: 58, s: .9 },
-      { art: 'mushroom-slice', x: 60, y: 36, s: .7 }, { art: 'olive-ring', x: 38, y: 60, s: .6 }, { art: 'olive-ring', x: 52, y: 50, s: .5 }] },
+      { art: 'mushroom-slice', x: 60, y: 36, s: .7 }, { art: 'olive-ring', x: 38, y: 60, s: .8 }, { art: 'olive-ring', x: 52, y: 50, s: .8 }] },
     steps: [
       { type: 'add', src: 'sauce-jar', n: 1, sauce: { kind: 'sauce', t: 0 }, ss: .8, label: 'la sauce tomate' },
       { type: 'add', src: 'cheese', n: 3, res: 'cheese-shred', label: 'le fromage' },
@@ -77,7 +77,7 @@ const RECIPES = [
     start: { type: 'bowl' },
     preview: { type: 'bowl', base: { kind: 'juice' }, fs: .9, items: [
       { art: 'apple-quarter', x: 38, y: 40, s: .8, r: 20 }, { art: 'banana-slice', x: 60, y: 38, s: .7 },
-      { art: 'strawberry-half', x: 56, y: 60, s: .8 }, { art: 'blueberry', x: 38, y: 60, s: .7 }, { art: 'mint', x: 50, y: 48, s: .6 }] },
+      { art: 'strawberry-half', x: 56, y: 60, s: .8 }, { art: 'blueberry', x: 38, y: 60, s: .7 }, { art: 'mint', x: 50, y: 48, s: .8 }] },
     steps: [
       { type: 'cut', src: 'banana', res: 'banana-slice', label: 'la banane',
         stages: [['banana'], ['banana-half', 'banana-half'], ['banana-slice', 'banana-slice', 'banana-slice', 'banana-slice', 'banana-slice', 'banana-slice']] },
@@ -200,7 +200,7 @@ RECIPES.push(
     preview: { type: 'plate', base: { kind: 'dough', t: 1 }, fs: 1, sauce: { kind: 'sauce', t: 1 }, ss: .8, items: [
       { art: 'cheese-melted', x: 40, y: 40, s: .9 }, { art: 'cheese-melted', x: 60, y: 60, s: .9 },
       { art: 'tomato-quarter', x: 62, y: 36, s: .7, r: 30 }, { art: 'tomato-quarter', x: 36, y: 62, s: .7, r: -40 },
-      { art: 'olive-ring', x: 50, y: 50, s: .55 }, { art: 'olive-ring', x: 66, y: 50, s: .5 }] },
+      { art: 'olive-ring', x: 50, y: 50, s: .8 }, { art: 'olive-ring', x: 66, y: 50, s: .8 }] },
     steps: [
       { type: 'add', src: 'flour', n: 1, base: { kind: 'flour' }, fs: .55, wrong: ['sugar', 'milk'], label: 'la farine' },
       { type: 'add', src: 'water', n: 1, base: { kind: 'liquid', color: '#efe3c8' }, fs: .8, wrong: ['milk', 'honey'], label: 'l\'eau' },
@@ -239,7 +239,7 @@ RECIPES.push(
     start: { type: 'bowl' },
     preview: { type: 'plate', base: { kind: 'omelette', t: 1 }, fs: .92, items: [
       { art: 'mushroom-slice', x: 38, y: 40, s: .7 }, { art: 'tomato-quarter', x: 62, y: 42, s: .7, r: 40 },
-      { art: 'cheese-melted', x: 48, y: 60, s: .8 }, { art: 'parsley', x: 64, y: 62, s: .6 }] },
+      { art: 'cheese-melted', x: 48, y: 60, s: .8 }, { art: 'parsley', x: 64, y: 62, s: .8 }] },
     steps: [
       { type: 'crack', n: 3, wrong: ['potato', 'olive'], label: 'trois œufs' },
       { type: 'add', src: 'milk', n: 1, base: { kind: 'liquid', color: '#fbf6ea' }, fs: .6, wrong: ['water', 'honey'], label: 'un peu de lait' },
@@ -349,7 +349,7 @@ RECIPES.push(
     start: { type: 'bowl' },
     preview: { type: 'bowl', base: { kind: 'juice' }, fs: .5, items: [
       { art: 'carrot-shred', x: 40, y: 40, s: 1.2 }, { art: 'carrot-shred', x: 60, y: 56, s: 1.2, r: 90 },
-      { art: 'carrot-shred', x: 44, y: 62, s: 1.1, r: 40 }, { art: 'raisin', x: 62, y: 36, s: .7 }, { art: 'parsley', x: 50, y: 50, s: .6 }] },
+      { art: 'carrot-shred', x: 44, y: 62, s: 1.1, r: 40 }, { art: 'raisin', x: 62, y: 36, s: .7 }, { art: 'parsley', x: 50, y: 50, s: .8 }] },
     steps: [
       { type: 'grate', src: 'carrot', res: 'carrot-shred', n: 5, label: 'on râpe la carotte' },
       { type: 'squeeze', n: 1, base: { kind: 'juice' }, fs: .5, wrong: ['apple'], label: 'on presse l\'orange' },

@@ -38,6 +38,7 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
 - `node tools/play-check.js --only crepes,sables 2>&1 | tail -20` pendant le dev. Tout, en 4 processus parallèles (~4 min) :
   `for g in crepes,gateau,pizza,fruits cookies,soupe,tarte,brochettes pizza-chef,cupcakes,omelette,tarte-fraises smoothie,brochettes-arc,gateau-anniv,carottes,sables; do node tools/play-check.js --only $g 2>&1 | tail -3 & done; wait`
 - `node tools/overlap-check.js 2>&1 | tail -20` : chevauchements sur 6 tailles d'écran.
+- `node tools/proportions.js` : après avoir modifié ou ajouté un dessin d'aliment (emprise mesurée dans `ITEM_FOOT`, `--write` pour la mettre à jour). Les tailles relatives des aliments se règlent dans `ITEM_REAL` (`art.js`), pas dans les recettes.
 - Le test de partie tape un objet une fois ses transitions CSS finies (un plat qui glisse vers sa place n'est plus sous le doigt).
 
 ## Mise en ligne

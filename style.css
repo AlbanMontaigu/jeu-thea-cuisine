@@ -384,7 +384,7 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
 .stick { position: absolute; width: 76vmin; height: 14vmin; }
 .stick::before { content: ""; position: absolute; left: 2%; right: 4%; top: calc(50% - 1vmin); height: 2vmin; background: #d9a066; border-radius: 1vmin; box-shadow: 0 .5vmin 0 #a8743e; }
 .stick::after { content: ""; position: absolute; right: 0; top: calc(50% - 1.5vmin); border: 1.5vmin solid transparent; border-left: 3vmin solid #d9a066; border-right: 0; }
-.skewer-piece { position: absolute; top: 50%; width: var(--pc, 9vmin); height: var(--pc, 9vmin); margin: calc(var(--pc, 9vmin) / -2) 0 0 calc(var(--pc, 9vmin) / -2); animation: pop-in .25s; }
+.skewer-piece { --w: calc(var(--pc, 9vmin) * var(--k, 1)); position: absolute; top: 50%; width: var(--w); height: var(--w); margin: calc(var(--w) / -2) 0 0 calc(var(--w) / -2); animation: pop-in .25s; } /* --k : proportions, art.js ITEM_SIZE */
 .skewer-piece svg { width: 100%; height: 100%; }
 
 /* ===== Four ===== */

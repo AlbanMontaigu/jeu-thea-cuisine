@@ -298,6 +298,31 @@ const FILL = {
     `<path d="${blob(50, 50, 47, .06, 11, 9)}" fill="${lerpColor('#e0442a', '#b5301b', t)}"/>` +
     dots(91, 12, 5, 40, '#ff7a5c', 2.5, .6) + dots(92, 8, 8, 40, '#4c8a3a', 1.6, .8),
 };
+/* ================= TAILLES =================
+   Proportions des morceaux posés dans un plat ou enfilés sur une brochette.
+   ITEM_REAL : taille de l'aliment par rapport à une demi-fraise (= 1), d'après la réalité, écarts un peu
+   resserrés pour qu'une myrtille reste bien visible pour une enfant (un œuf cassé est bien plus grand qu'une
+   cerise, une rondelle d'olive bien plus petite qu'un quart de pomme).
+   ITEM_FOOT : emprise du dessin dans son cadre (mesurée, ne pas écrire à la main : node tools/proportions.js --write).
+   Absent de ITEM_REAL = 1 (gâteaux, cookies, décors qui couvrent le plat : leur taille vient de la recette). */
+const ITEM_REAL = {
+  'egg-cracked': 1.45, candle: 1.25, 'apple-slice': 1.15, 'apple-slice-baked': 1.15, 'apple-quarter': 1.1,
+  'honey-drizzle': 1.1, 'cheese-melted': 1.05, strawberry: 1, 'strawberry-half': 1, grape: 1, 'cream-swirl': 1,
+  'tomato-quarter': .9, 'mushroom-slice': .9, 'sugar-pile': .9, cherry: .85, 'carrot-shred': .85,
+  'banana-slice': .8, 'cheese-shred': .8, 'butter-cube': .75, 'choc-piece': .75, mint: .75, parsley: .75,
+  'carrot-round': .7, 'grape-one': .65, blueberry: .65, 'potato-cube': .65, 'choc-drops': .6, crouton: .6,
+  raisin: .55, 'olive-ring': .55, 'blueberry-one': .5,
+};
+const ITEM_FOOT = {
+  'egg-cracked': 0.77, 'candle': 0.87, 'apple-slice': 0.76, 'apple-slice-baked': 0.76, 'apple-quarter': 0.58,
+  'honey-drizzle': 0.66, 'cheese-melted': 0.75, 'strawberry': 0.73, 'strawberry-half': 0.68, 'grape': 0.73,
+  'cream-swirl': 0.68, 'tomato-quarter': 0.5, 'mushroom-slice': 0.68, 'sugar-pile': 0.66, 'cherry': 0.78,
+  'carrot-shred': 0.65, 'banana-slice': 0.68, 'cheese-shred': 0.62, 'butter-cube': 0.54, 'choc-piece': 0.56,
+  'mint': 0.74, 'parsley': 0.66, 'carrot-round': 0.64, 'grape-one': 0.7, 'blueberry': 0.61, 'potato-cube': 0.44,
+  'choc-drops': 0.51, 'crouton': 0.62, 'raisin': 0.52, 'olive-ring': 0.54, 'blueberry-one': 0.6,
+};
+const itemSize = name => (ITEM_REAL[name] ? ITEM_REAL[name] * ITEM_FOOT['strawberry-half'] / ITEM_FOOT[name] : 1);
+
 /* ================= RELIEF =================
    Un peu de volume sur des dessins qui restent simples : chaque forme pleine reçoit un dégradé radial
    (lumière en haut à gauche, ombre en bas à droite) ; les remplissages des plats (FILL), un léger creux

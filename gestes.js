@@ -48,7 +48,7 @@ Object.assign(STEPS, {
         const spot = randomSpot(22);
         later(.25, () => {
           gsap.to(egg, { opacity: 0, duration: .4 });
-          fly('egg-cracked', centerOf(egg), spotToScreen(dishEl, spot), { size: 10, endScale: .9, dur: .5 }).then(() => {
+          fly('egg-cracked', centerOf(egg), spotToScreen(dishEl, spot), { size: 10, endScale: landScale(dishEl, 'egg-cracked', .85, 10), dur: .5 }).then(() => {
             addItem(dish, 'egg-cracked', spot, .85); ctx.redraw(); bump(dishEl);
             const s = spotToScreen(dishEl, spot); sparkle(s.x, s.y, 5);
             egg.remove(); count++;
@@ -86,7 +86,7 @@ Object.assign(STEPS, {
       while (sent < Math.floor(progress * n + 1e-6)) { // un tas de copeaux tombe dans le plat
         sent++;
         const gr = grater.getBoundingClientRect(), spot = randomSpot(24);
-        fly(st.res, { x: gr.left + gr.width / 2, y: gr.bottom - gr.height * .1 }, spotToScreen(dishEl, spot), { size: 9, endScale: .9, dur: .45 }).then(() => {
+        fly(st.res, { x: gr.left + gr.width / 2, y: gr.bottom - gr.height * .1 }, spotToScreen(dishEl, spot), { size: 9, endScale: landScale(dishEl, st.res, .85, 9), dur: .45 }).then(() => {
           addItem(dish, st.res, spot, .85); ctx.redraw(); bump(dishEl);
         });
       }
@@ -376,8 +376,8 @@ Object.assign(STEPS, {
       busy = true;
       const i = filled++; markCard();
       const r = stick.getBoundingClientRect();
-      fly(name, from, { x: r.left + r.width * xAt(i) / 100, y: r.top + r.height / 2 }, { size: 9, endScale: 1 }).then(() => {
-        const pc = el('div', 'skewer-piece', art(name)); pc.style.left = xAt(i) + '%'; stick.appendChild(pc);
+      fly(name, from, { x: r.left + r.width * xAt(i) / 100, y: r.top + r.height / 2 }, { size: 9, endScale: parseFloat(getComputedStyle(stick).getPropertyValue('--pc')) / 9 * itemSize(name) }).then(() => {
+        const pc = el('div', 'skewer-piece', art(name)); pc.style.left = xAt(i) + '%'; pc.style.setProperty('--k', itemSize(name)); stick.appendChild(pc);
         const c = centerOf(pc); sparkle(c.x, c.y, 3);
         busy = false;
         if (filled === seq.length) done1();

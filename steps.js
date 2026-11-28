@@ -31,6 +31,8 @@ const bottomOf = n => vOf(n.getBoundingClientRect().bottom - stage.getBoundingCl
 function toStage(p) { const s = stage.getBoundingClientRect(); return { x: p.x - s.left, y: p.y - s.top }; }
 /* point (fx, fy) d'un élément placé par putAt / putDish, en px dans la scène (sa place prévue) */
 function stagePt(node, fx = .5, fy = .5) { const b = node.box; return { x: vm(b.cx + b.w * (fx - .5)), y: vm(b.cy + b.h * (fy - .5)) }; }
+/* échelle de fin d'un vol pour qu'il se pose à la taille exacte du morceau (largeur .it = 22 % du plat, cf. style.css) */
+const landScale = (dishEl, name, s, flyVmin = 14) => dishEl.getBoundingClientRect().width * .22 * s * itemSize(name) / vm(flyVmin);
 /* point d'un plat (x, y en %) ↔ point de l'écran */
 function spotToScreen(node, s) {
   const r = node.getBoundingClientRect();
@@ -114,7 +116,7 @@ const STEPS = {
     let count = 0;
     const sh = shelfOf(st, st.src, { target: () => dishEl, drop: (ing, p, from) => {
       const spot = st.center ? { x: 50, y: 50 } : screenToSpot(dishEl, p);
-      fly(st.src, from, spotToScreen(dishEl, spot), { endScale: st.res ? 0.55 : 0.3 }).then(() => {
+      fly(st.src, from, spotToScreen(dishEl, spot), { endScale: st.res ? landScale(dishEl, st.res, st.rs || 0.85) : 0.3 }).then(() => {
         count++;
         cardCount(count);
         if (st.res) addItem(dish, st.res, spot, st.rs || 0.85);
@@ -162,7 +164,7 @@ const STEPS = {
         const a = i / all.length * Math.PI * 2 - Math.PI / 2;
         const spot = st.ring ? { x: 50 + Math.cos(a) * 27, y: 50 + Math.sin(a) * 27 } : randomSpot(26);
         p.style.visibility = 'hidden';
-        fly(st.res, centerOf(p), spotToScreen(dishEl, spot), { size: 9, endScale: 0.75 }).then(() => {
+        fly(st.res, centerOf(p), spotToScreen(dishEl, spot), { size: 9, endScale: landScale(dishEl, st.res, st.ring ? 0.9 : 0.7, 9) }).then(() => {
           const it = addItem(dish, st.res, spot, st.ring ? 0.9 : 0.7);
           if (st.ring) it.r = a * 180 / Math.PI + 90; // tranches bien rangées en rond
           ctx.redraw(); bump(dishEl);
@@ -430,7 +432,7 @@ Object.assign(STEPS, {
       drag(ing, { target: () => dishEl, onDrop: (p, from) => {
         if (count >= 20) return;
         const spot = screenToSpot(dishEl, p, 30);
-        fly(t.src, from, spotToScreen(dishEl, spot), { endScale: 0.5 }).then(() => {
+        fly(t.src, from, spotToScreen(dishEl, spot), { endScale: landScale(dishEl, t.res, 0.8) }).then(() => {
           addItem(dish, t.res, spot, 0.8); ctx.redraw();
           const s = spotToScreen(dishEl, spot); sparkle(s.x, s.y, 4);
           count++;

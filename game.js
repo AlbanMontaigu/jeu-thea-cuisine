@@ -303,7 +303,7 @@ function drawDish(node, d) {
     if (!c) { c = el('div', 'it'); c.dataset.id = it.id; c.style.setProperty('--s', 0); box.appendChild(c); void c.offsetWidth; /* part de 0 : la transition CSS le fait grandir */ }
     if (c.dataset.art !== it.art) { c.dataset.art = it.art; c.innerHTML = art(it.art); }
     c.style.left = it.x + '%'; c.style.top = it.y + '%';
-    c.style.setProperty('--r', it.r + 'deg'); c.style.setProperty('--s', it.s);
+    c.style.setProperty('--r', it.r + 'deg'); c.style.setProperty('--s', it.s * itemSize(it.art)); // proportions : art.js, ITEM_SIZE
   });
 }
 
