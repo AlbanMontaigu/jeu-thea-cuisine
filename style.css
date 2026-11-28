@@ -478,3 +478,79 @@ svg { display: block; overflow: visible; }
 @media (orientation: landscape) {
   .done-btn { bottom: 30vmin; right: 3vmin; }
 }
+
+/* =====================================================================
+   Recettes plus dures, aide à la demande
+   ===================================================================== */
+/* Accueil : 8 recettes -> cartes plus petites ; toque = recette plus dure */
+.title { margin: 5vh 0 2vh; }
+.recipe-list { gap: 3vmin; max-width: 150vmin; }
+.recipe-card { width: 25vmin; height: 29vmin; border-radius: 5vmin; }
+.recipe-card .name { font-size: 3.4vmin; margin-top: .6vmin; text-align: center; line-height: 1.1; }
+.recipe-card .level { position: absolute; top: -3vmin; left: -2vmin; width: 8vmin; height: 8vmin; transform: rotate(-15deg); }
+.recipe-card .level svg { width: 100%; height: 100%; filter: drop-shadow(0 .5vmin 0 rgba(0,0,0,.15)); }
+
+/* Bouton d'aide qui bouge quand l'enfant ne fait rien */
+#btn-help.nudge { animation: nudge 1.4s ease-in-out infinite; border-color: #ff9f1c; box-shadow: 0 0 0 1vmin #ffd23f, 0 .8vmin 0 #ffb3cd; }
+@keyframes nudge { 0%, 60%, 100% { transform: none; } 10% { transform: rotate(-14deg) scale(1.15); } 20% { transform: rotate(14deg) scale(1.15); } 30% { transform: rotate(-10deg) scale(1.1); } 40% { transform: rotate(8deg); } }
+
+/* L'ours dit "non" (mauvais ingrédient) */
+.guide-char.nope { animation: nope .6s ease-in-out; }
+@keyframes nope { 20% { transform: rotate(-12deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(6deg); } }
+.ingredient.wobble { animation: wobble .5s; }
+
+/* Carte de l'ours : motif long (brochettes), le prochain fruit est entouré */
+.card-row.small { gap: .8vmin; }
+.card-row.small .card-art { width: 6.5vmin; height: 6.5vmin; }
+.card-art { transition: transform .25s, opacity .25s; border-radius: 50%; }
+.card-art.done { opacity: .3; }
+.card-art.next { transform: scale(1.3); background: #fff3c4; box-shadow: 0 0 0 .5vmin #ffd23f; }
+.card-dots { flex-wrap: wrap; max-height: 12vmin; }
+
+/* Barre du haut avec beaucoup d'étapes */
+.progress.many { gap: .7vmin; padding: 1vmin 1.6vmin; }
+.progress.many .pstep { width: 5.6vmin; height: 5.6vmin; padding: .7vmin; }
+.progress.many .pstep.current { margin: 0 1vmin; }
+
+/* Étagère avec des intrus : on resserre */
+.shelf.many { gap: 2vmin; padding: 2vmin 3vmin 3vmin; }
+.shelf.many .ingredient { width: 14.5vmin; height: 14.5vmin; }
+.ingredient.loose { position: absolute; z-index: 6; }
+
+/* Nouveaux récipients : marmite et plaque de four */
+.dish.pot {
+  background: radial-gradient(circle, #8d99a5 0 62%, #c3ccd5 64%, #9aa7b3);
+  border: calc(var(--size) * .06) solid #6f7c88;
+  box-shadow: 0 1.4vmin 0 #56616c, 0 2.5vmin 3vmin rgba(0,0,0,.25);
+}
+.dish.pot::before, .dish.pot::after {
+  content: ""; position: absolute; top: 42%; width: 16%; height: 14%; background: #4b4b55;
+  border-radius: 3vmin; box-shadow: 0 .6vmin 0 #2b2b31;
+}
+.dish.pot::before { left: -18%; } .dish.pot::after { right: -18%; }
+.dish.sheet {
+  border-radius: 12%; background: repeating-linear-gradient(90deg, #fbf5e8 0 4%, #f6eedd 4% 8%);
+  border: calc(var(--size) * .06) solid #a9b6c2;
+  box-shadow: 0 1.4vmin 0 #7f8c98, 0 2.5vmin 3vmin rgba(0,0,0,.2);
+}
+.dish.pot .fill { inset: 9%; }
+
+/* Rouleau à pâtisserie et mixeur */
+.pin { position: absolute; width: 36vmin; height: 18vmin; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.2)); }
+.pin svg { width: 100%; height: 100%; }
+.spoon.blender { width: 19vmin; height: 19vmin; transform: translate(-50%, -88%); animation: buzz .07s linear infinite alternate; }
+@keyframes buzz { to { transform: translate(-47%, -88%) rotate(3deg); } }
+
+/* Brochettes : le pique et les fruits enfilés */
+.stick { position: absolute; width: 76vmin; height: 14vmin; animation: pop-in .4s; }
+.stick::before { content: ""; position: absolute; left: 2%; right: 4%; top: calc(50% - 1vmin); height: 2vmin; background: #d9a066; border-radius: 1vmin; box-shadow: 0 .5vmin 0 #a8743e; }
+.stick::after { content: ""; position: absolute; right: 0; top: calc(50% - 1.5vmin); border: 1.5vmin solid transparent; border-left: 3vmin solid #d9a066; border-right: 0; }
+.skewer-piece { position: absolute; top: 50%; width: 9vmin; height: 9vmin; margin: -4.5vmin 0 0 -4.5vmin; animation: pop-in .25s; }
+.skewer-piece svg { width: 100%; height: 100%; }
+.tray.side { left: auto; right: 3vmin; top: 28%; bottom: auto; transform: none; flex-direction: column; padding: 2vmin; }
+
+/* Planche : 8 tranches de pomme */
+.pieces[data-n="8"] .piece { width: 8.5vmin; height: 8.5vmin; }
+/* Boule de pâte à prendre dans le bol : sans cadre, pour voir la pâte dessous */
+.ingredient.loose { background: transparent; border-color: transparent; box-shadow: none; }
+.ingredient.loose svg { filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.18)); }

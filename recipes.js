@@ -95,3 +95,90 @@ const RECIPES = [
 ];
 
 const BRAVOS = ['Bravo !', 'Super !', 'Génial !', 'Youpi !', 'Trop fort !'];
+
+/*
+  Recettes plus difficiles (level: 2, une toque sur la carte de l'accueil) :
+    - plus d'étapes ;
+    - wrong : de mauvais ingrédients sont mélangés aux bons sur l'étagère (il faut regarder la carte de l'ours) ;
+    - nouveaux gestes :
+      shape  : prendre des boules de pâte et les poser sur la plaque (to)
+      roll   : étaler la pâte au rouleau (fs = taille finale)
+      spread : verser (src) puis étaler avec la cuillère (sauce, ss)
+      skewer : enfiler les fruits dans l'ordre du motif (pattern), reps fois par pique, count piques
+      mix    : tool 'blender' = mixeur ; keep = ce qui reste visible dans la pâte (pépites)
+      cut    : ring = les morceaux sont rangés en rond (tarte)
+      add    : center = posé au milieu, rs = taille du résultat
+*/
+const N = (a, k) => Array(k).fill(a);
+const COOKIE_SPOTS = [[24, 30], [50, 30], [76, 30], [24, 70], [50, 70], [76, 70]];
+
+RECIPES.push(
+  {
+    id: 'cookies', name: 'Cookies', color: '#c98a3a', level: 2,
+    start: { type: 'bowl' },
+    preview: { type: 'sheet', items: COOKIE_SPOTS.map(([x, y], i) => ({ art: 'cookie', x, y, s: 1.2, r: i * 50 })) },
+    steps: [
+      { type: 'add', src: 'flour', n: 1, base: { kind: 'flour' }, fs: .55, wrong: ['milk', 'cheese'], label: 'la farine' },
+      { type: 'add', src: 'sugar', n: 1, res: 'sugar-pile', wrong: ['flour', 'sauce-jar'], label: 'le sucre' },
+      { type: 'add', src: 'butter', n: 1, res: 'butter-cube', wrong: ['cheese', 'egg'], label: 'le beurre' },
+      { type: 'add', src: 'egg', n: 2, res: 'egg-cracked', wrong: ['olive', 'mushroom'], label: 'deux œufs' },
+      { type: 'add', src: 'chocolate', n: 2, res: 'choc-drops', wrong: ['honey'], label: 'les pépites' },
+      { type: 'mix', batter: '#dcae72', keep: ['choc-drops'], label: 'on mélange' },
+      { type: 'shape', src: 'dough-ball', res: 'cookie-raw', to: 'sheet', label: 'des boules' },
+      { type: 'cook', with: 'oven', time: 8, melt: [[.35, { 'cookie-raw': 'cookie-mid' }], [.75, { 'cookie-mid': 'cookie' }]], label: 'au four' },
+    ],
+  },
+  {
+    id: 'soupe', name: 'Soupe', color: '#ff8c1a', level: 2,
+    start: { type: 'pot' },
+    preview: { type: 'bowl', base: { kind: 'batter', color: '#f0913f', t: 1 }, fs: .9, items: [
+      { art: 'cream-swirl', x: 50, y: 48, s: 1.3 }, { art: 'crouton', x: 34, y: 62, s: .8 },
+      { art: 'parsley', x: 64, y: 36, s: .7 }, { art: 'crouton', x: 66, y: 64, s: .7 }] },
+    steps: [
+      { type: 'add', src: 'water', n: 1, base: { kind: 'liquid', color: '#cfe9f7', from: '#cfe9f7', to: '#f6c48a' }, fs: .86,
+        wrong: ['milk', 'honey'], label: 'l\'eau' },
+      { type: 'cut', src: 'carrot', res: 'carrot-round', label: 'la carotte',
+        stages: [['carrot'], ['carrot-half', 'carrot-half'], N('carrot-round', 6)] },
+      { type: 'cut', src: 'potato', res: 'potato-cube', label: 'la pomme de terre',
+        stages: [['potato'], ['potato-half', 'potato-half'], Q4('potato-cube')] },
+      { type: 'cut', src: 'tomato', res: 'tomato-quarter', label: 'la tomate',
+        stages: [['tomato'], ['tomato-half', 'tomato-half'], Q4('tomato-quarter')] },
+      { type: 'cook', with: 'stove', time: 8, label: 'on fait cuire' },
+      { type: 'mix', tool: 'blender', batter: '#f0913f', label: 'on mixe' },
+      { type: 'pour', to: 'bowl', base: { kind: 'batter', color: '#f0913f', t: 1 }, fs: .9, label: 'dans le bol' },
+      { type: 'decorate', label: 'on décore', toppings: [
+        { src: 'cream', res: 'cream-swirl' }, { src: 'bread', res: 'crouton' },
+        { src: 'parsley', res: 'parsley' }, { src: 'cheese', res: 'cheese-shred' }] },
+    ],
+  },
+  {
+    id: 'tarte', name: 'Tarte aux pommes', color: '#e53935', level: 2,
+    start: { type: 'plate', base: { kind: 'dough', t: 0 }, fs: .45 },
+    preview: { type: 'plate', base: { kind: 'dough', t: 1 }, fs: 1, sauce: { kind: 'compote', t: 1 }, ss: .82,
+      items: N('apple-slice-baked', 8).map((a, i) => { const t = i / 8 * Math.PI * 2 - Math.PI / 2;
+        return { art: a, x: 50 + Math.cos(t) * 27, y: 50 + Math.sin(t) * 27, s: .8, r: t * 180 / Math.PI + 90 }; }) },
+    steps: [
+      { type: 'roll', fs: 1, label: 'on étale la pâte' },
+      { type: 'spread', src: 'compote', sauce: { kind: 'compote', t: 0 }, ss: .82, label: 'la compote' },
+      { type: 'cut', src: 'apple', res: 'apple-slice', ring: true, label: 'la pomme',
+        stages: [['apple'], ['apple-half', 'apple-half'], Q4('apple-quarter'), N('apple-slice', 8)] },
+      { type: 'add', src: 'sugar', n: 1, res: 'sugar-dust', rs: 3.2, center: true, wrong: ['flour', 'cheese'], label: 'le sucre' },
+      { type: 'cook', with: 'oven', time: 8, melt: { 'apple-slice': 'apple-slice-baked' }, label: 'au four' },
+    ],
+  },
+  {
+    id: 'brochettes', name: 'Brochettes', color: '#8e44ad', level: 2,
+    start: { type: 'bowl' },
+    preview: { type: 'plate', items: [
+      { art: 'brochette', x: 50, y: 40, s: 3.4, r: -20 }, { art: 'brochette', x: 50, y: 62, s: 3.4, r: -20 },
+      { art: 'choc-drizzle', x: 50, y: 50, s: 2.6 }] },
+    steps: [
+      { type: 'cut', src: 'banana', res: 'banana-slice', label: 'la banane',
+        stages: [['banana'], ['banana-half', 'banana-half'], N('banana-slice', 6)] },
+      { type: 'skewer', pattern: BROCHETTE, reps: 2, count: 2, to: 'plate', label: 'dans l\'ordre !' },
+      { type: 'decorate', label: 'on décore', toppings: [
+        { src: 'chocolate', res: 'choc-drizzle' }, { src: 'sprinkles', res: 'sprinkles' },
+        { src: 'honey', res: 'honey-drizzle' }, { src: 'mint', res: 'mint' }] },
+    ],
+  },
+);

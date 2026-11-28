@@ -3,6 +3,7 @@ const $ = (s, root = document) => root.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const center = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 const centerOf = node => center(node.getBoundingClientRect());
 
@@ -20,7 +21,7 @@ $('.guide-char').innerHTML = art('bear');
 /* parts : liste de dessins ('egg'), de flèches ('arrow'), ou { dots: n } pour compter */
 function card(parts, label = '') {
   bubbleEl.innerHTML = '';
-  const row = el('div', 'card-row');
+  const row = el('div', 'card-row' + (parts.length > 5 ? ' small' : ''));
   parts.forEach(p => {
     if (typeof p === 'string') row.appendChild(el('div', 'card-art' + (p === 'arrow' ? ' card-arrow' : ''), art(p)));
     else if (p.dots) {
@@ -35,25 +36,57 @@ function card(parts, label = '') {
 }
 function cardCount(k) { bubbleEl.querySelectorAll('.card-dots span').forEach((s, i) => s.classList.toggle('on', i < k)); }
 
-/* ====== Repères visuels : flèche, cible qui pulse, main qui montre le geste ====== */
-const cueLayer = $('#cue'), handEl = $('#hand');
+/* L'ours fait "non" de la tête (mauvais ingrédient) et remontre sa carte */
+function nope(node) {
+  if (node) bump(node);
+  const g = $('.guide-char');
+  g.classList.remove('nope'); void g.offsetWidth; g.classList.add('nope');
+  bubbleEl.classList.remove('pop'); void bubbleEl.offsetWidth; bubbleEl.classList.add('pop');
+}
+function bump(node) { node.classList.remove('wobble'); void node.offsetWidth; node.classList.add('wobble'); }
+
+/* ====== Repères visuels : flèche, cible qui pulse, main qui montre le geste ======
+   Ils ne s'affichent QUE quand on appuie sur le bouton d'aide (la main).
+   Sans aide, c'est la carte de l'ours qui dit quoi faire.
+   Si l'enfant ne fait rien pendant un moment, le bouton d'aide se met à bouger. */
+const AIDE_AUTO = false;           // true = flèches toujours visibles (version plus facile)
+const NUDGE_MS = 10000;            // délai avant que le bouton d'aide bouge
+const cueLayer = $('#cue'), handEl = $('#hand'), helpBtn = $('#btn-help');
 const Cue = {
-  opts: null, idle: null, refresh: null, demoAnim: null, target: null,
+  opts: null, idle: null, refresh: null, demoAnim: null, target: null, shown: false, nudge: null,
   set(opts) {
     this.clear();
     this.opts = opts;
+    if (AIDE_AUTO) this.show(opts.delay ?? 900);
+    else this.armNudge();
+  },
+  /* l'aide est demandée : flèche + cible + main, jusqu'à la prochaine consigne */
+  show(delay = 0) {
+    if (!this.opts) return;
+    this.shown = true; this.unNudge();
+    clearInterval(this.refresh); clearTimeout(this.idle); this.stopDemo();
     this.refresh = setInterval(() => this.draw(), 400);
     this.draw();
-    this.idle = setTimeout(() => this.demo(), opts.delay ?? 900);
+    this.idle = setTimeout(() => this.demo(), delay);
   },
   clear() {
     clearInterval(this.refresh); clearTimeout(this.idle);
-    this.opts = null; cueLayer.innerHTML = ''; this.stopDemo();
+    this.opts = null; this.shown = false; cueLayer.innerHTML = ''; this.stopDemo(); this.unNudge();
     if (this.target) this.target.classList.remove('drop-target');
     this.target = null;
   },
+  armNudge() {
+    this.unNudge();
+    if (!this.opts || this.shown) return;
+    this.nudge = setTimeout(() => {
+      helpBtn.classList.add('nudge');
+      bubbleEl.classList.remove('pop'); void bubbleEl.offsetWidth; bubbleEl.classList.add('pop');
+    }, NUDGE_MS);
+  },
+  unNudge() { clearTimeout(this.nudge); helpBtn.classList.remove('nudge'); },
   poke() { // l'enfant a touché l'écran : on cache la main, elle reviendra si rien ne se passe
     if (!this.opts) return;
+    if (!this.shown) { this.armNudge(); return; }
     this.stopDemo(); clearTimeout(this.idle);
     this.idle = setTimeout(() => this.demo(), 4000);
   },
@@ -84,6 +117,8 @@ const Cue = {
     if (o.circle) {
       frames = [];
       for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 4; frames.push({ left: b.x + Math.cos(a) * r.width * .25 + 'px', top: b.y + Math.sin(a) * r.height * .25 + 'px', transform: 'scale(.9)' }); }
+    } else if (o.swipe) {
+      frames = [0, 1, 2, 3, 4, 5, 6].map(i => ({ left: b.x + (i % 2 ? 1 : -1) * r.width * .3 + 'px', top: b.y + (i - 3) * r.height * .06 + 'px', transform: 'scale(.85)' }));
     } else if (from) {
       const a = centerOf(from);
       frames = [
@@ -98,7 +133,7 @@ const Cue = {
       frames = [0, .2, .4, .6, .8, 1].map((k, i) => ({ left: b.x + 'px', top: b.y + 'px', transform: `scale(${i % 2 ? .75 : 1})` }));
     }
     handEl.classList.remove('hidden');
-    this.demoAnim = handEl.animate(frames, { duration: o.circle ? 2600 : 1800, iterations: 2, easing: 'ease-in-out' });
+    this.demoAnim = handEl.animate(frames, { duration: o.circle || o.swipe ? 2600 : 1800, iterations: 2, easing: 'ease-in-out' });
     this.demoAnim.onfinish = () => { handEl.classList.add('hidden'); this.idle = setTimeout(() => this.demo(), 4000); };
   },
 };
@@ -218,7 +253,7 @@ function makeDishEl() {
 }
 const baseKey = b => b ? `${b.kind}|${b.color || ''}|${(b.t || 0).toFixed(2)}` : '';
 function drawDish(node, d) {
-  node.classList.remove('bowl', 'pan', 'mold', 'plate'); node.classList.add('dish', d.type);
+  node.classList.remove('bowl', 'pan', 'mold', 'plate', 'pot', 'sheet'); node.classList.add('dish', d.type);
   const [fill, sauce] = node.querySelectorAll('.fill');
   [[fill, d.base, d.fs], [sauce, d.sauce, d.ss]].forEach(([f, b, s]) => {
     const k = baseKey(b);
@@ -248,7 +283,8 @@ function placeDish(node, x, y, size = 46) {
 /* ====== Partie ====== */
 const stage = $('#stage');
 const game = { recipe: null, step: 0, dish: null, dishEl: null };
-const stepIcon = st => ({ add: st.src, cut: st.src, mix: 'spoon', pour: st.to + '-icon', cook: st.with + '-icon', decorate: 'sprinkles' })[st.type];
+const stepIcon = st => ({ add: st.src, cut: st.src, mix: st.tool || 'spoon', pour: st.to + '-icon', cook: st.with + '-icon', decorate: 'sprinkles',
+  shape: st.src, roll: 'rolling-pin', spread: st.src, skewer: 'brochette' })[st.type];
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
@@ -266,6 +302,7 @@ function startRecipe(recipe) {
   game.dishEl = makeDishEl();
   drawDish(game.dishEl, game.dish);
   const prog = $('#progress'); prog.innerHTML = '';
+  prog.classList.toggle('many', recipe.steps.length > 6);
   recipe.steps.forEach(st => prog.appendChild(el('div', 'pstep', art(stepIcon(st)) + '<span class="tick">' + art('check') + '</span>')));
   show('game');
   runStep(0);
@@ -335,9 +372,10 @@ function buildHome() {
     const c = el('button', 'recipe-card');
     c.style.setProperty('--c', r.color);
     c.style.animationDelay = i * 0.1 + 's';
-    const pv = makeDishEl(); pv.style.setProperty('--size', '22vmin');
+    const pv = makeDishEl(); pv.style.setProperty('--size', '18vmin');
     c.appendChild(pv); drawDish(pv, newDish(r.preview));
     c.appendChild(el('div', 'name', r.name));
+    if (r.level > 1) c.appendChild(el('div', 'level', art('chef-hat')));
     if (done[r.id]) c.appendChild(el('div', 'stars', STAR('#ffd23f')));
     c.onclick = () => startRecipe(r);
     list.appendChild(c);
@@ -355,7 +393,11 @@ $('#btn-home').onclick = e => {
 };
 $('#btn-menu').onclick = goHome;
 $('#btn-again').onclick = () => startRecipe(game.recipe);
-$('#btn-help').onclick = () => { Cue.stopDemo(); clearTimeout(Cue.idle); Cue.demo(); };
+// Aide : la flèche, la cible et la main apparaissent (sinon l'ours remontre sa carte)
+helpBtn.onclick = () => {
+  if (Cue.opts) Cue.show();
+  else { bubbleEl.classList.remove('pop'); void bubbleEl.offsetWidth; bubbleEl.classList.add('pop'); }
+};
 
 /* Plein écran (caché si impossible ou si on est déjà en mode appli) */
 const docEl = document.documentElement;
