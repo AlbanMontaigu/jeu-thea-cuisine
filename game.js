@@ -284,7 +284,8 @@ function placeDish(node, x, y, size = 46) {
 const stage = $('#stage');
 const game = { recipe: null, step: 0, dish: null, dishEl: null };
 const stepIcon = st => ({ add: st.src, cut: st.src, mix: st.tool || 'spoon', pour: st.to + '-icon', cook: st.with + '-icon', decorate: 'sprinkles',
-  shape: st.src, roll: 'rolling-pin', spread: st.src, skewer: 'brochette' })[st.type];
+  shape: st.src, roll: 'rolling-pin', spread: st.src, skewer: 'brochette',
+  crack: 'egg', grate: 'grater', squeeze: 'juicer', stamp: 'cutter-star', sift: 'sieve' })[st.type];
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));

@@ -121,7 +121,7 @@ RECIPES.push(
       { type: 'add', src: 'flour', n: 1, base: { kind: 'flour' }, fs: .55, wrong: ['milk', 'cheese'], label: 'la farine' },
       { type: 'add', src: 'sugar', n: 1, res: 'sugar-pile', wrong: ['flour', 'sauce-jar'], label: 'le sucre' },
       { type: 'add', src: 'butter', n: 1, res: 'butter-cube', wrong: ['cheese', 'egg'], label: 'le beurre' },
-      { type: 'add', src: 'egg', n: 2, res: 'egg-cracked', wrong: ['olive', 'mushroom'], label: 'deux œufs' },
+      { type: 'crack', n: 2, wrong: ['olive', 'mushroom'], label: 'deux œufs' },
       { type: 'add', src: 'chocolate', n: 2, res: 'choc-drops', wrong: ['honey'], label: 'les pépites' },
       { type: 'mix', batter: '#dcae72', keep: ['choc-drops'], label: 'on mélange' },
       { type: 'shape', src: 'dough-ball', res: 'cookie-raw', to: 'sheet', label: 'des boules' },
@@ -210,7 +210,7 @@ RECIPES.push(
       { type: 'spread', src: 'sauce-jar', sauce: { kind: 'sauce', t: 0 }, ss: .8, label: 'la sauce tomate' },
       { type: 'cut', src: 'tomato', res: 'tomato-quarter', label: 'la tomate',
         stages: [['tomato'], ['tomato-half', 'tomato-half'], Q4('tomato-quarter')] },
-      { type: 'add', src: 'cheese', n: 3, res: 'cheese-shred', wrong: ['butter', 'egg'], label: 'le fromage' },
+      { type: 'grate', src: 'cheese', res: 'cheese-shred', n: 4, label: 'on râpe le fromage' },
       { type: 'add', src: 'olive', n: 3, res: 'olive-ring', wrong: ['grape-one', 'blueberry-one'], label: 'les olives' },
       { type: 'cook', with: 'oven', time: 8, melt: { 'cheese-shred': 'cheese-melted' }, label: 'au four' },
     ],
@@ -223,7 +223,7 @@ RECIPES.push(
     steps: [
       { type: 'add', src: 'flour', n: 1, base: { kind: 'flour' }, fs: .55, wrong: ['cheese', 'water'], label: 'la farine' },
       { type: 'add', src: 'sugar', n: 1, res: 'sugar-pile', wrong: ['flour', 'olive'], label: 'le sucre' },
-      { type: 'add', src: 'egg', n: 2, res: 'egg-cracked', wrong: ['potato', 'tomato'], label: 'deux œufs' },
+      { type: 'crack', n: 2, wrong: ['potato', 'tomato'], label: 'deux œufs' },
       { type: 'add', src: 'butter', n: 1, res: 'butter-cube', wrong: ['cheese', 'egg'], label: 'le beurre' },
       { type: 'add', src: 'milk', n: 1, base: { kind: 'liquid', color: '#fbf6ea' }, fs: .92, wrong: ['water', 'sauce-jar'], label: 'le lait' },
       { type: 'mix', batter: '#f6d9a0', label: 'on mélange' },
@@ -241,7 +241,7 @@ RECIPES.push(
       { art: 'mushroom-slice', x: 38, y: 40, s: .7 }, { art: 'tomato-quarter', x: 62, y: 42, s: .7, r: 40 },
       { art: 'cheese-melted', x: 48, y: 60, s: .8 }, { art: 'parsley', x: 64, y: 62, s: .6 }] },
     steps: [
-      { type: 'add', src: 'egg', n: 3, res: 'egg-cracked', wrong: ['potato', 'olive'], label: 'trois œufs' },
+      { type: 'crack', n: 3, wrong: ['potato', 'olive'], label: 'trois œufs' },
       { type: 'add', src: 'milk', n: 1, base: { kind: 'liquid', color: '#fbf6ea' }, fs: .6, wrong: ['water', 'honey'], label: 'un peu de lait' },
       { type: 'mix', batter: '#ffd75e', label: 'on bat les œufs' },
       { type: 'cut', src: 'mushroom', res: 'mushroom-slice', label: 'le champignon',
@@ -249,7 +249,7 @@ RECIPES.push(
       { type: 'cut', src: 'tomato', res: 'tomato-quarter', label: 'la tomate',
         stages: [['tomato'], ['tomato-half', 'tomato-half'], Q4('tomato-quarter')] },
       { type: 'pour', to: 'pan', base: { kind: 'omelette', t: 0 }, fs: .92, carry: true, label: 'dans la poêle' },
-      { type: 'add', src: 'cheese', n: 3, res: 'cheese-shred', wrong: ['butter', 'sugar'], label: 'le fromage' },
+      { type: 'grate', src: 'cheese', res: 'cheese-shred', n: 3, label: 'on râpe le fromage' },
       { type: 'cook', with: 'stove', time: 7, flip: true, after: 'plate', melt: { 'cheese-shred': 'cheese-melted' }, label: 'on fait cuire' },
       { type: 'decorate', label: 'on décore', toppings: [
         { src: 'parsley', res: 'parsley' }, { src: 'tomato', res: 'tomato-quarter' },
@@ -268,8 +268,8 @@ RECIPES.push(
       { type: 'cut', src: 'strawberry', res: 'strawberry-half', ring: true, label: 'les fraises',
         stages: [N('strawberry', 4), ['strawberry-half', 'strawberry-half', 'strawberry', 'strawberry', 'strawberry'],
           ['strawberry-half', 'strawberry-half', 'strawberry-half', 'strawberry-half', 'strawberry', 'strawberry'], N('strawberry-half', 8)] },
-      { type: 'add', src: 'sugar', n: 1, res: 'sugar-dust', rs: 3.2, center: true, wrong: ['flour', 'cheese'], label: 'le sucre' },
       { type: 'add', src: 'blueberry', n: 2, res: 'blueberry', wrong: ['olive', 'grape-one'], label: 'les myrtilles' },
+      { type: 'sift', src: 'sugar', n: 6, label: 'le sucre glace' },
       { type: 'decorate', label: 'on décore', toppings: [
         { src: 'mint', res: 'mint' }, { src: 'cream', res: 'cream-swirl' },
         { src: 'honey', res: 'honey-drizzle' }, { src: 'cherry', res: 'cherry' }] },
@@ -287,7 +287,7 @@ RECIPES.push(
       { type: 'cut', src: 'strawberry', res: 'strawberry-half', label: 'les fraises',
         stages: [['strawberry', 'strawberry'], ['strawberry-half', 'strawberry-half', 'strawberry'], Q4('strawberry-half')] },
       { type: 'add', src: 'blueberry', n: 2, res: 'blueberry', wrong: ['grape-one', 'mushroom'], label: 'les myrtilles' },
-      { type: 'add', src: 'milk', n: 1, base: { kind: 'liquid', color: '#fbf6ea' }, fs: .85, wrong: ['water', 'sauce-jar'], label: 'le lait' },
+      { type: 'squeeze', n: 2, base: { kind: 'juice' }, fs: .85, wrong: ['apple', 'tomato'], label: 'on presse les oranges' },
       { type: 'add', src: 'honey', n: 1, res: 'honey-drizzle', wrong: ['cheese', 'olive'], label: 'le miel' },
       { type: 'mix', tool: 'blender', batter: '#f7a1c0', label: 'on mixe' },
       { type: 'pour', to: 'glass', base: { kind: 'batter', color: '#f7a1c0', t: 1 }, fs: .9, label: 'dans le verre' },
@@ -320,7 +320,7 @@ RECIPES.push(
     steps: [
       { type: 'add', src: 'flour', n: 1, base: { kind: 'flour' }, fs: .55, wrong: ['cheese', 'water'], label: 'la farine' },
       { type: 'add', src: 'sugar', n: 1, res: 'sugar-pile', wrong: ['flour', 'milk'], label: 'le sucre' },
-      { type: 'add', src: 'egg', n: 3, res: 'egg-cracked', wrong: ['potato'], label: 'trois œufs' },
+      { type: 'crack', n: 3, wrong: ['potato'], label: 'trois œufs' },
       { type: 'add', src: 'butter', n: 1, res: 'butter-cube', wrong: ['cheese', 'sugar'], label: 'le beurre' },
       { type: 'add', src: 'milk', n: 1, base: { kind: 'liquid', color: '#fbf6ea' }, fs: .92, wrong: ['water', 'honey'], label: 'le lait' },
       { type: 'mix', batter: '#f3d59a', label: 'on mélange' },
@@ -331,6 +331,51 @@ RECIPES.push(
       { type: 'decorate', label: 'on décore', toppings: [
         { src: 'candle', res: 'candle' }, { src: 'sprinkles', res: 'sprinkles' },
         { src: 'cherry', res: 'cherry' }, { src: 'chocolate', res: 'choc-drops' }] },
+    ],
+  },
+);
+
+/*
+  Gestes de préparation avancés (gestes.js) :
+    crack   : casser n œufs sur le bord du bol (poser l'œuf, 2 tapes) ; wrong = intrus sur l'étagère
+    grate   : râper src (fromage, carotte) ; res = copeaux, n = nombre de tas qui tombent dans le plat
+    squeeze : presser n demi-oranges (poser sur le presse-agrumes, tourner 2 tours) ; base/fs = le jus obtenu
+    stamp   : découper n formes (res) à l'emporte-pièce dans la pâte étalée, puis les poser sur to (plaque)
+    sift    : vider src dans la passoire puis la secouer au-dessus du plat (sucre glace)
+*/
+RECIPES.push(
+  {
+    id: 'carottes', name: 'Carottes râpées', color: '#ff8c1a', level: 2,
+    start: { type: 'bowl' },
+    preview: { type: 'bowl', base: { kind: 'juice' }, fs: .5, items: [
+      { art: 'carrot-shred', x: 40, y: 40, s: 1.2 }, { art: 'carrot-shred', x: 60, y: 56, s: 1.2, r: 90 },
+      { art: 'carrot-shred', x: 44, y: 62, s: 1.1, r: 40 }, { art: 'raisin', x: 62, y: 36, s: .7 }, { art: 'parsley', x: 50, y: 50, s: .6 }] },
+    steps: [
+      { type: 'grate', src: 'carrot', res: 'carrot-shred', n: 5, label: 'on râpe la carotte' },
+      { type: 'squeeze', n: 1, base: { kind: 'juice' }, fs: .5, wrong: ['apple'], label: 'on presse l\'orange' },
+      { type: 'add', src: 'honey', n: 1, res: 'honey-drizzle', wrong: ['sauce-jar', 'milk'], label: 'le miel' },
+      { type: 'mix', label: 'on mélange' },
+      { type: 'decorate', label: 'on décore', toppings: [
+        { src: 'grape', res: 'raisin' }, { src: 'parsley', res: 'parsley' },
+        { src: 'apple', res: 'apple-quarter' }, { src: 'blueberry', res: 'blueberry' }] },
+    ],
+  },
+  {
+    id: 'sables', name: 'Sablés étoiles', color: '#f4a300', level: 3,
+    start: { type: 'bowl' },
+    preview: { type: 'sheet', items: COOKIE_SPOTS.map(([x, y]) => ({ art: 'star-cookie', x, y, s: 1.15 }))
+      .concat([{ art: 'sugar-dust', x: 40, y: 40, s: 1.6 }, { art: 'sugar-dust', x: 62, y: 62, s: 1.6 }]) },
+    steps: [
+      { type: 'add', src: 'flour', n: 1, base: { kind: 'flour' }, fs: .55, wrong: ['sugar', 'cheese'], label: 'la farine' },
+      { type: 'add', src: 'sugar', n: 1, res: 'sugar-pile', wrong: ['flour', 'water'], label: 'le sucre' },
+      { type: 'add', src: 'butter', n: 1, res: 'butter-cube', wrong: ['cheese', 'egg'], label: 'le beurre' },
+      { type: 'crack', n: 1, wrong: ['potato', 'butter'], label: 'un œuf' },
+      { type: 'mix', batter: '#ecd3a0', label: 'on pétrit' },
+      { type: 'pour', to: 'plate', base: { kind: 'dough', t: 0 }, fs: .45, label: 'sur l\'assiette' },
+      { type: 'roll', fs: 1, label: 'on étale la pâte' },
+      { type: 'stamp', n: 6, res: 'star-raw', to: 'sheet', label: 'les étoiles' },
+      { type: 'cook', with: 'oven', time: 7, melt: [[.4, { 'star-raw': 'star-mid' }], [.8, { 'star-mid': 'star-cookie' }]], label: 'au four' },
+      { type: 'sift', src: 'sugar', n: 6, label: 'le sucre glace' },
     ],
   },
 );

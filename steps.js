@@ -193,17 +193,19 @@ const STEPS = {
     stage.onpointerup = stage.onpointercancel = e => { if (e.pointerId === finger) active = false; };
   },
 
-  /* ---------- Verser : la pâte coule du bol dans la poêle / le moule ---------- */
+  /* ---------- Verser : la pâte coule du bol dans la poêle / le moule ----------
+     Le récipient d'arrivée est TOUJOURS en dessous : le bol monte au-dessus, penche vers lui
+     (bord droit vers le bas) et le filet tombe du bec jusque dedans. Le bol passe devant. */
   pour(st, ctx) {
     const { dish, dishEl } = ctx;
-    stage.appendChild(dishEl); ctx.redraw();
     const target = newDish({ type: st.to });
     const tEl = makeDishEl(); stage.appendChild(tEl); drawDish(tEl, target);
-    const { W, H } = stageSize();
-    let tx, ty;
-    if (W >= 40 + 42 + 12) { const [a, b] = share([40, 42], W); tx = b; ty = Math.min(H - 23, H * .62); putDish(dishEl, a, Math.max(22, H * .4), 40); }
-    else { tx = W * .68; ty = H - 23; putDish(dishEl, W * .3, 22, 40); } // en diagonale
-    putDish(tEl, tx, ty, 42);
+    stage.appendChild(dishEl); ctx.redraw(); // le bol après : il est dessiné par-dessus
+    const { W, H } = stageSize(), TS = 42;
+    let tx, ty = H - TS / 2 - 1; // en bas de la scène
+    if (W >= 40 + TS + 12) { const [a, b] = share([40, TS], W); tx = b; putDish(dishEl, a, Math.max(21, Math.min(H * .38, ty - 30)), 40); }
+    else { tx = W * .64; putDish(dishEl, W * .3, 22, 40); } // en diagonale
+    putDish(tEl, tx, ty, TS);
     card([dish.type + '-icon', 'arrow', st.to + '-icon'], st.label);
     Cue.set({ from: () => dishEl, to: () => tEl });
     let poured = false;
@@ -212,17 +214,25 @@ const STEPS = {
       canStart: () => !poured,
       onDrop: () => {
         poured = true; Cue.clear();
-        putDish(dishEl, tx - 12, ty - 24, 40);
-        dishEl.style.transition = 'left .6s, top .6s, transform .6s';
-        dishEl.style.transform = 'rotate(-40deg)';
+        // bec du bol = son bord droit ; penché de A degrés (sens des aiguilles), il descend vers la droite.
+        // On place le bol pour que ce bec soit juste AU-DESSUS du centre du récipient d'arrivée.
+        const A = 45, ra = A * Math.PI / 180, lip = [.48, -.04];
+        const lx = lip[0] * Math.cos(ra) - lip[1] * Math.sin(ra), ly = lip[0] * Math.sin(ra) + lip[1] * Math.cos(ra);
+        const lipY = ty - TS / 2 - 5; // le bec reste au-dessus du bord
+        const PS = Math.max(20, Math.min(32, (lipY - 2) / (ly + .72))); // le bol penché tient dans la scène
+        const cx = tx - lx * PS, cy = lipY - ly * PS;
+        dishEl.classList.add('pouring');
+        putDish(dishEl, cx, cy, PS);
+        dishEl.style.transition = 'left .6s, top .6s, transform .6s, width .6s, height .6s';
+        dishEl.style.transform = `rotate(${A}deg)`;
         const color = (dish.base && dish.base.color) || '#f3dc9c';
         T.later(() => {
-          // un filet de pâte coule du bol
-          const a = toStage(spotToScreen(dishEl, { x: 85, y: 55 })), b = toStage(centerOf(tEl));
+          // un filet de pâte tombe du bec jusqu'au fond du récipient (dessiné entre les deux)
+          const v = VM(), b = toStage(centerOf(tEl)), ax = tx * v, ay = lipY * v;
           const stream = el('div', 'stream');
-          stream.style.left = (a.x - 12) + 'px'; stream.style.top = a.y + 'px';
-          stream.style.height = Math.max(20, b.y - a.y) + 'px'; stream.style.background = color;
-          stage.insertBefore(stream, tEl.nextSibling);
+          stream.style.left = (ax - 12) + 'px'; stream.style.top = ay + 'px';
+          stream.style.height = Math.max(20, b.y - ay) + 'px'; stream.style.background = color;
+          stage.insertBefore(stream, dishEl);
           target.base = clone(st.base); target.fs = 0.25; drawDish(tEl, target);
           T.later(() => {
             target.fs = st.fs;
@@ -234,7 +244,7 @@ const STEPS = {
         }, 600);
         T.later(() => { dishEl.style.transform = 'translateY(-120vh)'; sparkleOn(tEl, 8); }, 2000);
         T.later(() => {
-          dishEl.remove(); dishEl.style.transform = ''; dishEl.style.transition = '';
+          dishEl.remove(); dishEl.style.transform = ''; dishEl.style.transition = ''; dishEl.classList.remove('pouring');
           game.dish = target; game.dishEl = tEl;
           ctx.done();
         }, 2500);
@@ -251,7 +261,7 @@ Object.assign(STEPS, {
     const isOven = st.with === 'oven';
     let app, knob = null, mini = null;
     if (isOven) {
-      app = el('div', 'oven', '<div class="knobs"><span></span><span></span><span></span></div>' +
+      app = el('div', 'oven', '<div class="knobs"><span></span><span></span><span></span></div><div class="thermo"><i></i></div>' +
         '<div class="door"><div class="handle"></div><div class="glass"><div class="inside"></div></div></div>');
     } else {
       app = el('div', 'stove', '<div class="burner"></div><div class="flames">' + art('flame') + art('flame') + art('flame') + '</div><div class="knob"></div>');
@@ -268,10 +278,15 @@ Object.assign(STEPS, {
     const timer = el('div', 'timer', art('clock')); putAt(timer, dx, dy, 16, 16); timer.style.display = 'none';
     stage.appendChild(timer);
 
-    let phase = 'put';
+    // le four s'allume d'abord (il chauffe), ensuite seulement on enfourne ; la plaque : on pose la poêle puis on allume
+    let phase = isOven ? 'preheat' : 'put';
     const icon = dish.type + '-icon';
-    card([icon, 'arrow', isOven ? 'oven-icon' : 'stove-icon'], st.label);
-    Cue.set({ from: () => dishEl, to: () => app });
+    const askPut = () => { card([icon, 'arrow', isOven ? 'oven-icon' : 'stove-icon'], st.label); Cue.set({ from: () => dishEl, to: () => app }); };
+    if (isOven) {
+      app.classList.add('cold');
+      card(['knob-icon', 'arrow', 'oven-icon', 'flame'], 'on allume le four');
+      Cue.set({ to: () => app.querySelector('.knobs') });
+    } else askPut();
 
     const redrawAll = () => { ctx.redraw(); if (mini) drawDish(mini, dish); };
     let elapsed = 0, flipped = !st.flip, steamTimer = null, tickId = null;
@@ -281,8 +296,9 @@ Object.assign(STEPS, {
 
     draggable(dishEl, {
       target: () => app,
-      canStart: () => phase === 'put',
+      canStart: () => phase === 'put' || phase === 'preheat' || phase === 'heating',
       onDrop: () => {
+        if (phase !== 'put') { nope(dishEl); return; } // four froid : l'ours dit non, le plat reste là
         phase = 'moving'; Cue.clear();
         if (isOven) {
           putDish(dishEl, ax, ay + 8, 18);
@@ -339,7 +355,7 @@ Object.assign(STEPS, {
         if (p >= 1) {
           clearInterval(tickId); clearInterval(steamTimer);
           phase = 'ready'; redrawAll();
-          app.classList.remove('on');
+          app.classList.remove('on', 'hot'); // on éteint le four
           bigWord('Ding !');
           card([isOven ? 'oven-icon' : 'stove-icon', 'arrow', (st.after || dish.type) + '-icon']);
           Cue.set({ to: () => (isOven ? app : dishEl) });
@@ -348,7 +364,12 @@ Object.assign(STEPS, {
     };
 
     stage.onpointerdown = e => {
-      if (phase === 'light') {
+      if (phase === 'preheat' && e.target.closest && e.target.closest('.oven')) {
+        // on tourne le bouton : la vitre rougit, le thermomètre monte, puis « Ding » c'est chaud
+        phase = 'heating'; Cue.clear(); app.classList.remove('cold'); app.classList.add('on', 'heating');
+        card(['oven-icon', 'clock']);
+        T.later(() => { app.classList.remove('heating'); app.classList.add('hot'); sparkleOn(app, 6); phase = 'put'; askPut(); }, 1800);
+      } else if (phase === 'light') {
         phase = 'lit'; Cue.clear(); app.classList.add('on');
         T.later(startCooking, 700);
       } else if (phase === 'flip') {

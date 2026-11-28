@@ -39,6 +39,24 @@ Recettes de chef (deux toques) : 3 à 11 étapes, des intrus presque partout (pa
 | Brochettes arc-en-ciel | couper la banane → 3 brochettes au motif de 4 fruits (fraise, banane, raisin, myrtille) → décorer |
 | Gâteau d'anniversaire | farine, sucre, 3 œufs, beurre, lait → mélanger → moule → four → glaçage → 4 fraises → bougies |
 
+Gestes de préparation avancés (`gestes.js`, ajoutés le 28/11/2026), utilisés dans les recettes 2 et 3 toques :
+
+| Geste | Ce que fait l'enfant | Utilisé dans |
+|---|---|---|
+| `crack` casser les œufs | pose l'œuf sur le bord du bol, 1re tape il se fêle, 2e tape la coquille s'ouvre et l'œuf tombe | cookies, cupcakes, omelette, gâteau d'anniversaire, sablés |
+| `grate` râper | frotte le morceau (fromage, carotte) de haut en bas sur la râpe ; les copeaux tombent dans le plat | pizza du chef, omelette, carottes râpées |
+| `squeeze` presser | pose la demi-orange sur le presse-agrumes et tourne autour (2 tours) ; le jus coule goutte à goutte | smoothie, carottes râpées |
+| `stamp` emporte-pièce | tape sur la pâte étalée : une étoile se découpe ; puis tape sur chaque étoile pour la poser sur la plaque | sablés étoiles |
+| `sift` sucre glace | vide le sucre dans la passoire puis la secoue au-dessus du plat | tarte aux fraises, sablés étoiles |
+
+Nouvelles recettes : **Carottes râpées** (une toque : râper, presser l'orange, miel, mélanger, décorer) et **Sablés étoiles** (deux toques, 10 étapes : farine, sucre, beurre, casser l'œuf, pétrir, étaler, emporte-pièce, four, sucre glace).
+
+## Règles de réalisme
+
+- **Verser** : le récipient d'arrivée est toujours **en bas**. Le bol monte au-dessus, penche vers lui (bord droit vers le bas) et passe devant ; le filet tombe du bec jusque dedans.
+- **Four** : il faut d'abord **l'allumer** (le bouton du milieu appelle) ; la vitre rougit, le thermomètre monte, puis seulement on enfourne. Un plat posé dans un four froid est refusé (l'ours dit non). Au « Ding », le four s'éteint.
+- **Plaque** : on pose la poêle puis on allume le feu.
+
 ## Fin de recette
 
 On mange le plat : chaque tape croque une bouchée (marque de dents) là où on tape ; au bout de 7 bouchées il ne reste que des miettes.
@@ -48,6 +66,7 @@ On mange le plat : chaque tape croque une bouchée (marque de dents) là où on 
 - L'ours et sa carte ont leur bande à eux (à gauche en paysage, en bas en portrait) ; le jeu est dans `#stage` uniquement.
 - Les boutons du kit (🌈, 🔄, plein écran) ont leurs coins réservés, placés par écran dans `style.css` (`body[data-screen=…]`).
 - Chaque étape range ses éléments selon la taille réelle de la scène (`stageSize()`, `share()` dans `steps.js`).
+- Partie complète : `node tools/play-check.js [--only sables,carottes] [--size 1280x800]` joue chaque recette du début à la fin (tapes, glissés, tours), vérifie qu'aucune étape ne bloque, que le four froid refuse le plat et qu'en versant le bol est au-dessus et devant ; dernière ligne `VERDICT: OK|FAIL`.
 - Contrôle : `npm i playwright-core` puis `node tools/overlap-check.js [--shots DIR]` : accueil, chaque étape de chaque recette et écran de fin, sur 6 tailles de tablette/téléphone ; dernière ligne `VERDICT: OK|FAIL`. À relancer après chaque ajout de recette ou de geste.
 
 ## Comment l'enfant est guidée (sans texte ni voix)
@@ -72,6 +91,7 @@ On mange le plat : chaque tape croque une bouchée (marque de dents) là où on 
 - `art.js` : tous les dessins (SVG style livre d'enfant)
 - `recipes.js` : les recettes
 - `steps.js` : le fonctionnement de chaque étape (ajouter, couper, mélanger, verser, cuire, décorer, façonner, étaler, brochettes)
+- `gestes.js` : les gestes avancés (casser, râper, presser, emporte-pièce, sucre glace)
 - `game.js` : écrans, plat, repères visuels, glisser-déposer
 - `manifest.json`, `sw.js`, `icons/` : mode appli tablette et hors ligne
 

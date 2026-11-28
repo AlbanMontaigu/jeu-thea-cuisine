@@ -489,3 +489,64 @@ Object.assign(FILL, {
     `<path d="${blob(50, 50, 47, .07, 11, 19)}" fill="${lerpColor('#f4d98a', '#e2a94e', t)}"/>` +
     dots(93, 14, 5, 40, lerpColor('#fff0b8', '#f2c27a', t), 3, .8) + dots(94, 8, 8, 40, '#c98a3a', 1.6, (.2 + .5 * t).toFixed(2)),
 });
+
+/* ================= GESTES DE CHEF (gestes.js) ================= */
+const starPath = (cx, cy, R, r, n = 5) => {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? r : R; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rr).toFixed(1) + ' ' + (cy + Math.sin(a) * rr).toFixed(1) + ' '; }
+  return d + 'Z';
+};
+const starCookie = (fill, edge, shine) =>
+  `<path d="${starPath(50, 53, 44, 21)}" fill="${fill}" stroke="${edge}" stroke-width="5" stroke-linejoin="round"/>` +
+  `<path d="${starPath(50, 53, 30, 14)}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" opacity="${shine}"/>` +
+  dots(97, 6, 4, 18, edge, 2, .5);
+const EGG_SHELL = '#f6e2c6';
+Object.assign(ART, {
+  'egg-crack': () => ART.egg() +
+    `<path d="M23 56 L31 49 L37 58 L45 48 L52 58 L60 49 L67 57 L77 51" fill="none" stroke="${OL}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`,
+  'egg-open': () =>
+    `<path d="M24 40 Q26 6 50 6 Q74 6 76 40 L68 33 L60 42 L51 33 L42 42 L33 33 Z" fill="${EGG_SHELL}" ${S()} transform="rotate(-28 50 30) translate(-8 -6)"/>` +
+    `<path d="M24 64 L32 57 L41 66 L50 57 L59 66 L68 57 L76 64 Q76 95 50 95 Q24 95 24 64Z" fill="${EGG_SHELL}" ${S()} transform="rotate(18 50 78) translate(6 2)"/>` +
+    `<path d="M50 36 Q62 50 60 58 Q58 68 50 68 Q42 68 40 58 Q38 50 50 36Z" fill="#ffc21a" stroke="#e59400" stroke-width="2.5"/>`,
+  grater: () =>
+    `<rect x="38" y="2" width="24" height="14" rx="7" fill="none" stroke="#ff8fb1" stroke-width="7"/>` +
+    `<path d="M28 14 H72 L82 96 H18 Z" fill="#dfe6ec" ${S()}/>` +
+    `<path d="M33 18 H44 L40 92 H24 Z" fill="#fff" opacity=".45"/>` +
+    [26, 38, 50, 62, 74, 86].map((y, j) => [0, 1, 2, 3].map(i => { const w = 44 + (y - 14) * .24, x = 50 - w / 2 + (i + .5 + (j % 2) * .3) * w / 4.3;
+      return `<path d="M${(x - 4).toFixed(1)} ${y} Q${x.toFixed(1)} ${y - 5} ${(x + 4).toFixed(1)} ${y}" fill="#8796a5" stroke="#5f6e7c" stroke-width="1.6"/>`; }).join('')).join(''),
+  juicer: () =>
+    `<path d="M86 66 Q98 66 96 76 Q94 84 84 80" fill="none" stroke="#4fb8ee" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M10 62 H90 Q88 94 50 94 Q12 94 10 62Z" fill="#7ed4ff" ${S()}/>` +
+    `<ellipse cx="50" cy="62" rx="40" ry="10" fill="#d4f1ff" ${S()}/>` +
+    `<path d="M30 61 Q50 6 70 61 Q50 68 30 61Z" fill="#f2fbff" ${S()}/>` +
+    `<path d="M50 16 V60 M42 26 L38 60 M58 26 L62 60" stroke="#9fd6f2" stroke-width="2.5" stroke-linecap="round"/>`,
+  'juice-drop': () =>
+    `<path d="M50 8 Q78 48 74 64 Q68 92 50 92 Q32 92 26 64 Q22 48 50 8Z" fill="#ffb347" ${S()}/><ellipse cx="41" cy="62" rx="6" ry="10" fill="#fff" opacity=".6"/>`,
+  'orange-squeezed': () =>
+    `<path d="${blob(50, 52, 36, .16, 10, 37)}" fill="#ff9f1c" ${S()}/>` +
+    `<path d="${blob(50, 52, 26, .22, 9, 38)}" fill="#ffe2b0"/>` + dots(39, 7, 4, 20, '#ffc56b', 3, .9),
+  'cutter-star': () =>
+    `<path d="${starPath(50, 54, 42, 19)}" fill="none" stroke="${OL}" stroke-width="13" stroke-linejoin="round"/>` +
+    `<path d="${starPath(50, 54, 42, 19)}" fill="none" stroke="#c3cdd6" stroke-width="8" stroke-linejoin="round"/>` +
+    `<path d="${starPath(50, 54, 42, 19)}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" opacity=".8"/>`,
+  'star-raw': () => starCookie('#f6e1b4', '#d9b57a', .5),
+  'star-mid': () => starCookie('#ebc684', '#c4914a', .3),
+  'star-cookie': () => starCookie('#e0a050', '#a8682a', .2),
+  sieve: () =>
+    `<path d="M72 36 L97 16" stroke="#ff8fb1" stroke-width="9" stroke-linecap="round"/>` +
+    `<circle cx="44" cy="52" r="34" fill="#c3cdd6" ${S()}/>` +
+    `<circle cx="44" cy="52" r="27" fill="#eef2f6"/>` +
+    [-18, -9, 0, 9, 18].map(o => `<path d="M${44 + o} 27 V77 M19 ${52 + o} H69" stroke="#aab6c2" stroke-width="1.5"/>`).join('') +
+    `<path d="${blob(44, 50, 17, .15, 8, 41)}" fill="#fff" stroke="#dbe4ec" stroke-width="2"/>`,
+  'carrot-shred': () => {
+    const R = rng(43); let s = '';
+    for (let i = 0; i < 8; i++) {
+      const x = 20 + R() * 54, y = 20 + R() * 54, a = R() * Math.PI, l = 16 + R() * 10;
+      const d = `M${x.toFixed(1)} ${y.toFixed(1)} q${(Math.cos(a) * l / 2).toFixed(1)} ${(Math.sin(a) * l / 2 - 5).toFixed(1)} ${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}`;
+      s += `<path d="${d}" stroke="#c45a00" stroke-width="8" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#ff8c1a" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+    }
+    return s;
+  },
+  raisin: () => [[36, 40], [62, 38], [48, 64]].map(([x, y], i) =>
+    `<path d="${blob(x, y, 13, .25, 7, 50 + i)}" fill="#6b3a5a" ${S(2.5)}/><path d="M${x - 5} ${y - 3} q5 -3 9 1" stroke="#8e5a7c" stroke-width="2" fill="none"/>`).join(''),
+});

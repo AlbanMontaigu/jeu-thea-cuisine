@@ -70,7 +70,7 @@ const PAGE_HELPERS = () => {
     const fixed = [];
     FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) { const b = box(n, s, (s === '#progress' || s === '#bubble') ? 0 : .8 * vmin); if (b) fixed.push(b); } }));
     // éléments de jeu
-    const GAME = ['.ingredient:not(.used)', '.dish', '.board', '.done-btn', '.stick', '.tray', '.shelf', '.oven', '.stove', '.timer', '.recipe-card', '.big-btn', '.end-title', '.title'];
+    const GAME = ['.ingredient:not(.used)', '.dish', '.board', '.done-btn', '.stick', '.tray', '.shelf', '.oven', '.stove', '.timer', '.grater', '.juicer', '.recipe-card', '.big-btn', '.end-title', '.title'];
     const items = [];
     GAME.forEach(s => screen.querySelectorAll(s).forEach(n => {
       if (!vis(n) || n.closest('.recipe-card') && !n.classList.contains('recipe-card')) return;
@@ -84,7 +84,7 @@ const PAGE_HELPERS = () => {
       if (fixed[i].name !== fixed[j].name && inter(fixed[i], fixed[j], 1)) issues.push(`${fixed[i].name} touche ${fixed[j].name}`);
     // chevauchements voulus : la boule de pâte posée dans le bol, le plat posé sur le four / la plaque
     const allowed = (a, b) => [[a, b], [b, a]].some(([p, q]) =>
-      (p.el.classList.contains('on-dish') && q.el.classList.contains('dish')) ||
+      (p.el.classList.contains('on-dish') && (q.el.classList.contains('dish') || q.el.classList.contains('juicer'))) ||
       (p.el.classList.contains('dish') && window.__onAppliance && (q.el.classList.contains('stove') || q.el.classList.contains('oven'))));
     // éléments de jeu entre eux (un conteneur et ce qu'il contient ne comptent pas)
     for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
@@ -162,6 +162,12 @@ const PAGE_HELPERS = () => {
           await check(tag + '-fini');
         }
         if (steps[i] === 'cook') {
+          // le four s'allume d'abord : un plat posé dans un four froid est refusé
+          if (await tapCenter('#stage > .oven .knobs')) {
+            await page.waitForTimeout(2100);
+            const ok = await page.evaluate(() => document.querySelector('#stage > .oven').classList.contains('hot'));
+            total++; if (!ok) { bad++; out.push(`  ✗ ${tag} : le four ne chauffe pas après le bouton`); }
+          }
           await tapCenter('#stage > .dish'); await page.waitForTimeout(1200);
           await page.evaluate(() => { window.__onAppliance = true; });
           await check(tag + '-pose');
