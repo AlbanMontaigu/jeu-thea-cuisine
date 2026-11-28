@@ -60,7 +60,7 @@ Nouvelles recettes : **Carottes râpées** (une toque : râper, presser l'orange
 
 ## Fin de recette
 
-On mange le plat : chaque tape croque une bouchée (marque de dents) là où on tape ; au bout de 7 bouchées il ne reste que des miettes.
+On mange le plat comme une vraie bouchée : chaque tape croque le bord du côté où l'on tape (une demi-lune avec la marque des dents), et recroquer du même côté s'enfonce vers le centre ; les décorations prises dans la bouchée sont mangées ; au bout de 7 bouchées il ne reste que des miettes.
 
 ## Mise en page : jamais un bouton sur le jeu
 

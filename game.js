@@ -375,17 +375,28 @@ function finish() {
   $('#end-stars').innerHTML = [0, 1, 2].map(i => `<span style="animation-delay:${0.4 + i * 0.3}s">${STAR('#ffd23f')}</span>`).join('');
   party();
 
-  // On « mange » le plat : chaque tape croque un morceau LÀ où on tape (marque de dents),
-  // les décorations sous la bouchée disparaissent, et au bout de BITES bouchées il ne reste que des miettes.
-  const BITES = 7;
-  const bites = []; // centres en % du plat
+  // On « mange » le plat comme une vraie bouchée : chaque tape croque le BORD, du côté où l'on tape (une
+  // demi-lune avec la marque des dents) ; recroquer du même côté s'enfonce vers le centre. Les décorations prises
+  // dans la bouchée sont mangées ; au bout de BITES bouchées il ne reste que des miettes.
+  const BITES = 7, BR = 17;  // BR : rayon d'une bouchée, en % de la largeur du plat
+  const bites = [];          // { x, y, r, a } : centre (% du plat), rayon, côté (angle depuis le centre du plat)
+  const eaten = (x, y) => bites.some(b => Math.hypot(x - b.x, y - b.y) < b.r);
+  // rayon de ce qui se mange (la garniture, ou à défaut le cercle des morceaux), en % de la largeur du plat
+  const foodR = () => {
+    const f = node.querySelector('.fill').getBoundingClientRect(), w = node.getBoundingClientRect().width;
+    if (d.base && f.width > 1) return f.width / 2 / w * 100;
+    return Math.max(20, ...d.items.map(it => Math.hypot(it.x - 50, it.y - 50) + 8));
+  };
   node.onclick = Scope.bind(e => {
     const r = node.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
-    bites.push({ x, y, r: 17 });
+    const a = Math.atan2((e.clientY - r.top) / r.height * 100 - 50, (e.clientX - r.left) / r.width * 100 - 50);
+    let edge = foodR(); // le bord qui reste de ce côté
+    while (edge > 0 && eaten(50 + Math.cos(a) * edge, 50 + Math.sin(a) * edge)) edge -= 1;
+    const c = edge + BR * .45, x = 50 + Math.cos(a) * c, y = 50 + Math.sin(a) * c; // la bouchée mord ~55 % de son rayon
+    bites.push({ x, y, r: BR, a });
     node.classList.remove('drop-target'); bump(node);
-    sparkle(e.clientX, e.clientY, 5);
-    d.items = d.items.filter(it => Math.hypot(it.x - x, it.y - y) > 15);
+    sparkle(r.left + r.width * (50 + Math.cos(a) * edge) / 100, r.top + r.height * (50 + Math.sin(a) * edge) / 100, 5);
+    d.items = d.items.filter(it => Math.hypot(it.x - x, it.y - y) > BR - 2);
     if (bites.length >= BITES) {
       d.base = null; d.sauce = null; d.items = [];
       addItem(d, 'crumbs', { x: 50, y: 50 }, 2.6); node.onclick = null; bigWord('Miam !');
@@ -396,7 +407,8 @@ function finish() {
   });
 }
 
-/* Trous de bouchées dans le contenu du plat (pas dans l'assiette) : un grand rond + des petites dents tout autour.
+/* Trous de bouchées dans le contenu du plat (pas dans l'assiette) : un grand rond, et des petites dents sur
+   l'arc tourné vers l'intérieur du plat (celui qui entame la nourriture), qui donnent le bord festonné d'une bouchée.
    Masque CSS : chaque rond est un dégradé transparent, les calques se combinent en intersection. */
 function biteMask(node, bites) {
   const nr = node.getBoundingClientRect();
@@ -408,7 +420,7 @@ function biteMask(node, bites) {
     bites.forEach(b => {
       const cx = nr.left + nr.width * b.x / 100, cy = nr.top + nr.height * b.y / 100, rr = nr.width * b.r / 100;
       holes.push([cx, cy, rr]);
-      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + b.x; holes.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, rr * .32]); }
+      for (let k = 0; k < 9; k++) { const a = b.a + Math.PI + (k / 8 - .5) * Math.PI * .9; holes.push([cx + Math.cos(a) * rr * .97, cy + Math.sin(a) * rr * .97, rr * .15]); }
     });
     const g = holes.map(([cx, cy, rr]) => {
       const px = (cx - lr.left) / lr.width * 100, py = (cy - lr.top) / lr.height * 100;

@@ -30,7 +30,7 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
 - L'ours et sa carte ont leur bande (gauche en paysage, bas en portrait) ; le jeu est dans `#stage` uniquement.
 - Verser : le bol monte au-dessus du récipient, penche, passe devant ; le filet tombe dedans.
 - Four : l'allumer d'abord ; un plat dans un four froid est refusé ; au « Ding » il s'éteint. Plaque : poêle d'abord, puis le feu.
-- Fin de recette : on mange le plat, une bouchée par tape, 7 bouchées.
+- Fin de recette : on mange le plat, une bouchée par tape prise sur le bord du côté tapé (recroquer du même côté s'enfonce), 7 bouchées (`finish()` et `biteMask()` dans `game.js`).
 - Aides : bouton main (flèche animée + main qui montre le geste), il bouge après 10 s d'inactivité. `AIDE_AUTO` dans `game.js`.
 
 ## Tester (obligatoire avant mise en ligne)
