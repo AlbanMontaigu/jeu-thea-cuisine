@@ -66,9 +66,9 @@ const PAGE_HELPERS = () => {
     const label = n => n.id ? '#' + n.id : '.' + [...n.classList].join('.') + (n.dataset.name ? `[${n.dataset.name}]` : '');
     const screen = document.querySelector('.screen.active');
     // boutons et repères fixes (gonflés de 0,8 vmin : ils pulsent / grossissent un peu)
-    const FIXED = ['#btn-home', '#btn-help', '#progress', '.tk-home', '.tk-upd', '.tk-fs', '#guide .guide-char', '#bubble'];
+    const FIXED = ['#btn-home', '#btn-help', '#progress', '.tk-home', '.tk-upd', '.tk-fs', '#guide .guide-char', '#bubble', '.tk-build'];
     const fixed = [];
-    FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) { const b = box(n, s, (s === '#progress' || s === '#bubble') ? 0 : .8 * vmin); if (b) fixed.push(b); } }));
+    FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) { const b = box(n, s, (s === '#progress' || s === '#bubble' || s === '.tk-build') ? 0 : .8 * vmin); if (b) fixed.push(b); } }));
     // éléments de jeu
     const GAME = ['.ingredient:not(.used)', '.dish', '.board', '.done-btn', '.stick', '.tray', '.shelf', '.oven', '.stove', '.timer', '.grater', '.juicer', '.recipe-card', '.big-btn', '.end-title', '.title'];
     const items = [];

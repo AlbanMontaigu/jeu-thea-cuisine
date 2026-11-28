@@ -189,6 +189,8 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
   .bubble::before { left: 50%; bottom: -3.4vmin; transform: translateX(-50%); border-right-color: transparent; border-top-color: #ffd23f; }
   /* plein écran : à côté du 🌈, sous l'ours */
   body[data-screen="game"] .tk-fs { top: auto; bottom: 2vmin; left: 14vmin; }
+  /* numéro de build : en haut de la bande, dans la place libre au-dessus de la carte */
+  #guide .tk-build { position: absolute; top: 1vmin; left: 2vmin; margin: 0; }
 }
 @media (orientation: portrait) {
   #game .play { flex-direction: column; }
@@ -197,6 +199,8 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
   .bubble { margin-bottom: 5vmin; max-width: 50vmin; }
   /* plein écran : au-dessus du 🌈, dans la bande de l'ours */
   body[data-screen="game"] .tk-fs { top: auto; bottom: 14vmin; left: 2vmin; }
+  /* numéro de build : coin bas-droit de la bande */
+  #guide .tk-build { position: absolute; bottom: .5vmin; right: 1vmin; margin: 0; }
 }
 
 /* ===== Aides : cible qui pulse, flèche, main qui montre le geste ===== */

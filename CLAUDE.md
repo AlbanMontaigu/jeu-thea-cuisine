@@ -14,7 +14,7 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
 - `art.js` : **dessins** SVG. Gros fichier : `grep -n`, jamais lu en entier.
 - `style.css` : mise en page et décor ; coins réservés des boutons par écran (`body[data-screen=…]`).
 - `vendor/` : gsap, Draggable, MotionPathPlugin (3.15.1), confetti (1.9.4). Jamais ouvert.
-- `sw.js` : hors ligne. **Incrémenter `VERSION` après chaque modification** ; un nouveau fichier va dans `FILES`.
+- `sw.js` : hors ligne. `VERSION` = numéro de build, écrite par `../jeux-thea/tools/build.py` ; un nouveau fichier va dans `FILES`.
 - `thea-kit.js` : copie du kit commun, ne pas modifier ici (FRAMEWORK § 9).
 - `docs/FRAMEWORK.md` : copie synchronisée du framework.
 
@@ -42,7 +42,8 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
 
 ## Mise en ligne
 
-`git push`, puis `python3 ~/.openclaw/scripts/coolify-deploy.py cuisine` (Coolify construit depuis le dépôt ; pas de webhook).
+`python3 ../jeux-thea/tools/build.py` (numéro de build, vérifié par `play-check.js`), commit, `git push`, puis `python3 ~/.openclaw/scripts/coolify-deploy.py cuisine` (Coolify construit depuis le dépôt ; pas de webhook).
+Le numéro de build s'affiche en bas à droite (accueil, fin) et en haut de la bande de l'ours en paysage / en bas à droite de la bande en portrait pendant une partie (`TheaKit.buildIn`, dans `show()`).
 
 <!-- COMMUN:DEBUT (bloc synchronisé depuis jeux-thea/docs/CLAUDE-commun.md, ne pas éditer ici) -->
 ## Consignes communes aux jeux de Théa
@@ -66,7 +67,7 @@ Théa, **3 ans**, sur tablette. Elle ne lit pas.
 - **HTML + CSS + SVG + JS pur**, `<script>` classiques, pas de modules, pas d'outil de construction, pas de React/Vue.
 - **GSAP 3.15.1** (cœur + Draggable + InertiaPlugin + MotionPathPlugin + Flip) pour toute animation qui réagit à l'enfant, tout enchaînement et tout glisser-déposer. Optionnels : Physics2DPlugin, MorphSVGPlugin.
 - **Howler.js 2.2.4** pour les bruitages, **canvas-confetti 1.9.4** pour la fête de fin.
-- Bibliothèques **copiées dans `vendor/`**, jamais chargées depuis un CDN (hors ligne + Cloudflare Access). Ajouter les nouveaux fichiers à `sw.js` et incrémenter `VERSION`.
+- Bibliothèques **copiées dans `vendor/`**, jamais chargées depuis un CDN (hors ligne + Cloudflare Access). Ajouter les nouveaux fichiers à `sw.js`.
 - Phaser / KAPLAY / PixiJS : non (KAPLAY seulement pour un futur jeu d'action). Rive / Lottie : non.
 - Kit commun `thea-kit.js` : **source dans `jeux-thea`**, copie dans chaque jeu, **jamais modifiée dans un jeu** (FRAMEWORK § 9).
 
@@ -83,6 +84,7 @@ Théa, **3 ans**, sur tablette. Elle ne lit pas.
 ### Tests et mise en ligne → FRAMEWORK § 10, 11
 - **Aucune mise en ligne sans tests verts** (dernière ligne `VERDICT: OK`) : les tests *ciblés* sur ce qui a changé suffisent pour une petite modif (règle 6). `playwright-core` est installé dans `~/thea-jeux/node_modules` (Chrome : `/Applications/Google Chrome.app`).
 - Les nouveaux dessins restent à valider par Alban sur la tablette.
+- **Numéro de build** : après toute modification, avant le commit, `python3 ../jeux-thea/tools/build.py` (jamais de numéro ni de `VERSION` à la main) → FRAMEWORK § 11.
 - **Un `git push` ne met pas en ligne** : voir la commande propre au jeu ci-dessous.
 - Commits en français, messages courts et parlants. Dépôts publics : jamais de secret, jamais `deploy.py` (local, gitignoré).
 <!-- COMMUN:FIN -->

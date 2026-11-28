@@ -131,6 +131,9 @@ const server = http.createServer((req, res) => {
     await page.close();
   }
   await browser.close(); server.close();
+  // le numéro de build doit suivre le contenu (sinon la tablette ne verra pas le 🔄)
+  const build = require('child_process').spawnSync('python3', [path.join(ROOT, '..', 'jeux-thea', 'tools', 'build.py'), ROOT, '--check'], { encoding: 'utf8' });
+  if (build.status !== 0) { console.log('✗ ' + (build.stdout || build.stderr || 'build.py introuvable').trim().split('\n')[0]); bad++; }
   console.log(`${played} parties jouées, ${bad} problème(s)`);
   console.log('VERDICT: ' + (bad ? 'FAIL' : 'OK'));
   process.exit(bad ? 1 : 0);

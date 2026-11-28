@@ -317,6 +317,8 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   guideEl.classList.toggle('hidden', id !== 'game');
   document.body.dataset.screen = id; // place des boutons 🌈/🔄 selon l'écran (style.css)
+  // numéro de build du kit : dans la bande de l'ours pendant une partie (le bas de la scène est au jeu)
+  if (window.TheaKit && TheaKit.buildIn) TheaKit.buildIn(id === 'game' ? guideEl : null);
 }
 /* nouvel écran ou nouvelle étape : on arrête tout ce qui tournait et on vide la scène */
 function clearAll() {

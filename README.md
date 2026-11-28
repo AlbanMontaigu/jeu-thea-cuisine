@@ -84,7 +84,7 @@ On mange le plat : chaque tape croque une bouchée (marque de dents) là où on 
 - Bouton maison : **2 tapes** pendant une recette (évite de quitter par erreur).
 - Changer le prénom : `PRENOM` dans `recipes.js`.
 - Ajouter une recette : `recipes.js` (les dessins disponibles sont dans `art.js`).
-- Après une modification, incrémenter `VERSION` dans `sw.js` pour que la tablette recharge la nouvelle version.
+- Après une modification : `python3 ../jeux-thea/tools/build.py` (nouveau numéro de build, et `VERSION` de `sw.js` au même numéro) pour que la tablette propose la nouvelle version.
 
 ## Fichiers
 
@@ -109,5 +109,5 @@ On mange le plat : chaque tape croque une bouchée (marque de dents) là où on 
 
 `thea-kit.js` (copie du kit dont la source est dans le dépôt `jeux-thea` ; ne pas la modifier ici) ajoute :
 - un bouton 🌈 en bas à gauche pour revenir à la liste des jeux (https://thea.montaigu.org), 2 tapes pour éviter les sorties accidentelles ;
-- un petit bouton 🔄 discret (blanc, pastille verte, en haut à droite ; la barre du jeu se décale pour lui laisser le coin) qui apparaît quand une nouvelle version est en ligne (vérification toutes les 60 s) ; une tape recharge le jeu ;
+- le numéro de build en tout petit (en bas à droite ; pendant une partie, dans la bande de l'ours) et un petit bouton 🔄 discret (blanc, pastille verte, en haut à droite ; la barre du jeu se décale pour lui laisser le coin) qui n'apparaît que si le serveur a un autre numéro de build (vérification toutes les 60 s) ; une tape recharge le jeu ;
 - un bouton plein écran (en haut à gauche sur l'accueil, à côté du 🌈 pendant une recette).
