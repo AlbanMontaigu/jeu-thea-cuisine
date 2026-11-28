@@ -42,7 +42,15 @@
       <div id="progress" class="progress"></div>
       <button id="btn-help" class="round-btn" aria-label="Montre-moi"><svg viewBox="0 0 100 100"><path d="M40 8 Q48 2 54 8 L56 46 Q62 40 70 44 Q78 42 82 50 Q90 50 90 60 L88 80 Q84 96 64 96 L50 96 Q36 96 30 84 L18 62 Q14 54 22 52 Q28 52 34 60 L36 64 L36 14 Q36 10 40 8Z" fill="#ffe0c2" stroke="#5b3a29" stroke-width="4" stroke-linejoin="round"/><path d="M56 46 L57 62 M70 44 L71 62" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/></svg></button>
     </div>
-    <div id="stage" class="stage"></div>
+    <!-- Zone de jeu : l'ours a sa propre bande (à gauche en paysage, en bas en portrait),
+         les boutons 🌈/🔄 ont leurs coins réservés : rien ne passe dessous. -->
+    <div class="play">
+      <aside id="guide" class="guide hidden">
+        <div id="bubble" class="bubble"></div>
+        <div class="guide-char"></div>
+      </aside>
+      <div id="stage" class="stage"></div>
+    </div>
   </section>
 
   <!-- Écran de fin -->
@@ -56,19 +64,12 @@
     </div>
   </section>
 
-  <!-- Le guide (petit ours cuisinier) -->
-  <div id="guide" class="guide hidden">
-    <div class="guide-char"></div>
-    <div id="bubble" class="bubble"></div>
-  </div>
-
   <div id="cue" aria-hidden="true"></div>
   <div id="hand" class="hand hidden" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M40 8 Q48 2 54 8 L56 46 Q62 40 70 44 Q78 42 82 50 Q90 50 90 60 L88 80 Q84 96 64 96 L50 96 Q36 96 30 84 L18 62 Q14 54 22 52 Q28 52 34 60 L36 64 L36 14 Q36 10 40 8Z" fill="#ffe0c2" stroke="#5b3a29" stroke-width="4" stroke-linejoin="round"/><path d="M56 46 L57 62 M70 44 L71 62" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/></svg></div>
   <div id="fx" aria-hidden="true"></div>
 
-  <button id="btn-fullscreen" class="corner-btn" aria-label="Plein écran">⛶</button>
 
-  <script src="thea-kit.js" data-home-pos="bottom-left" data-update-pos="bottom-right"></script>
+  <script src="thea-kit.js" data-home-pos="bottom-left" data-update-pos="bottom-right" data-fs-pos="top-left"></script>
   <script src="art.js"></script>
   <script src="recipes.js"></script>
   <script src="steps.js"></script>

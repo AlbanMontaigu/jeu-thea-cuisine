@@ -19,12 +19,31 @@ function placeAt(node, x, y, w, h) {
 /* position d'un point de l'écran dans la scène (px) */
 function toStage(p) { const s = stage.getBoundingClientRect(); return { x: p.x - s.left, y: p.y - s.top }; }
 
+/* ====== Mise en page selon la taille réelle de la scène (en vmin) ======
+   La scène n'a que le jeu (l'ours et les boutons ont leurs zones à eux) : chaque étape
+   range ses éléments côte à côte s'il y a la place, sinon les uns sous les autres.
+   Contrôle : node tools/overlap-check.js */
+const VM = () => Math.min(innerWidth, innerHeight) / 100;
+function stageSize() { const r = stage.getBoundingClientRect(), v = VM(); return { W: r.width / v, H: r.height / v }; }
+const vOf = px => px / VM();
+/* centre en (cx, cy) vmin de la scène, converti en % pour suivre un redimensionnement */
+function putAt(node, cx, cy, w, h) { const { W, H } = stageSize(); placeAt(node, cx / W * 100, cy / H * 100, w, h); }
+function putDish(node, cx, cy, size) { const { W, H } = stageSize(); placeDish(node, cx / W * 100, cy / H * 100, size); }
+/* répartit des tailles sur une longueur, avec des marges égales ; renvoie les centres */
+function share(sizes, L) {
+  const g = Math.max(0, L - sizes.reduce((a, b) => a + b, 0)) / (sizes.length + 1);
+  let x = g; return sizes.map(s => { const c = x + s / 2; x += s + g; return c; });
+}
+/* bas d'un élément, en vmin depuis le haut de la scène */
+const bottomOf = n => vOf(n.getBoundingClientRect().bottom - stage.getBoundingClientRect().top);
+const topOf = n => vOf(n.getBoundingClientRect().top - stage.getBoundingClientRect().top);
+
 const STEPS = {
 
   /* ---------- Mettre des ingrédients : chacun donne un résultat visible ---------- */
   add(st, ctx) {
     const { dish, dishEl } = ctx;
-    stage.appendChild(dishEl); placeDish(dishEl, 58, 62, 44); ctx.redraw();
+    stage.appendChild(dishEl); ctx.redraw();
     const shelf = el('div', 'shelf'); stage.appendChild(shelf);
     const startFs = dish.base ? dish.fs : 0;
     let count = 0;
@@ -59,6 +78,10 @@ const STEPS = {
         },
       });
     });
+    // le plat sous l'étagère, aussi grand que la place le permet
+    { const { W, H } = stageSize(), sb = bottomOf(shelf);
+      const size = Math.max(22, Math.min(44, H - sb - 6, W - 6));
+      putDish(dishEl, W / 2, (sb + H) / 2, size); }
     card([st.src, 'arrow', dish.type + '-icon'].concat(st.n > 1 ? [{ dots: st.n }] : []), st.label);
     Cue.set({ from: () => ings.find(i => !i.classList.contains('used')), to: () => dishEl });
   },
@@ -66,8 +89,11 @@ const STEPS = {
   /* ---------- Couper : la planche montre les morceaux après chaque coupe ---------- */
   cut(st, ctx) {
     const { dish, dishEl } = ctx;
-    stage.appendChild(dishEl); placeDish(dishEl, 81, 52, 32); ctx.redraw();
-    const board = el('div', 'board'); placeAt(board, 47, 46, 46, 34);
+    stage.appendChild(dishEl); ctx.redraw();
+    const board = el('div', 'board');
+    { const { W, H } = stageSize(), BW = 44, BH = 32, K = 10; // K : le couteau dépasse au-dessus de la planche
+      if (W >= BW + 32 + 16) { const [bx, dx] = share([BW + 5, 32], W); putAt(board, bx - 2.5, Math.max(H / 2, BH / 2 + K + 1), BW, BH); putDish(dishEl, dx, H / 2, 32); }
+      else { const ds = Math.max(20, Math.min(32, H - BH - K - 8)), [by, dy] = share([BH + K, ds], H); putAt(board, W / 2, by + K / 2, BW, BH); putDish(dishEl, W / 2, dy, ds); } }
     const pieces = el('div', 'pieces'); board.appendChild(pieces);
     const knife = el('div', 'knife', art('knife')); board.appendChild(knife);
     stage.appendChild(board);
@@ -110,9 +136,11 @@ const STEPS = {
   /* ---------- Mélanger : les ingrédients disparaissent, la pâte devient lisse ---------- */
   mix(st, ctx) {
     const { dish, dishEl } = ctx;
-    stage.appendChild(dishEl); placeDish(dishEl, 52, 52, 54); ctx.redraw();
+    stage.appendChild(dishEl); ctx.redraw();
     const ring = el('div', 'mix-ring', '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="bg"/><circle cx="50" cy="50" r="46" class="fg" pathLength="100"/></svg>');
-    placeAt(ring, 52, 52, 66, 66); stage.insertBefore(ring, dishEl);
+    { const { W, H } = stageSize(), s = Math.min(54, H - 16, W - 16);
+      putDish(dishEl, W / 2, H / 2, s); ring.style.width = ring.style.height = (s + 12) + 'vmin'; putAt(ring, W / 2, H / 2, s + 12, s + 12); }
+    stage.insertBefore(ring, dishEl);
     const fg = ring.querySelector('.fg');
     const tool = st.tool || 'spoon', keep = st.keep || [];
     const spoon = el('div', 'spoon ' + tool, art(tool)); stage.appendChild(spoon);
@@ -168,9 +196,14 @@ const STEPS = {
   /* ---------- Verser : la pâte coule du bol dans la poêle / le moule ---------- */
   pour(st, ctx) {
     const { dish, dishEl } = ctx;
-    stage.appendChild(dishEl); placeDish(dishEl, 30, 42, 40); ctx.redraw();
+    stage.appendChild(dishEl); ctx.redraw();
     const target = newDish({ type: st.to });
-    const tEl = makeDishEl(); stage.appendChild(tEl); placeDish(tEl, 70, 60, 42); drawDish(tEl, target);
+    const tEl = makeDishEl(); stage.appendChild(tEl); drawDish(tEl, target);
+    const { W, H } = stageSize();
+    let tx, ty;
+    if (W >= 40 + 42 + 12) { const [a, b] = share([40, 42], W); tx = b; ty = Math.min(H - 23, H * .62); putDish(dishEl, a, Math.max(22, H * .4), 40); }
+    else { tx = W * .68; ty = H - 23; putDish(dishEl, W * .3, 22, 40); } // en diagonale
+    putDish(tEl, tx, ty, 42);
     card([dish.type + '-icon', 'arrow', st.to + '-icon'], st.label);
     Cue.set({ from: () => dishEl, to: () => tEl });
     let poured = false;
@@ -179,7 +212,7 @@ const STEPS = {
       canStart: () => !poured,
       onDrop: () => {
         poured = true; Cue.clear();
-        placeDish(dishEl, 56, 34, 40);
+        putDish(dishEl, tx - 12, ty - 24, 40);
         dishEl.style.transition = 'left .6s, top .6s, transform .6s';
         dishEl.style.transform = 'rotate(-40deg)';
         const color = (dish.base && dish.base.color) || '#f3dc9c';
@@ -191,7 +224,12 @@ const STEPS = {
           stream.style.height = Math.max(20, b.y - a.y) + 'px'; stream.style.background = color;
           stage.insertBefore(stream, tEl.nextSibling);
           target.base = clone(st.base); target.fs = 0.25; drawDish(tEl, target);
-          T.later(() => { target.fs = st.fs; drawDish(tEl, target); dish.fs = 0.05; ctx.redraw(); }, 300);
+          T.later(() => {
+            target.fs = st.fs;
+            // carry : les morceaux déjà dans le bol suivent (omelette aux légumes)
+            if (st.carry) { target.items = dish.items.map(i => ({ ...i, id: ++itemId })); dish.items = []; }
+            drawDish(tEl, target); dish.fs = 0.05; ctx.redraw();
+          }, 300);
           T.later(() => stream.classList.add('end'), 1300);
         }, 600);
         T.later(() => { dishEl.style.transform = 'translateY(-120vh)'; sparkleOn(tEl, 8); }, 2000);
@@ -215,15 +253,19 @@ Object.assign(STEPS, {
     if (isOven) {
       app = el('div', 'oven', '<div class="knobs"><span></span><span></span><span></span></div>' +
         '<div class="door"><div class="handle"></div><div class="glass"><div class="inside"></div></div></div>');
-      placeAt(app, 62, 54, 50, 52);
     } else {
       app = el('div', 'stove', '<div class="burner"></div><div class="flames">' + art('flame') + art('flame') + art('flame') + '</div><div class="knob"></div>');
-      placeAt(app, 62, 56, 56, 44);
       knob = app.querySelector('.knob');
     }
+    // le plat à côté de l'appareil (ou au-dessus s'il manque de largeur) ; le minuteur prendra la place du plat
+    const AW = isOven ? 50 : 56, AH = isOven ? 52 : 44, DS = 28, { W, H } = stageSize();
+    let ax, ay, dx, dy;
+    if (W >= AW + DS + 10) { [dx, ax] = share([DS, AW], W); ay = H / 2 + 1; dy = H / 2; }
+    else { [dy, ay] = share([DS, AH], H); ax = dx = W / 2; }
+    putAt(app, ax, ay, AW, AH);
     stage.appendChild(app);
-    stage.appendChild(dishEl); placeDish(dishEl, 18, 40, 28); ctx.redraw();
-    const timer = el('div', 'timer', art('clock')); placeAt(timer, 90, 20, 16, 16); timer.style.display = 'none';
+    stage.appendChild(dishEl); putDish(dishEl, dx, dy, DS); ctx.redraw();
+    const timer = el('div', 'timer', art('clock')); putAt(timer, dx, dy, 16, 16); timer.style.display = 'none';
     stage.appendChild(timer);
 
     let phase = 'put';
@@ -243,7 +285,7 @@ Object.assign(STEPS, {
       onDrop: () => {
         phase = 'moving'; Cue.clear();
         if (isOven) {
-          placeDish(dishEl, 62, 62, 18);
+          putDish(dishEl, ax, ay + 8, 18);
           T.later(() => {
             dishEl.remove();
             mini = makeDishEl(); mini.style.setProperty('--size', '22vmin');
@@ -253,7 +295,7 @@ Object.assign(STEPS, {
             startCooking();
           }, 650);
         } else {
-          placeDish(dishEl, 62, 56, 30);
+          putDish(dishEl, ax, ay, 30);
           T.later(() => {
             phase = 'light';
             card(['knob-icon', 'arrow', 'flame']);
@@ -269,7 +311,7 @@ Object.assign(STEPS, {
       timer.style.display = 'flex';
       steamTimer = T.every(() => {
         const s = el('div', 'steam');
-        s.style.left = `calc(${rand(52, 70)}% - 3vmin)`; s.style.top = `calc(54% - ${isOven ? 30 : 16}vmin)`;
+        s.style.left = (ax + rand(-10, 10) - 3) + 'vmin'; s.style.top = (ay - (isOven ? 30 : 18)) + 'vmin';
         stage.appendChild(s); setTimeout(() => s.remove(), 2000);
       }, 500);
       tick();
@@ -284,7 +326,7 @@ Object.assign(STEPS, {
         if (dish.base) {
           dish.base.t = t0 + (1 - t0) * p;
           if (dish.base.to) dish.base.color = lerpColor(dish.base.from, dish.base.to, p);
-          if (dish.base.kind === 'cake') dish.fs = fs0 + (1 - fs0) * p;
+          if (dish.base.kind === 'cake' || dish.base.kind === 'sponge') dish.fs = fs0 + (1 - fs0) * p;
         }
         if (dish.sauce) dish.sauce.t = p;
         melts.forEach(([at, map]) => { if (p > at) dish.items.forEach(it => { if (map[it.art]) { it.art = map[it.art]; it.s *= 1.1; } }); });
@@ -328,7 +370,7 @@ Object.assign(STEPS, {
           app.style.transition = 'opacity .5s'; app.style.opacity = 0; timer.remove();
           if (mini) mini.remove();
           stage.appendChild(dishEl);
-          placeDish(dishEl, 50, 50, 46); ctx.redraw();
+          putDish(dishEl, W / 2, H / 2, Math.min(46, H - 8)); ctx.redraw();
           sparkleOn(dishEl, 10);
           T.later(ctx.done, 700);
         }, isOven ? 400 : 100);
@@ -339,8 +381,9 @@ Object.assign(STEPS, {
   /* ---------- Décorer ---------- */
   decorate(st, ctx) {
     const { dish, dishEl } = ctx;
-    stage.appendChild(dishEl); placeDish(dishEl, 52, 40, 50); ctx.redraw();
+    stage.appendChild(dishEl); ctx.redraw();
     const tray = el('div', 'tray'); stage.appendChild(tray);
+    tray.style.left = '50%'; tray.style.bottom = '2vmin'; tray.style.top = 'auto';
     let count = 0, btn = null;
     st.toppings.forEach((t, k) => {
       const ing = el('div', 'ingredient', art(t.src));
@@ -357,6 +400,7 @@ Object.assign(STEPS, {
             count++;
             if (count === 3 && !btn) {
               btn = el('button', 'done-btn', art('check'));
+              btn.style.right = btn.style.bottom = 'auto'; putAt(btn, doneX, dishY, 20, 20);
               stage.appendChild(btn);
               btn.onclick = () => { btn.disabled = true; ctx.done(); };
               card([st.toppings[0].src, 'arrow', 'plate-icon', 'check']);
@@ -366,6 +410,11 @@ Object.assign(STEPS, {
         },
       });
     });
+    // le plat au-dessus du plateau, le bouton ✓ (qui viendra) à sa droite
+    const { W, H } = stageSize(), tt = H - 2 - vOf(tray.getBoundingClientRect().height);
+    const D = Math.max(22, Math.min(50, tt - 6, W - 2 * 27));
+    const dishY = tt / 2, dishX = (W - D - 25) / 2 + D / 2, doneX = dishX + D / 2 + 15;
+    putDish(dishEl, dishX, dishY, D);
     card([st.toppings[0].src, st.toppings[1].src, 'arrow', dish.type + '-icon'], st.label);
     Cue.set({ from: () => tray.firstChild, to: () => dishEl });
   },
@@ -401,11 +450,17 @@ Object.assign(STEPS, {
   /* ---------- Façonner : on prend des boules de pâte dans le bol et on les pose sur la plaque ---------- */
   shape(st, ctx) {
     const { dish, dishEl } = ctx;
-    stage.appendChild(dishEl); placeDish(dishEl, 24, 50, 36); ctx.redraw();
+    stage.appendChild(dishEl); ctx.redraw();
     const target = newDish({ type: st.to });
-    const tEl = makeDishEl(); stage.appendChild(tEl); placeDish(tEl, 68, 50, 50); drawDish(tEl, target);
+    const tEl = makeDishEl(); stage.appendChild(tEl); drawDish(tEl, target);
+    const { W, H } = stageSize();
+    let B = 36, S = 50, bx, by, sx, sy;
+    if (W >= (B + S) * .8 + 12) { const k = Math.min(1, (W - 12) / (B + S), (H - 6) / S); B *= k; S *= k; [bx, sx] = share([B, S], W); by = sy = H / 2; }
+    else { const k = Math.min(1, (H - 12) / (B + S)); B *= k; S *= k; [by, sy] = share([B, S], H); bx = sx = W / 2; }
+    putDish(dishEl, bx, by, B); putDish(tEl, sx, sy, S);
     const spots = [[24, 30], [50, 30], [76, 30], [24, 70], [50, 70], [76, 70]].map(([x, y]) => ({ x, y }));
-    const ball = el('div', 'ingredient loose', art(st.src)); placeAt(ball, 24, 50, 17, 17); stage.appendChild(ball);
+    // la boule est posée DANS le bol (on la prend dedans) : seul chevauchement voulu
+    const ball = el('div', 'ingredient loose on-dish', art(st.src)); putAt(ball, bx, by, 17, 17); stage.appendChild(ball);
     const fs0 = dish.fs, n0 = dish.items.length;
     let count = 0, busy = false;
     draggable(ball, {
@@ -428,7 +483,7 @@ Object.assign(STEPS, {
             Cue.clear(); ball.remove();
             T.later(() => { dishEl.remove(); game.dish = target; game.dishEl = tEl; ctx.done(); }, 500);
           } else {
-            busy = false; ball.style.visibility = '';
+            busy = false; ball.style.visibility = ''; ball.style.transform = '';
             ball.style.animation = 'none'; void ball.offsetWidth; ball.style.animation = '';
           }
         });
@@ -441,7 +496,8 @@ Object.assign(STEPS, {
   /* ---------- Étaler la pâte au rouleau : la boule devient un grand disque ---------- */
   roll(st, ctx) {
     const { dish, dishEl } = ctx;
-    stage.appendChild(dishEl); placeDish(dishEl, 50, 54, 60); ctx.redraw();
+    stage.appendChild(dishEl); ctx.redraw();
+    { const { W, H } = stageSize(), s = Math.min(60, H - 22, W - 10); putDish(dishEl, W / 2, (H - 8) / 2, s); }
     const pin = el('div', 'pin', art('rolling-pin')); stage.appendChild(pin);
     T.later(() => parkTool(pin, dishEl, .5, .92), 50);
     card(['rolling-pin', 'swipe'], st.label);
@@ -465,8 +521,11 @@ Object.assign(STEPS, {
   /* ---------- Étaler : on verse un peu (compote, sauce) puis on l'étale avec la cuillère ---------- */
   spread(st, ctx) {
     const { dish, dishEl } = ctx;
-    stage.appendChild(dishEl); placeDish(dishEl, 46, 56, 56); ctx.redraw();
-    const jar = el('div', 'ingredient loose', art(st.src)); placeAt(jar, 86, 20, 17, 17); stage.appendChild(jar);
+    stage.appendChild(dishEl); ctx.redraw();
+    const jar = el('div', 'ingredient loose', art(st.src));
+    { const { W, H } = stageSize(), D = Math.min(56, H - 8, W - 17 - 16), [dx, jx] = share([D, 17], W);
+      putDish(dishEl, dx, H / 2, D); putAt(jar, jx, Math.max(10.5, H / 2 - D / 2 + 8.5), 17, 17); }
+    stage.appendChild(jar);
     card([st.src, 'arrow', dish.type + '-icon'], st.label);
     Cue.set({ from: () => jar, to: () => dishEl });
     let phase = 'jar';
@@ -507,10 +566,10 @@ Object.assign(STEPS, {
     for (let r = 0; r < (st.reps || 2); r++) seq.push(...st.pattern);
     const total = st.count || 2;
     const plate = newDish({ type: st.to || 'plate' });
-    const pEl = makeDishEl(); stage.appendChild(pEl); placeDish(pEl, 44, 62, 34); drawDish(pEl, plate);
-    const stick = el('div', 'stick'); placeAt(stick, 46, 20, 76, 14); stage.appendChild(stick);
+    const pEl = makeDishEl(); stage.appendChild(pEl); drawDish(pEl, plate);
+    const stick = el('div', 'stick'); stage.appendChild(stick);
     const tray = el('div', 'tray side'); stage.appendChild(tray);
-    const slots = [{ x: 50, y: 40 }, { x: 50, y: 62 }, { x: 50, y: 51 }];
+    const slots = total > 2 ? [{ x: 50, y: 32 }, { x: 50, y: 50 }, { x: 50, y: 68 }] : [{ x: 50, y: 40 }, { x: 50, y: 62 }];
     const xAt = i => 14 + i * 72 / (seq.length - 1); // position (en %) de chaque fruit sur le pique
     const ings = {};
     let made = 0, filled = 0, busy = false;
@@ -546,7 +605,7 @@ Object.assign(STEPS, {
         { transform: `translate(${to.x - c.x}px, ${to.y - c.y}px) scale(.45) rotate(-20deg)`, opacity: .3 },
       ], { duration: 700, easing: 'ease-in', fill: 'forwards' });
       anim.onfinish = () => {
-        const it = addItem(plate, 'brochette', slot, 3.4); it.r = -20;
+        const it = addItem(plate, st.art || 'brochette', slot, 3.4); it.r = -20;
         drawDish(pEl, plate); bump(pEl); sparkleOn(pEl, 8);
         anim.cancel(); stick.innerHTML = '';
         if (made < total) {
@@ -563,6 +622,13 @@ Object.assign(STEPS, {
       ing.dataset.name = name; tray.appendChild(ing); ings[name] = ing;
       draggable(ing, { target: () => stick, canStart: () => !busy, onDrop: (p, from) => take(name, ing, from) });
     });
+    // le plateau à droite (centré en hauteur), le pique en haut et l'assiette dessous dans la place qui reste
+    { const { W, H } = stageSize(), th = vOf(tray.getBoundingClientRect().height), tw = vOf(tray.getBoundingClientRect().width);
+      tray.style.top = Math.max(1, (H - th) / 2) + 'vmin';
+      const A = W - tw - 6, SW = Math.min(76, A - 4), P = Math.max(22, Math.min(34, H - 26, A - 4));
+      stick.style.width = SW + 'vmin'; putAt(stick, A / 2 + 1, 11, SW, 14);
+      stick.style.setProperty('--pc', Math.min(9, SW * .72 / Math.max(1, seq.length - 1) * 1.15) + 'vmin');
+      putDish(pEl, A / 2 + 1, (20 + H) / 2, P); }
     newSkewer();
   },
 });

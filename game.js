@@ -289,6 +289,7 @@ const stepIcon = st => ({ add: st.src, cut: st.src, mix: st.tool || 'spoon', pou
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   guideEl.classList.toggle('hidden', id !== 'game');
+  document.body.dataset.screen = id; // place des boutons 🌈/🔄 selon l'écran (style.css)
 }
 function resetStage() {
   stage.onpointerdown = stage.onpointermove = stage.onpointerup = stage.onpointercancel = null;
@@ -303,6 +304,7 @@ function startRecipe(recipe) {
   drawDish(game.dishEl, game.dish);
   const prog = $('#progress'); prog.innerHTML = '';
   prog.classList.toggle('many', recipe.steps.length > 6);
+  prog.classList.toggle('lots', recipe.steps.length > 9);
   recipe.steps.forEach(st => prog.appendChild(el('div', 'pstep', art(stepIcon(st)) + '<span class="tick">' + art('check') + '</span>')));
   show('game');
   runStep(0);
@@ -342,19 +344,49 @@ function finish() {
   $('#end-stars').innerHTML = [0, 1, 2].map(i => `<span style="animation-delay:${0.4 + i * 0.3}s">${STAR('#ffd23f')}</span>`).join('');
   confetti();
 
-  // On "mange" le plat en tapant dessus : il diminue jusqu'aux miettes
-  let bites = 0;
-  node.onclick = () => {
-    bites++;
+  // On "mange" le plat : chaque tape croque un morceau LÀ où on tape (marque de dents),
+  // les décorations sous la bouchée disparaissent, et au bout de BITES bouchées il ne reste que des miettes.
+  const BITES = 7;
+  const bites = []; // centres en % du plat
+  node.onclick = e => {
+    const r = node.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+    bites.push({ x, y, r: 17 });
     node.classList.remove('drop-target', 'wobble'); void node.offsetWidth; node.classList.add('wobble');
-    sparkleOn(node, 6);
-    d.items.splice(0, Math.ceil(d.items.length / 2));
-    if (bites >= 3) {
+    sparkle(e.clientX, e.clientY, 5);
+    d.items = d.items.filter(it => Math.hypot(it.x - x, it.y - y) > 15);
+    if (bites.length >= BITES) {
       d.base = null; d.sauce = null; d.items = [];
       addItem(d, 'crumbs', { x: 50, y: 50 }, 2.6); node.onclick = null; bigWord('Miam !');
-    } else { d.fs *= 0.72; d.ss *= 0.72; }
-    drawDish(node, d);
+      drawDish(node, d); biteMask(node, []);
+      return;
+    }
+    drawDish(node, d); biteMask(node, bites);
   };
+}
+
+/* Trous de bouchées dans le contenu du plat (pas dans l'assiette) : un grand rond + des petites dents tout autour.
+   Masque CSS : chaque rond est un dégradé transparent, les calques se combinent en intersection. */
+function biteMask(node, bites) {
+  const nr = node.getBoundingClientRect();
+  node.querySelectorAll('.fill, .items').forEach(layer => {
+    if (!bites.length) { layer.style.webkitMaskImage = layer.style.maskImage = ''; return; }
+    const lr = layer.getBoundingClientRect();
+    if (lr.width < 1) return;
+    const holes = [];
+    bites.forEach(b => {
+      const cx = nr.left + nr.width * b.x / 100, cy = nr.top + nr.height * b.y / 100, rr = nr.width * b.r / 100;
+      holes.push([cx, cy, rr]);
+      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + b.x; holes.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, rr * .32]); }
+    });
+    const g = holes.map(([cx, cy, rr]) => {
+      const px = (cx - lr.left) / lr.width * 100, py = (cy - lr.top) / lr.height * 100;
+      const rx = rr / lr.width * 100, ry = rr / lr.height * 100;
+      return `radial-gradient(ellipse ${rx.toFixed(2)}% ${ry.toFixed(2)}% at ${px.toFixed(2)}% ${py.toFixed(2)}%, transparent 97%, #000 100%)`;
+    }).join(',');
+    layer.style.webkitMaskImage = layer.style.maskImage = g;
+    layer.style.webkitMaskComposite = 'source-in'; layer.style.maskComposite = 'intersect';
+  });
 }
 
 function goHome() {
@@ -375,7 +407,8 @@ function buildHome() {
     const pv = makeDishEl(); pv.style.setProperty('--size', '18vmin');
     c.appendChild(pv); drawDish(pv, newDish(r.preview));
     c.appendChild(el('div', 'name', r.name));
-    if (r.level > 1) c.appendChild(el('div', 'level', art('chef-hat')));
+    if (r.level > 2) c.appendChild(el('div', 'level two', art('chef-hat') + art('chef-hat')));
+    else if (r.level > 1) c.appendChild(el('div', 'level', art('chef-hat')));
     if (done[r.id]) c.appendChild(el('div', 'stars', STAR('#ffd23f')));
     c.onclick = () => startRecipe(r);
     list.appendChild(c);
@@ -399,17 +432,7 @@ helpBtn.onclick = () => {
   else { bubbleEl.classList.remove('pop'); void bubbleEl.offsetWidth; bubbleEl.classList.add('pop'); }
 };
 
-/* Plein écran (caché si impossible ou si on est déjà en mode appli) */
-const docEl = document.documentElement;
-const canFullscreen = !!(docEl.requestFullscreen || docEl.webkitRequestFullscreen);
-const isStandalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
-if (!canFullscreen || isStandalone) $('#btn-fullscreen').classList.add('hidden');
-$('#btn-fullscreen').onclick = () => {
-  if (!(document.fullscreenElement || document.webkitFullscreenElement)) {
-    const p = (docEl.requestFullscreen || docEl.webkitRequestFullscreen).call(docEl);
-    if (p && p.catch) p.catch(() => {});
-  } else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-};
+/* Plein écran : bouton du kit commun (thea-kit.js), placé selon l'écran dans style.css */
 
 /* Pas de zoom, pas de menu, pas de sélection sur tablette */
 ['contextmenu', 'gesturestart', 'gesturechange', 'dblclick', 'selectstart', 'dragstart'].forEach(t =>
@@ -430,4 +453,5 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 window.addEventListener('resize', () => Cue.draw());
+document.body.dataset.screen = 'home';
 buildHome();

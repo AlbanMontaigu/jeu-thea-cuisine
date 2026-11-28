@@ -554,3 +554,67 @@ svg { display: block; overflow: visible; }
 /* Boule de pâte à prendre dans le bol : sans cadre, pour voir la pâte dessous */
 .ingredient.loose { background: transparent; border-color: transparent; box-shadow: none; }
 .ingredient.loose svg { filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.18)); }
+
+/* =====================================================================
+   Zones réservées : jamais un bouton sur un élément de jeu
+   - l'ours et sa carte ont leur bande à eux (gauche en paysage, bas en portrait) ;
+   - les boutons 🌈 (bas-gauche) et 🔄 (bas-droite / haut de la bande de l'ours) ont leurs coins ;
+   - la scène (#stage) ne contient que le jeu, mis en page en fonction de sa taille (steps.js).
+   Contrôle automatique : node tools/overlap-check.js
+   ===================================================================== */
+#game .play { flex: 1; width: 100%; min-height: 0; display: flex; }
+#game .stage { flex: 1; min-width: 0; min-height: 0; }
+#game .guide {
+  position: relative; left: auto; bottom: auto; z-index: 5; flex: none; max-width: none;
+  display: flex; pointer-events: none;
+}
+#game .bubble { margin: 0; }
+#game .card-row { flex-wrap: wrap; justify-content: center; }
+
+@media (orientation: landscape) {
+  #game .play { flex-direction: row; }
+  /* bande de gauche : [place du 🔄] [carte] [ours] [place du 🌈] */
+  #game .guide { width: 34vmin; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2.5vmin; padding: 21vmin 1vmin 16vmin 2vmin; }
+  #game .bubble { max-width: 31vmin; }
+  #game .bubble::before { left: 50%; bottom: -3.4vmin; transform: translateX(-50%); border-right-color: transparent; border-top-color: #ffd23f; }
+  body[data-screen="game"] .tk-upd { top: 17.5vmin; left: 9.5vmin; right: auto; bottom: auto; margin: 0; }
+  /* plein écran : à côté du 🌈, sous l'ours */
+  body[data-screen="game"] .tk-fs { top: auto; bottom: 2vmin; left: 14vmin; }
+}
+@media (orientation: portrait) {
+  #game .play { flex-direction: column; }
+  /* bande du bas : [place du 🌈] [ours] [carte] ... [place du 🔄] */
+  #game .guide { order: 2; height: 30vmin; flex-direction: row; align-items: flex-end; gap: 1.5vmin; padding: 1vmin 19vmin 2vmin 13vmin; }
+  #game .bubble { margin-bottom: 5vmin; max-width: 50vmin; }
+  /* plein écran : au-dessus du 🌈, dans la bande de l'ours */
+  body[data-screen="game"] .tk-fs { top: auto; bottom: 14vmin; left: 2vmin; }
+}
+
+/* Barre d'étapes : 10 étapes et plus */
+.progress.lots { gap: .5vmin; padding: .8vmin 1.4vmin; }
+.progress.lots .pstep { width: 4.6vmin; height: 4.6vmin; padding: .5vmin; border-width: .4vmin; }
+.progress.lots .pstep.current { margin: 0 .9vmin; }
+.progress.lots .pstep .tick { width: 2.8vmin; height: 2.8vmin; }
+
+/* Accueil : la liste défile entre deux gouttières où vivent 🌈 (gauche) et 🔄 (droite) */
+#home .recipe-list {
+  flex: 1; min-height: 0; width: calc(100% - 40vmin); max-width: 150vmin; margin: 0 20vmin;
+  overflow-y: auto; overflow-x: hidden; align-content: flex-start;
+  padding: 3vmin 1vmin 5vmin; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+#home .recipe-list::-webkit-scrollbar { display: none; }
+#home .recipe-card { width: 23vmin; height: 27vmin; touch-action: pan-y; flex: none; }
+#home .title, #end .end-title { flex: none; margin-left: 13vmin; margin-right: 13vmin; } /* le coin haut-gauche est au bouton plein écran */
+.recipe-card .level.two { width: 13vmin; display: flex; left: -3vmin; }
+.recipe-card .level.two svg { width: 50%; }
+
+/* Brochettes : taille des fruits sur le pique selon la longueur du motif */
+.skewer-piece { width: var(--pc, 9vmin); height: var(--pc, 9vmin); margin: calc(var(--pc, 9vmin) / -2) 0 0 calc(var(--pc, 9vmin) / -2); }
+
+/* Verre (smoothie) */
+.dish.glass {
+  background: radial-gradient(circle, #f2fbff 0 58%, #d6f0ff 61%, #ffffff 65%, #c4e6fa);
+  border: calc(var(--size) * .045) solid #9fd6f2;
+  box-shadow: 0 1.4vmin 0 #7fbfe0, 0 2.5vmin 3vmin rgba(0,0,0,.2);
+}
+.dish.glass .fill { inset: 12%; }

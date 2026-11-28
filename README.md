@@ -27,6 +27,29 @@ Recettes plus difficiles (une toque sur la carte de l'accueil). De mauvais ingr�
 | Tarte aux pommes | étaler la pâte au rouleau → étaler la compote → couper la pomme en tranches (rangées en rond) → sucre → four |
 | Brochettes | couper la banane → enfiler fraise, banane, raisin **dans l'ordre** montré par l'ours (2 brochettes) → décorer |
 
+Recettes de chef (deux toques) : 3 à 11 étapes, des intrus presque partout (parfois l'ingrédient de l'étape d'avant).
+
+| Recette | Étapes |
+|---|---|
+| Pizza du chef | farine, eau → pétrir → sur l'assiette → étaler au rouleau → sauce étalée → couper la tomate → fromage → olives → four |
+| Cupcakes | farine, sucre, œufs, beurre, lait → mélanger → 6 moules → four (ils gonflent) → décorer |
+| Omelette | 3 œufs, lait → battre → couper champignon et tomate → dans la poêle (les légumes suivent) → fromage → cuire et retourner → décorer |
+| Tarte aux fraises | étaler la pâte → la cuire → crème → couper 4 fraises (rangées en rond) → sucre → myrtilles → décorer |
+| Smoothie | couper banane et fraises → myrtilles, lait, miel → mixer → verser dans le verre → décorer (paille) |
+| Brochettes arc-en-ciel | couper la banane → 3 brochettes au motif de 4 fruits (fraise, banane, raisin, myrtille) → décorer |
+| Gâteau d'anniversaire | farine, sucre, 3 œufs, beurre, lait → mélanger → moule → four → glaçage → 4 fraises → bougies |
+
+## Fin de recette
+
+On mange le plat : chaque tape croque une bouchée (marque de dents) là où on tape ; au bout de 7 bouchées il ne reste que des miettes.
+
+## Mise en page : jamais un bouton sur le jeu
+
+- L'ours et sa carte ont leur bande à eux (à gauche en paysage, en bas en portrait) ; le jeu est dans `#stage` uniquement.
+- Les boutons du kit (🌈, 🔄, plein écran) ont leurs coins réservés, placés par écran dans `style.css` (`body[data-screen=…]`).
+- Chaque étape range ses éléments selon la taille réelle de la scène (`stageSize()`, `share()` dans `steps.js`).
+- Contrôle : `npm i playwright-core` puis `node tools/overlap-check.js [--shots DIR]` : accueil, chaque étape de chaque recette et écran de fin, sur 6 tailles de tablette/téléphone ; dernière ligne `VERDICT: OK|FAIL`. À relancer après chaque ajout de recette ou de geste.
+
 ## Comment l'enfant est guidée (sans texte ni voix)
 
 - L'ourson montre une **carte-image** : ingrédient → récipient, avec des points pour compter. Un mauvais ingrédient : l'ours fait « non » de la tête.
@@ -56,4 +79,5 @@ Recettes plus difficiles (une toque sur la carte de l'accueil). De mauvais ingr�
 
 `thea-kit.js` (copie de `workspace/projects/thea/thea-kit.js` côté OpenClaw) ajoute :
 - un bouton 🌈 en bas à gauche pour revenir à la liste des jeux (https://thea.montaigu.org), 2 tapes pour éviter les sorties accidentelles ;
-- un bouton 🔄 vert qui apparaît quand une nouvelle version est en ligne (vérification toutes les 60 s) ; une tape recharge le jeu.
+- un bouton 🔄 vert qui apparaît quand une nouvelle version est en ligne (vérification toutes les 60 s) ; une tape recharge le jeu ;
+- un bouton plein écran (en haut à gauche sur l'accueil, à côté du 🌈 pendant une recette).

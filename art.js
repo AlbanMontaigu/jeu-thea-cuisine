@@ -438,6 +438,52 @@ Object.assign(ART, {
     `<rect x="28" y="58" width="44" height="20" rx="4" fill="#fff" ${S()}/>`,
 });
 
+/* ================= DESSINS DES RECETTES "CHEF" (deux toques) ================= */
+const cupcake = (dome, edge, rise, shine) =>
+  `<path d="M22 52 L30 90 H70 L78 52 Z" fill="#ff8fb1" ${S()}/>` +
+  `<path d="M36 53 L40 89 M50 53 V89 M64 53 L60 89" stroke="#e86b97" stroke-width="3.5" stroke-linecap="round"/>` +
+  `<path d="M17 54 Q16 ${54 - rise} 50 ${50 - rise} Q84 ${54 - rise} 83 54 Q50 60 17 54Z" fill="${dome}" stroke="${edge}" stroke-width="3.5" stroke-linejoin="round"/>` +
+  `<ellipse cx="38" cy="${52 - rise * .6}" rx="8" ry="${2 + rise * .12}" fill="#fff" opacity="${shine}"/>`;
+const BROCHETTE_ARC = ['strawberry', 'banana-slice', 'grape-one', 'blueberry-one'];
+
+Object.assign(ART, {
+  'cupcake-raw': () => cupcake('#f6dca6', '#d9b57a', 4, .5),
+  'cupcake-mid': () => cupcake('#ebbd74', '#c18a45', 18, .3),
+  cupcake: () => cupcake('#d99445', '#9a5a22', 30, .35),
+  straw: () =>
+    `<rect x="42" y="6" width="16" height="88" rx="8" fill="#fff" ${S()} transform="rotate(14 50 50)"/>` +
+    `<g transform="rotate(14 50 50)">${[14, 32, 50, 68].map(y => `<path d="M43 ${y} L57 ${y + 10}" stroke="#ff5c93" stroke-width="6"/>`).join('')}</g>` +
+    `<rect x="42" y="6" width="16" height="88" rx="8" fill="none" ${S()} transform="rotate(14 50 50)"/>`,
+  'glass-icon': () =>
+    `<path d="M24 12 H76 L69 90 Q50 95 31 90 Z" fill="#e6f6ff" ${S()}/>` +
+    `<path d="M27 38 H73 L69 88 Q50 92 31 88 Z" fill="#f7a1c0"/>` +
+    `<path d="M24 12 H76 L69 90 Q50 95 31 90 Z" fill="none" ${S()}/><rect x="31" y="20" width="5" height="58" rx="2.5" fill="#fff" opacity=".6"/>`,
+  'blueberry-one': () =>
+    `<circle cx="50" cy="52" r="30" fill="#4a5fc1" ${S()}/><ellipse cx="40" cy="40" rx="7" ry="10" fill="#fff" opacity=".35"/>` +
+    `<path d="M42 26 l8 8 l8 -8" stroke="#2c3a80" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  'brochette-arc': () =>
+    `<path d="M4 50 H96" stroke="#c98a4c" stroke-width="5" stroke-linecap="round"/>` +
+    [0, 1, 2, 3, 4, 5, 6, 7].map(i => piece(BROCHETTE_ARC[i % 4], 12 + i * 10.6, 50, .13)).join(''),
+});
+
+Object.assign(FILL, {
+  omelette: ({ t = 0 }) =>
+    `<path d="${blob(50, 50, 47, .05, 12, 27)}" fill="${lerpColor('#ffe27a', '#f2b544', t)}" stroke="${lerpColor('#f5c842', '#c98a1a', t)}" stroke-width="3"/>` +
+    dots(63, 9, 6, 40, '#fff3b0', 4, (.7 * (1 - t)).toFixed(2)) + dots(64, 10, 6, 42, '#c77a2c', 3, (.45 * t).toFixed(2)),
+  custard: () =>
+    `<path d="${blob(50, 50, 47, .06, 11, 29)}" fill="#ffe9a8"/>` +
+    `<path d="M50 50 m-26 0 a26 26 0 1 1 26 26 a17 17 0 1 1 -17 -17" fill="none" stroke="#fff6d6" stroke-width="4" stroke-linecap="round"/>` +
+    dots(65, 10, 6, 40, '#3b2a1a', 1, .5),
+  frosting: () =>
+    `<path d="${blob(50, 50, 47, .07, 13, 31)}" fill="#ffc2d8" stroke="#f59ab9" stroke-width="2.5"/>` +
+    `<path d="M50 50 m-28 0 a28 28 0 1 1 28 28 a18 18 0 1 1 -18 -18 a9 9 0 1 1 9 9" fill="none" stroke="#ffe3ee" stroke-width="4" stroke-linecap="round"/>`,
+  sponge: ({ t = 0 }) =>
+    `<circle cx="50" cy="50" r="48" fill="${lerpColor('#ecc98a', '#c98a3e', t)}"/>` +
+    `<circle cx="50" cy="48" r="${40 + 4 * t}" fill="${lerpColor('#f6dca6', '#e2a95a', t)}"/>` +
+    `<ellipse cx="36" cy="30" rx="16" ry="6" fill="#fff" opacity="${(.4 * (1 - t)).toFixed(2)}" transform="rotate(-25 36 30)"/>` +
+    dots(73, 14, 6, 40, '#c78a42', 2.5, (.6 * t).toFixed(2)),
+});
+
 Object.assign(FILL, {
   compote: ({ t = 0 }) =>
     `<path d="${blob(50, 50, 47, .07, 11, 19)}" fill="${lerpColor('#f4d98a', '#e2a94e', t)}"/>` +
