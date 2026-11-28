@@ -298,8 +298,44 @@ const FILL = {
     `<path d="${blob(50, 50, 47, .06, 11, 9)}" fill="${lerpColor('#e0442a', '#b5301b', t)}"/>` +
     dots(91, 12, 5, 40, '#ff7a5c', 2.5, .6) + dots(92, 8, 8, 40, '#4c8a3a', 1.6, .8),
 };
-function fillSVG(base) { return base ? svgWrap(FILL[base.kind](base)) : ''; }
-function art(name) { return svgWrap(ART[name](), 'art'); }
+/* ================= RELIEF =================
+   Un peu de volume sur des dessins qui restent simples : chaque forme pleine reçoit un dégradé radial
+   (lumière en haut à gauche, ombre en bas à droite) ; les remplissages des plats (FILL), un léger creux
+   (bord plus sombre, comme une surface dans un récipient). Le contour brun s'adoucit un peu.
+   Restent tels quels : les textures et reflets (attribut opacity), les reflets blancs sans contour,
+   et les pictogrammes de la carte de l'ours (FLAT). Ids uniques par dessin : un dégradé défini dans
+   un SVG caché ne s'afficherait pas dans un autre qui le référencerait. */
+let reliefId = 0;
+const FLAT = new Set(['arrow', 'turn', 'flip', 'swipe', 'tap', 'check', 'clock', 'knob-icon']);
+const lum = c => { const [r, g, b] = hex2rgb(c); return (.2126 * r + .7152 * g + .0722 * b) / 255; };
+function relief(inner, mode) {
+  const grads = {}; let defs = '';
+  const grad = c => {
+    if (grads[c]) return grads[c];
+    const id = 'rl' + (++reliefId), soft = lum(c) > .85 ? .45 : 1; // les blancs : une ombre légère, pas du gris
+    defs += mode === 'fill'
+      ? `<radialGradient id="${id}" cx=".5" cy=".45" r=".62"><stop offset=".5" stop-color="${shade(c, .06)}"/><stop offset="1" stop-color="${shade(c, -.2 * soft)}"/></radialGradient>`
+      : `<radialGradient id="${id}" cx=".4" cy=".34" r=".74" fx=".3" fy=".24"><stop offset="0" stop-color="${shade(c, .42)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -.26 * soft)}"/></radialGradient>`;
+    return (grads[c] = id);
+  };
+  const out = inner.replace(/<(path|circle|ellipse|rect|polygon)\b([^>]*?)(\/?)>/g, (m, tag, attrs, close) => {
+    if (/\bopacity=/.test(attrs)) return m;
+    const outlined = /\bstroke="#/.test(attrs);
+    let col = null;
+    const a = attrs
+      .replace(/\bfill="(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})"/, (f, c) => {
+        c = c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c.toLowerCase();
+        if (!outlined && lum(c) > .9) return f;
+        col = c; return `fill="url(#${grad(c)})"`;
+      })
+      // contour de la couleur de l'objet, en plus foncé (un peu de brun pour qu'il reste bien lisible)
+      .replace('stroke="' + OL + '"', () => 'stroke="' + (col ? lerpColor(shade(col, lum(col) > .85 ? -.45 : -.55), OL, .4) : OL) + '"');
+    return `<${tag}${a}${close}>`;
+  });
+  return defs ? `<defs>${defs}</defs>${out}` : out;
+}
+function fillSVG(base) { return base ? svgWrap(relief(FILL[base.kind](base), 'fill')) : ''; }
+function art(name) { return svgWrap(FLAT.has(name) ? ART[name]() : relief(ART[name](), 'object'), 'art'); }
 
 /* ================= DESSINS DES RECETTES "PLUS DUR" ================= */
 const chip = (x, y, s = 1) => `<path d="M${x} ${y - 4 * s} Q${x + 4 * s} ${y + 2 * s} ${x} ${y + 3 * s} Q${x - 4 * s} ${y + 2 * s} ${x} ${y - 4 * s}Z" fill="#4a2512"/>`;

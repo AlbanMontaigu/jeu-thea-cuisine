@@ -111,7 +111,7 @@ svg { display: block; overflow: visible; }
 .recipe-card .stars { position: absolute; top: -3vmin; right: -2vmin; width: 8vmin; height: 8vmin; }
 .recipe-card .stars svg { width: 100%; height: 100%; }
 .recipe-card .level { position: absolute; top: -3vmin; left: -2vmin; width: 8vmin; height: 8vmin; transform: rotate(-15deg); }
-.recipe-card .level svg { width: 100%; height: 100%; filter: drop-shadow(0 .5vmin 0 rgba(0,0,0,.15)); }
+.recipe-card .level svg { width: 100%; height: 100%; filter: drop-shadow(0 .5vmin 0.4vmin rgba(60,35,20,.23)); }
 .recipe-card .level.two { width: 13vmin; display: flex; left: -3vmin; }
 .recipe-card .level.two svg { width: 50%; }
 
@@ -233,34 +233,43 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
   transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(var(--s, 1));
   transition: left .5s, top .5s, opacity .5s, transform .5s;
 }
-.dish .it svg { width: 100%; height: 100%; filter: drop-shadow(0 .4vmin 0 rgba(0,0,0,.15)); }
+.dish .it svg { width: 100%; height: 100%; filter: drop-shadow(0 .4vmin 0.32vmin rgba(60,35,20,.23)); }
 .dish.bowl {
-  background: radial-gradient(circle, #fff 0 52%, #ffe3ee 70%);
+  /* intérieur creux : la paroi en haut à gauche est à l'ombre, celle d'en bas à droite prend la lumière */
+  background: radial-gradient(circle at 56% 60%, #fff 0 36%, #fdeef3 52%, #f6d2df 70%, #eab3c7);
   border: calc(var(--size) * .07) solid #ff8fb1;
-  box-shadow: 0 1.4vmin 0 #e86b97, 0 2.5vmin 3vmin rgba(0,0,0,.2);
+  box-shadow: inset .5vmin .8vmin 1.4vmin rgba(150,40,80,.2), 0 1.2vmin 0 #e86b97, 0 2.2vmin 3vmin rgba(60,20,30,.25);
+}
+/* reflet sur le bord du bol : un arc continu en haut à gauche, découpé en anneau sur l'épaisseur du bord */
+.dish.bowl::before {
+  content: ""; position: absolute; inset: calc(var(--size) * -.07); border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 200deg, rgba(255,255,255,0), rgba(255,255,255,.55) 30%, rgba(255,255,255,0) 55%);
+  -webkit-mask: radial-gradient(closest-side, transparent 85%, #000 87%); mask: radial-gradient(closest-side, transparent 85%, #000 87%);
 }
 .dish.pan {
-  background: radial-gradient(circle, #5a5a66 0 60%, #3b3b44);
+  /* fond métallique : reflet en haut à gauche, paroi plus sombre */
+  background: radial-gradient(circle at 38% 34%, #72727f 0, #565662 30%, #43434d 56%, #34343c 62%, #4b4b56 78%, #2c2c33);
   border: calc(var(--size) * .05) solid #2b2b31;
-  box-shadow: 0 1.4vmin 0 #1c1c20, 0 2.5vmin 3vmin rgba(0,0,0,.25);
+  box-shadow: inset 0 0 0 .3vmin rgba(255,255,255,.08), 0 1.2vmin 0 #1c1c20, 0 2.2vmin 3vmin rgba(0,0,0,.3);
 }
 .dish.pan::after {
   content: ""; position: absolute; left: 96%; top: 42%; width: 55%; height: 16%;
-  background: #e8505b; border-radius: 0 3vmin 3vmin 0; box-shadow: 0 .8vmin 0 #b23440;
+  background: linear-gradient(#f37a83, #e8505b 45%, #c43a46); border-radius: 0 3vmin 3vmin 0; box-shadow: 0 .8vmin .4vmin rgba(120,20,30,.45);
 }
 .dish.mold {
-  background: radial-gradient(circle, #e9eef3 0 60%, #b9c4cf);
+  background: radial-gradient(circle at 42% 38%, #f6f9fb 0, #e3e9ef 45%, #cdd6df 60%, #b3bfcb 80%, #9eabb8);
   border: calc(var(--size) * .05) dotted #9aa8b5;
-  box-shadow: 0 1.4vmin 0 #8796a5, 0 2.5vmin 3vmin rgba(0,0,0,.2);
+  box-shadow: inset .4vmin .6vmin 1.2vmin rgba(40,60,80,.18), 0 1.2vmin 0 #8796a5, 0 2.2vmin 3vmin rgba(0,0,0,.22);
 }
 .dish.plate {
-  background: radial-gradient(circle, #fff 0 58%, #eaf6ff 62%, #fff 66%, #dff0ff);
-  box-shadow: 0 1.4vmin 0 #b5dcf5, 0 2.5vmin 3vmin rgba(0,0,0,.2);
+  /* porcelaine : fond légèrement creusé, aile qui prend la lumière en haut à gauche */
+  background: radial-gradient(circle at 46% 42%, #fff 0 50%, #f1f7fc 57%, #dcebf6 61%, #fff 66%, #f4f9fd 80%, #cfe3f2);
+  box-shadow: inset .4vmin .6vmin 1vmin rgba(255,255,255,.9), inset -.4vmin -.6vmin 1.2vmin rgba(90,140,180,.2), 0 1.2vmin 0 #b5dcf5, 0 2.2vmin 3vmin rgba(20,50,80,.2);
 }
 .dish.pot {
-  background: radial-gradient(circle, #8d99a5 0 62%, #c3ccd5 64%, #9aa7b3);
+  background: radial-gradient(circle at 42% 38%, #a3aeb9 0, #8995a1 50%, #76828e 61%, #d2dae1 63%, #aab5c0 75%, #8794a0);
   border: calc(var(--size) * .06) solid #6f7c88;
-  box-shadow: 0 1.4vmin 0 #56616c, 0 2.5vmin 3vmin rgba(0,0,0,.25);
+  box-shadow: inset .5vmin .8vmin 1.4vmin rgba(20,30,40,.2), 0 1.2vmin 0 #56616c, 0 2.2vmin 3vmin rgba(0,0,0,.28);
 }
 .dish.pot::before, .dish.pot::after {
   content: ""; position: absolute; top: 42%; width: 16%; height: 14%; background: #4b4b55;
@@ -268,14 +277,16 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
 }
 .dish.pot::before { left: -18%; } .dish.pot::after { right: -18%; }
 .dish.sheet {
-  border-radius: 12%; background: repeating-linear-gradient(90deg, #fbf5e8 0 4%, #f6eedd 4% 8%);
+  /* papier cuisson sur la plaque : lumière en haut à gauche */
+  border-radius: 12%;
+  background: linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,0) 45%, rgba(120,90,50,.08)), repeating-linear-gradient(90deg, #fbf5e8 0 4%, #f6eedd 4% 8%);
   border: calc(var(--size) * .06) solid #a9b6c2;
-  box-shadow: 0 1.4vmin 0 #7f8c98, 0 2.5vmin 3vmin rgba(0,0,0,.2);
+  box-shadow: inset 0 0 1vmin rgba(80,70,50,.15), 0 1.2vmin 0 #7f8c98, 0 2.2vmin 3vmin rgba(0,0,0,.22);
 }
 .dish.glass {
-  background: radial-gradient(circle, #f2fbff 0 58%, #d6f0ff 61%, #ffffff 65%, #c4e6fa);
+  background: radial-gradient(circle at 44% 40%, #f7fdff 0 52%, #dff3ff 59%, #ffffff 64%, #d4eefc 78%, #b5dcf3);
   border: calc(var(--size) * .045) solid #9fd6f2;
-  box-shadow: 0 1.4vmin 0 #7fbfe0, 0 2.5vmin 3vmin rgba(0,0,0,.2);
+  box-shadow: inset .4vmin .6vmin 1vmin rgba(255,255,255,.9), 0 1.2vmin 0 #7fbfe0, 0 2.2vmin 3vmin rgba(20,60,90,.2);
 }
 /* garnitures : l'ordre compte (la sauce d'une marmite ou d'un verre prend la marge du récipient) */
 .dish.plate .fill, .dish.pan .fill, .dish.mold .fill { inset: 10%; }
@@ -312,32 +323,32 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
 .ingredient.used { visibility: hidden; }
 /* posé dans la scène sans cadre (boule de pâte dans le bol, pot de compote, sucre) */
 .ingredient.loose { position: absolute; z-index: 6; background: transparent; border-color: transparent; box-shadow: none; }
-.ingredient.loose svg { filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.18)); }
+.ingredient.loose svg { filter: drop-shadow(0 1vmin 0.8vmin rgba(60,35,20,.26)); }
 
 /* ===== Outils ===== */
 /* placés en left/top par GSAP : leur transform CSS ne sert qu'à caler la prise en main */
 .spoon {
   position: absolute; width: 15vmin; height: 15vmin; pointer-events: none; z-index: 5;
-  transform: translate(-30%, -80%) rotate(-20deg); filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.2));
+  transform: translate(-30%, -80%) rotate(-20deg); filter: drop-shadow(0 1vmin 0.8vmin rgba(60,35,20,.28));
 }
 .spoon svg { width: 100%; height: 100%; }
 .spoon.blender { width: 19vmin; height: 19vmin; transform: translate(-50%, -88%); animation: buzz .07s linear infinite alternate; }
 @keyframes buzz { to { transform: translate(-47%, -88%) rotate(3deg); } }
-.pin { position: absolute; width: 36vmin; height: 18vmin; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.2)); }
+.pin { position: absolute; width: 36vmin; height: 18vmin; transform: translate(-50%, -50%); pointer-events: none; z-index: 5; filter: drop-shadow(0 1vmin 0.8vmin rgba(60,35,20,.28)); }
 .pin svg { width: 100%; height: 100%; }
 /* centrés par GSAP (xPercent / yPercent) parce qu'il les anime : œuf, morceau tenu, emporte-pièce, passoire */
-.egg-rim { position: absolute; z-index: 6; opacity: 0; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.18)); touch-action: none; }
+.egg-rim { position: absolute; z-index: 6; opacity: 0; filter: drop-shadow(0 1vmin 0.8vmin rgba(60,35,20,.26)); touch-action: none; }
 .egg-rim.in { opacity: 1; }
 .egg-rim svg { width: 100%; height: 100%; }
-.held { position: absolute; width: 17vmin; height: 17vmin; pointer-events: none; z-index: 6; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.18)); }
+.held { position: absolute; width: 17vmin; height: 17vmin; pointer-events: none; z-index: 6; filter: drop-shadow(0 1vmin 0.8vmin rgba(60,35,20,.26)); }
 .held svg { width: 100%; height: 100%; }
 .orange-on { width: 16vmin; height: 16vmin; opacity: 0; }
 .orange-on.in { opacity: 1; }
-.cutter, .sieve { position: absolute; pointer-events: none; z-index: 5; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.2)); }
+.cutter, .sieve { position: absolute; pointer-events: none; z-index: 5; filter: drop-shadow(0 1vmin 0.8vmin rgba(60,35,20,.28)); }
 .cutter { width: 15vmin; height: 15vmin; }
 .sieve { width: 26vmin; height: 26vmin; }
 .cutter svg, .sieve svg { width: 100%; height: 100%; }
-.grater, .juicer { position: absolute; filter: drop-shadow(0 1.2vmin 0 rgba(0,0,0,.15)); }
+.grater, .juicer { position: absolute; filter: drop-shadow(0 1.2vmin 0.96vmin rgba(60,35,20,.23)); }
 .grater { width: 22vmin; height: 36vmin; }
 .juicer { width: 28vmin; height: 28vmin; }
 .grater svg, .juicer svg { width: 100%; height: 100%; }
@@ -379,10 +390,11 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
 /* ===== Four ===== */
 .oven {
   position: absolute; width: 50vmin; height: 52vmin; border-radius: 5vmin;
-  background: linear-gradient(#ff8fb1, #ff6f9c); box-shadow: 0 1.5vmin 0 #d94c7a, 0 3vmin 3vmin rgba(0,0,0,.2);
+  background: linear-gradient(160deg, #ffadc6, #ff7fa7 45%, #f4608f);
+  box-shadow: inset 0 .8vmin 0 rgba(255,255,255,.35), inset 0 -1vmin 1.4vmin rgba(150,20,60,.2), 0 1.5vmin 0 #d94c7a, 0 3vmin 3vmin rgba(0,0,0,.22);
 }
 .oven .knobs { position: absolute; top: 2.5vmin; left: 0; right: 0; display: flex; justify-content: center; gap: 4vmin; }
-.oven .knobs span { width: 6vmin; height: 6vmin; border-radius: 50%; background: #fff; box-shadow: inset 0 -.8vmin 0 #ddd; transition: transform .5s; }
+.oven .knobs span { width: 6vmin; height: 6vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #eceaf0 70%, #d8d4de); box-shadow: inset 0 -.8vmin 0 #ddd, 0 .5vmin .6vmin rgba(120,20,60,.3); transition: transform .5s; }
 .oven .knobs span::after { content: ""; display: block; width: 1vmin; height: 3vmin; margin: .6vmin auto; background: #ff6f9c; border-radius: 1vmin; }
 .oven.on .knobs span { transform: rotate(120deg); }
 /* froid : le bouton du milieu appelle */
@@ -399,8 +411,13 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
 .oven.open .door { transform: perspective(60vmin) rotateX(-70deg); }
 .oven .handle { position: absolute; top: 1vmin; left: 8vmin; right: 8vmin; height: 2.4vmin; background: #ffd6e4; border-radius: 2vmin; }
 .oven .glass {
-  width: 100%; height: 100%; border-radius: 2vmin; background: #2b2233; position: relative; overflow: hidden;
+  width: 100%; height: 100%; border-radius: 2vmin; background: linear-gradient(150deg, #3d3348, #241c2b 60%, #1c1622); position: relative; overflow: hidden;
   transition: background 1s, box-shadow 1s;
+}
+/* reflet sur la vitre (par-dessus ce qui cuit) */
+.oven .glass::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(120deg, rgba(255,255,255,.2) 0 16%, rgba(255,255,255,0) 16% 28%, rgba(255,255,255,.09) 28% 34%, rgba(255,255,255,0) 34%);
 }
 .oven.on .glass { background: radial-gradient(circle at 50% 80%, #ffb347, #ff6a00 60%, #b3360a); box-shadow: inset 0 0 4vmin #ffdd88; }
 .oven.heating .glass { animation: heat .6s ease-in-out infinite alternate; }
@@ -410,7 +427,8 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
 /* ===== Plaque de cuisson ===== */
 .stove {
   position: absolute; width: 56vmin; height: 44vmin; border-radius: 5vmin;
-  background: linear-gradient(#7ed4ff, #4fb8ee); box-shadow: 0 1.5vmin 0 #2f94c9, 0 3vmin 3vmin rgba(0,0,0,.2);
+  background: linear-gradient(160deg, #9fe0ff, #6cc6f4 45%, #49acdf);
+  box-shadow: inset 0 .8vmin 0 rgba(255,255,255,.35), inset 0 -1vmin 1.4vmin rgba(20,80,130,.2), 0 1.5vmin 0 #2f94c9, 0 3vmin 3vmin rgba(0,0,0,.22);
 }
 .stove .burner {
   position: absolute; left: 50%; top: 50%; width: 34vmin; height: 34vmin; transform: translate(-50%, -50%);
@@ -418,7 +436,7 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
   transition: box-shadow .6s;
 }
 .stove.on .burner { box-shadow: 0 0 0 1.5vmin #ff7b00, 0 0 5vmin 2vmin #ffb347; }
-.stove .knob { position: absolute; right: 2.5vmin; bottom: 2.5vmin; width: 7vmin; height: 7vmin; border-radius: 50%; background: #fff; box-shadow: inset 0 -.8vmin 0 #ddd; transition: transform .5s; }
+.stove .knob { position: absolute; right: 2.5vmin; bottom: 2.5vmin; width: 7vmin; height: 7vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #eceaf0 70%, #d8d4de); box-shadow: inset 0 -.8vmin 0 #ddd, 0 .5vmin .6vmin rgba(20,80,130,.3); transition: transform .5s; }
 .stove .knob::after { content: ""; display: block; width: 1.2vmin; height: 3.4vmin; margin: .6vmin auto; background: #2f94c9; border-radius: 1vmin; }
 .stove.on .knob { transform: rotate(120deg); }
 .flames { position: absolute; left: 50%; top: 88%; transform: translate(-50%, -50%); display: flex; gap: 1vmin; opacity: 0; transition: opacity .5s; white-space: nowrap; }
@@ -438,7 +456,7 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
 
 /* Bouton « j'ai fini » (décorer) */
 .done-btn { position: absolute; z-index: 10; width: 20vmin; height: 20vmin; padding: 0; background: none; animation: pop-in .4s, bounce 1.4s 1s ease-in-out infinite; }
-.done-btn svg { width: 100%; height: 100%; filter: drop-shadow(0 1vmin 0 rgba(0,0,0,.15)); }
+.done-btn svg { width: 100%; height: 100%; filter: drop-shadow(0 1vmin 0.8vmin rgba(60,35,20,.23)); }
 @keyframes bounce { 50% { transform: translateY(-1.5vmin) scale(1.05); } }
 
 /* ===== Fin ===== */
