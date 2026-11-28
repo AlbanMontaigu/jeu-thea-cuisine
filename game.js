@@ -1,0 +1,391 @@
+/* ====== Raccourcis ====== */
+const $ = (s, root = document) => root.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const center = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+const centerOf = node => center(node.getBoundingClientRect());
+
+/* ====== Minuteurs annulables (coupés à chaque changement d'étape) ====== */
+const T = {
+  list: [],
+  later(fn, ms) { const id = setTimeout(fn, ms); this.list.push(id); return id; },
+  every(fn, ms) { const id = setInterval(fn, ms); this.list.push(id); return id; },
+  clear() { this.list.forEach(id => { clearTimeout(id); clearInterval(id); }); this.list = []; },
+};
+
+/* ====== Le guide : un ours qui montre une carte-image de ce qu'il faut faire ====== */
+const guideEl = $('#guide'), bubbleEl = $('#bubble');
+$('.guide-char').innerHTML = art('bear');
+/* parts : liste de dessins ('egg'), de flèches ('arrow'), ou { dots: n } pour compter */
+function card(parts, label = '') {
+  bubbleEl.innerHTML = '';
+  const row = el('div', 'card-row');
+  parts.forEach(p => {
+    if (typeof p === 'string') row.appendChild(el('div', 'card-art' + (p === 'arrow' ? ' card-arrow' : ''), art(p)));
+    else if (p.dots) {
+      const d = el('div', 'card-dots');
+      for (let i = 0; i < p.dots; i++) d.appendChild(el('span'));
+      row.appendChild(d);
+    }
+  });
+  bubbleEl.appendChild(row);
+  if (label) bubbleEl.appendChild(el('div', 'card-label', label));
+  bubbleEl.classList.remove('pop'); void bubbleEl.offsetWidth; bubbleEl.classList.add('pop');
+}
+function cardCount(k) { bubbleEl.querySelectorAll('.card-dots span').forEach((s, i) => s.classList.toggle('on', i < k)); }
+
+/* ====== Repères visuels : flèche, cible qui pulse, main qui montre le geste ====== */
+const cueLayer = $('#cue'), handEl = $('#hand');
+const Cue = {
+  opts: null, idle: null, refresh: null, demoAnim: null, target: null,
+  set(opts) {
+    this.clear();
+    this.opts = opts;
+    this.refresh = setInterval(() => this.draw(), 400);
+    this.draw();
+    this.idle = setTimeout(() => this.demo(), opts.delay ?? 900);
+  },
+  clear() {
+    clearInterval(this.refresh); clearTimeout(this.idle);
+    this.opts = null; cueLayer.innerHTML = ''; this.stopDemo();
+    if (this.target) this.target.classList.remove('drop-target');
+    this.target = null;
+  },
+  poke() { // l'enfant a touché l'écran : on cache la main, elle reviendra si rien ne se passe
+    if (!this.opts) return;
+    this.stopDemo(); clearTimeout(this.idle);
+    this.idle = setTimeout(() => this.demo(), 4000);
+  },
+  draw() {
+    const o = this.opts; if (!o) return;
+    const to = o.to && o.to(), from = o.from && o.from();
+    if (this.target !== to) {
+      if (this.target) this.target.classList.remove('drop-target');
+      this.target = to; if (to) to.classList.add('drop-target');
+    }
+    if (!from || !to) { cueLayer.innerHTML = ''; return; }
+    const a = centerOf(from), b = centerOf(to);
+    const rb = to.getBoundingClientRect(), stop = Math.min(rb.width, rb.height) * 0.42;
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const ex = b.x - (b.x - a.x) / len * stop, ey = b.y - (b.y - a.y) / len * stop;
+    const sx = a.x + (b.x - a.x) / len * 50, sy = a.y + (b.y - a.y) / len * 50;
+    const mx = (sx + ex) / 2, my = Math.min(sy, ey) - 60;
+    cueLayer.innerHTML = `<svg width="100%" height="100%"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ff9f1c"/></marker></defs>
+      <path class="cue-path" d="M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}" marker-end="url(#ah)"/></svg>`;
+  },
+  stopDemo() { if (this.demoAnim) this.demoAnim.cancel(); this.demoAnim = null; handEl.classList.add('hidden'); },
+  demo() {
+    const o = this.opts; if (!o) return;
+    const to = o.to && o.to(); if (!to) return;
+    const from = o.from && o.from();
+    const b = centerOf(to), r = to.getBoundingClientRect();
+    let frames;
+    if (o.circle) {
+      frames = [];
+      for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 4; frames.push({ left: b.x + Math.cos(a) * r.width * .25 + 'px', top: b.y + Math.sin(a) * r.height * .25 + 'px', transform: 'scale(.9)' }); }
+    } else if (from) {
+      const a = centerOf(from);
+      frames = [
+        { left: a.x + 'px', top: a.y + 'px', transform: 'scale(1)', opacity: 0, offset: 0 },
+        { left: a.x + 'px', top: a.y + 'px', transform: 'scale(1)', opacity: 1, offset: .15 },
+        { left: a.x + 'px', top: a.y + 'px', transform: 'scale(.8)', offset: .3 },
+        { left: b.x + 'px', top: b.y + 'px', transform: 'scale(.8)', offset: .8 },
+        { left: b.x + 'px', top: b.y + 'px', transform: 'scale(1)', opacity: 1, offset: .9 },
+        { left: b.x + 'px', top: b.y + 'px', transform: 'scale(1)', opacity: 0, offset: 1 },
+      ];
+    } else {
+      frames = [0, .2, .4, .6, .8, 1].map((k, i) => ({ left: b.x + 'px', top: b.y + 'px', transform: `scale(${i % 2 ? .75 : 1})` }));
+    }
+    handEl.classList.remove('hidden');
+    this.demoAnim = handEl.animate(frames, { duration: o.circle ? 2600 : 1800, iterations: 2, easing: 'ease-in-out' });
+    this.demoAnim.onfinish = () => { handEl.classList.add('hidden'); this.idle = setTimeout(() => this.demo(), 4000); };
+  },
+};
+document.addEventListener('pointerdown', () => Cue.poke(), true);
+
+/* ====== Effets visuels ====== */
+const fx = $('#fx');
+const STAR = c => `<svg viewBox="0 0 100 100"><path d="M50 5 L61 38 L96 38 L68 59 L79 93 L50 72 L21 93 L32 59 L4 38 L39 38Z" fill="${c}" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg>`;
+function sparkle(x, y, n = 8) {
+  const cols = ['#ffd23f', '#ff8fb1', '#7ed4ff', '#9be38a', '#ffb703'];
+  for (let i = 0; i < n; i++) {
+    const s = el('div', 'spark', STAR(pick(cols)));
+    const a = (i / n) * Math.PI * 2, d = rand(60, 140);
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    s.style.setProperty('--dx', `calc(-50% + ${Math.cos(a) * d}px)`);
+    s.style.setProperty('--dy', `calc(-50% + ${Math.sin(a) * d}px)`);
+    fx.appendChild(s); setTimeout(() => s.remove(), 1000);
+  }
+}
+function sparkleOn(node, n) { const c = centerOf(node); sparkle(c.x, c.y, n); }
+function confetti(n = 80) {
+  const colors = ['#ff5c93', '#ffd23f', '#2ec4b6', '#8e6bff', '#ff9f1c', '#6ad35a', '#4fb8ee'];
+  for (let i = 0; i < n; i++) {
+    const c = el('div', 'confetti');
+    c.style.left = rand(0, 100) + 'vw'; c.style.background = pick(colors);
+    c.style.animationDuration = rand(2, 4) + 's'; c.style.animationDelay = rand(0, 1) + 's';
+    fx.appendChild(c); setTimeout(() => c.remove(), 5200);
+  }
+}
+function bigWord(text) { const w = el('div', 'big-word', text); document.body.appendChild(w); setTimeout(() => w.remove(), 1300); }
+
+/* Fait voler un dessin d'un point à un autre (en arc) */
+function fly(name, from, to, { size = 14, dur = 650, endScale = 0.5 } = {}) {
+  return new Promise(res => {
+    const f = el('div', 'flyer', art(name));
+    f.style.width = f.style.height = size + 'vmin';
+    f.style.left = from.x + 'px'; f.style.top = from.y + 'px';
+    document.body.appendChild(f);
+    const dx = to.x - from.x, dy = to.y - from.y, lift = -Math.min(200, Math.abs(dx) * 0.4 + 60);
+    const anim = f.animate([
+      { transform: 'translate(-50%,-50%) scale(1)' },
+      { transform: `translate(calc(-50% + ${dx / 2}px), calc(-50% + ${dy / 2 + lift}px)) scale(1.1) rotate(-15deg)`, offset: 0.5 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${endScale}) rotate(10deg)` },
+    ], { duration: dur, easing: 'ease-in-out' });
+    anim.onfinish = () => { f.remove(); res(); };
+  });
+}
+
+/* ====== Glisser-déposer (une simple tape marche aussi) ====== */
+function hitTest(x, y, target, pad = 40) {
+  const r = target.getBoundingClientRect();
+  return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
+}
+function draggable(node, { target, onDrop, canStart = () => true }) {
+  let start = null, moved = false;
+  node.addEventListener('pointerdown', e => {
+    if (start || !canStart()) return;
+    e.preventDefault();
+    try { node.setPointerCapture(e.pointerId); } catch (_) {}
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId }; moved = false;
+    node.classList.add('dragging');
+    node.style.transition = 'none';
+    node.style.transform = 'scale(1.15)';
+  });
+  node.addEventListener('pointermove', e => {
+    if (!start || e.pointerId !== start.id) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (Math.hypot(dx, dy) > 12) moved = true;
+    node.style.transform = `translate(${dx}px, ${dy}px) scale(1.15)`;
+    const t = target();
+    if (t) t.classList.toggle('target-hover', hitTest(e.clientX, e.clientY, t));
+  });
+  const end = e => {
+    if (!start || e.pointerId !== start.id) return;
+    const t = target();
+    const over = t && hitTest(e.clientX, e.clientY, t);
+    if (t) t.classList.remove('target-hover');
+    start = null;
+    node.classList.remove('dragging');
+    if (!moved || over) {
+      const from = centerOf(node);
+      node.style.transform = ''; node.style.transition = '';
+      onDrop(over ? { x: e.clientX, y: e.clientY } : null, from);
+    } else {
+      node.style.transition = 'transform .35s cubic-bezier(.3,1.6,.5,1)';
+      node.style.transform = '';
+    }
+  };
+  node.addEventListener('pointerup', end);
+  node.addEventListener('pointercancel', end);
+}
+
+/* ====== Le plat (bol, poêle, moule, assiette) ======
+   dish = { type, base, fs, sauce, ss, items: [{ id, art, x, y, r, s }] } */
+let itemId = 0;
+const clone = o => JSON.parse(JSON.stringify(o));
+function newDish(spec) {
+  return { type: spec.type, base: spec.base ? clone(spec.base) : null, fs: spec.fs || 0,
+    sauce: spec.sauce ? clone(spec.sauce) : null, ss: spec.ss || 0,
+    items: (spec.items || []).map(i => ({ id: ++itemId, r: 0, s: 1, ...i })) };
+}
+function randomSpot(maxR = 27) {
+  const a = rand(0, Math.PI * 2), r = Math.sqrt(Math.random()) * maxR;
+  return { x: 50 + Math.cos(a) * r, y: 50 + Math.sin(a) * r };
+}
+function addItem(d, name, pos, s = rand(0.8, 0.95)) {
+  const p = pos || randomSpot();
+  const it = { id: ++itemId, art: name, x: p.x, y: p.y, r: rand(-30, 30), s };
+  d.items.push(it); return it;
+}
+function makeDishEl() {
+  const node = el('div', 'dish');
+  node.appendChild(el('div', 'fill'));
+  node.appendChild(el('div', 'fill sauce'));
+  node.appendChild(el('div', 'items'));
+  return node;
+}
+const baseKey = b => b ? `${b.kind}|${b.color || ''}|${(b.t || 0).toFixed(2)}` : '';
+function drawDish(node, d) {
+  node.classList.remove('bowl', 'pan', 'mold', 'plate'); node.classList.add('dish', d.type);
+  const [fill, sauce] = node.querySelectorAll('.fill');
+  [[fill, d.base, d.fs], [sauce, d.sauce, d.ss]].forEach(([f, b, s]) => {
+    const k = baseKey(b);
+    if (f.dataset.key !== k) { f.dataset.key = k; f.innerHTML = fillSVG(b); }
+    f.style.setProperty('--fs', b ? s : 0);
+  });
+  const box = node.querySelector('.items');
+  const keep = new Set(d.items.map(i => String(i.id)));
+  [...box.children].forEach(c => {
+    if (!keep.has(c.dataset.id)) { c.style.opacity = 0; c.style.setProperty('--s', 0); c.dataset.id = 'x'; setTimeout(() => c.remove(), 500); }
+  });
+  d.items.forEach(it => {
+    let c = box.querySelector(`[data-id="${it.id}"]`);
+    if (!c) { c = el('div', 'it'); c.dataset.id = it.id; c.style.setProperty('--s', 0); box.appendChild(c); void c.offsetWidth; }
+    if (c.dataset.art !== it.art) { c.dataset.art = it.art; c.innerHTML = art(it.art); }
+    c.style.left = it.x + '%'; c.style.top = it.y + '%';
+    c.style.setProperty('--r', it.r + 'deg'); c.style.setProperty('--s', it.s);
+  });
+}
+/* place le plat dans la scène : x, y en % de la scène, taille en vmin */
+function placeDish(node, x, y, size = 46) {
+  node.style.setProperty('--size', size + 'vmin');
+  node.style.left = `calc(${x}% - ${size / 2}vmin)`;
+  node.style.top = `calc(${y}% - ${size / 2}vmin)`;
+}
+
+/* ====== Partie ====== */
+const stage = $('#stage');
+const game = { recipe: null, step: 0, dish: null, dishEl: null };
+const stepIcon = st => ({ add: st.src, cut: st.src, mix: 'spoon', pour: st.to + '-icon', cook: st.with + '-icon', decorate: 'sprinkles' })[st.type];
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  guideEl.classList.toggle('hidden', id !== 'game');
+}
+function resetStage() {
+  stage.onpointerdown = stage.onpointermove = stage.onpointerup = stage.onpointercancel = null;
+  stage.innerHTML = '';
+}
+
+function startRecipe(recipe) {
+  T.clear(); Cue.clear(); resetStage();
+  game.recipe = recipe;
+  game.dish = newDish(recipe.start);
+  game.dishEl = makeDishEl();
+  drawDish(game.dishEl, game.dish);
+  const prog = $('#progress'); prog.innerHTML = '';
+  recipe.steps.forEach(st => prog.appendChild(el('div', 'pstep', art(stepIcon(st)) + '<span class="tick">' + art('check') + '</span>')));
+  show('game');
+  runStep(0);
+}
+
+function runStep(i) {
+  T.clear(); Cue.clear(); resetStage();
+  game.step = i;
+  [...$('#progress').children].forEach((d, k) => { d.className = 'pstep' + (k < i ? ' done' : k === i ? ' current' : ''); });
+  const st = game.recipe.steps[i];
+  STEPS[st.type](st, { dish: game.dish, dishEl: game.dishEl, redraw: () => drawDish(game.dishEl, game.dish), done: stepDone });
+}
+
+function stepDone() {
+  Cue.clear();
+  const next = game.step + 1;
+  bigWord(pick(BRAVOS));
+  sparkleOn(game.dishEl, 12);
+  card(['check']);
+  T.later(() => next < game.recipe.steps.length ? runStep(next) : finish(), 1500);
+}
+
+function finish() {
+  T.clear(); Cue.clear();
+  const r = game.recipe;
+  const done = JSON.parse(localStorage.getItem('thea-cuisine') || '{}');
+  done[r.id] = (done[r.id] || 0) + 1;
+  localStorage.setItem('thea-cuisine', JSON.stringify(done));
+
+  show('end');
+  $('#end-title').textContent = `Bravo ${PRENOM} !`;
+  const holder = $('#end-dish'); holder.innerHTML = '';
+  const d = clone(game.dish);
+  const node = makeDishEl(); node.style.setProperty('--size', '40vmin');
+  holder.appendChild(node); drawDish(node, d);
+  node.classList.add('drop-target');
+  $('#end-stars').innerHTML = [0, 1, 2].map(i => `<span style="animation-delay:${0.4 + i * 0.3}s">${STAR('#ffd23f')}</span>`).join('');
+  confetti();
+
+  // On "mange" le plat en tapant dessus : il diminue jusqu'aux miettes
+  let bites = 0;
+  node.onclick = () => {
+    bites++;
+    node.classList.remove('drop-target', 'wobble'); void node.offsetWidth; node.classList.add('wobble');
+    sparkleOn(node, 6);
+    d.items.splice(0, Math.ceil(d.items.length / 2));
+    if (bites >= 3) {
+      d.base = null; d.sauce = null; d.items = [];
+      addItem(d, 'crumbs', { x: 50, y: 50 }, 2.6); node.onclick = null; bigWord('Miam !');
+    } else { d.fs *= 0.72; d.ss *= 0.72; }
+    drawDish(node, d);
+  };
+}
+
+function goHome() {
+  T.clear(); Cue.clear(); resetStage();
+  buildHome();
+  show('home');
+}
+
+/* ====== Accueil : chaque carte montre le plat fini ====== */
+function buildHome() {
+  $('#title-name').textContent = PRENOM;
+  const done = JSON.parse(localStorage.getItem('thea-cuisine') || '{}');
+  const list = $('#recipe-list'); list.innerHTML = '';
+  RECIPES.forEach((r, i) => {
+    const c = el('button', 'recipe-card');
+    c.style.setProperty('--c', r.color);
+    c.style.animationDelay = i * 0.1 + 's';
+    const pv = makeDishEl(); pv.style.setProperty('--size', '22vmin');
+    c.appendChild(pv); drawDish(pv, newDish(r.preview));
+    c.appendChild(el('div', 'name', r.name));
+    if (done[r.id]) c.appendChild(el('div', 'stars', STAR('#ffd23f')));
+    c.onclick = () => startRecipe(r);
+    list.appendChild(c);
+  });
+}
+
+/* ====== Boutons ====== */
+// Pendant une recette, la maison demande 2 tapes (évite de quitter par erreur avec la paume)
+let homeArmed = null;
+$('#btn-home').onclick = e => {
+  const b = e.currentTarget;
+  if (homeArmed) { clearTimeout(homeArmed); homeArmed = null; b.classList.remove('armed'); goHome(); return; }
+  b.classList.add('armed');
+  homeArmed = setTimeout(() => { homeArmed = null; b.classList.remove('armed'); }, 2000);
+};
+$('#btn-menu').onclick = goHome;
+$('#btn-again').onclick = () => startRecipe(game.recipe);
+$('#btn-help').onclick = () => { Cue.stopDemo(); clearTimeout(Cue.idle); Cue.demo(); };
+
+/* Plein écran (caché si impossible ou si on est déjà en mode appli) */
+const docEl = document.documentElement;
+const canFullscreen = !!(docEl.requestFullscreen || docEl.webkitRequestFullscreen);
+const isStandalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+if (!canFullscreen || isStandalone) $('#btn-fullscreen').classList.add('hidden');
+$('#btn-fullscreen').onclick = () => {
+  if (!(document.fullscreenElement || document.webkitFullscreenElement)) {
+    const p = (docEl.requestFullscreen || docEl.webkitRequestFullscreen).call(docEl);
+    if (p && p.catch) p.catch(() => {});
+  } else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+};
+
+/* Pas de zoom, pas de menu, pas de sélection sur tablette */
+['contextmenu', 'gesturestart', 'gesturechange', 'dblclick', 'selectstart', 'dragstart'].forEach(t =>
+  document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+
+/* L'écran ne se met pas en veille pendant qu'on joue */
+let wakeLock = null;
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) { /* pas grave */ }
+}
+document.addEventListener('pointerdown', keepAwake);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+
+/* Hors ligne : une fois ouvert depuis un site (https), le jeu marche sans internet */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+window.addEventListener('resize', () => Cue.draw());
+buildHome();

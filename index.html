@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#ffd6e7">
+  <meta name="apple-mobile-web-app-title" content="Cuisine">
+  <meta name="format-detection" content="telephone=no">
+  <title>La cuisine de Théa</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Décor de fond -->
+  <div id="decor" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="window"><div class="pane"></div><div class="pane"></div><div class="pane"></div><div class="pane"></div></div>
+    <div class="bunting"></div>
+    <div class="counter"></div>
+    <div class="floor"></div>
+  </div>
+
+  <!-- Écran d'accueil -->
+  <section id="home" class="screen active">
+    <h1 class="title">
+      <span>La</span> <span>cuisine</span> <span>de</span> <span id="title-name">Théa</span>
+    </h1>
+    <div id="recipe-list" class="recipe-list"></div>
+  </section>
+
+  <!-- Écran de jeu -->
+  <section id="game" class="screen">
+    <div class="topbar">
+      <button id="btn-home" class="round-btn" aria-label="Accueil">🏠</button>
+      <div id="progress" class="progress"></div>
+      <button id="btn-help" class="round-btn" aria-label="Montre-moi"><svg viewBox="0 0 100 100"><path d="M40 8 Q48 2 54 8 L56 46 Q62 40 70 44 Q78 42 82 50 Q90 50 90 60 L88 80 Q84 96 64 96 L50 96 Q36 96 30 84 L18 62 Q14 54 22 52 Q28 52 34 60 L36 64 L36 14 Q36 10 40 8Z" fill="#ffe0c2" stroke="#5b3a29" stroke-width="4" stroke-linejoin="round"/><path d="M56 46 L57 62 M70 44 L71 62" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="stage" class="stage"></div>
+  </section>
+
+  <!-- Écran de fin -->
+  <section id="end" class="screen">
+    <h2 id="end-title" class="end-title">Bravo !</h2>
+    <div id="end-dish" class="end-dish"></div>
+    <div id="end-stars" class="end-stars"></div>
+    <div class="end-buttons">
+      <button id="btn-again" class="big-btn green" aria-label="Rejouer">🔁</button>
+      <button id="btn-menu" class="big-btn blue" aria-label="Menu">🏠</button>
+    </div>
+  </section>
+
+  <!-- Le guide (petit ours cuisinier) -->
+  <div id="guide" class="guide hidden">
+    <div class="guide-char"></div>
+    <div id="bubble" class="bubble"></div>
+  </div>
+
+  <div id="cue" aria-hidden="true"></div>
+  <div id="hand" class="hand hidden" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M40 8 Q48 2 54 8 L56 46 Q62 40 70 44 Q78 42 82 50 Q90 50 90 60 L88 80 Q84 96 64 96 L50 96 Q36 96 30 84 L18 62 Q14 54 22 52 Q28 52 34 60 L36 64 L36 14 Q36 10 40 8Z" fill="#ffe0c2" stroke="#5b3a29" stroke-width="4" stroke-linejoin="round"/><path d="M56 46 L57 62 M70 44 L71 62" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/></svg></div>
+  <div id="fx" aria-hidden="true"></div>
+
+  <button id="btn-fullscreen" class="corner-btn" aria-label="Plein écran">⛶</button>
+
+  <script src="art.js"></script>
+  <script src="recipes.js"></script>
+  <script src="steps.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
