@@ -91,7 +91,8 @@ On mange le plat comme une vraie bouchée : chaque tape croque le bord du côté
 - **Bouton d'aide** (la main, en haut à droite) : une **flèche animée** va de l'objet à prendre vers l'endroit où le poser, qui **pulse**, et une **main** montre le geste.
   Ces aides n'apparaissent que sur demande ; si rien ne se passe pendant 10 s, le bouton d'aide se met à bouger.
   Pour les afficher tout le temps : `AIDE_AUTO = true` dans `game.js`.
-- Une simple **tape** suffit partout (glisser marche aussi).
+- Pour déplacer un objet (ingrédient, bol, plat, décoration…), il faut le **glisser** à sa place ; une tape le fait juste sauter vers l'endroit où aller. Tourner, frotter, éplucher se font vraiment ; couper, casser l'œuf, appuyer sur un bouton restent des tapes.
+- **Mode facile** (bouton 🐣 en haut à droite de l'accueil, 2 tapes pour changer, retenu sur la tablette) : une tape suffit pour déplacer et fait avancer les gestes.
 - Chaque transformation a un résultat visible : œuf cassé, pâte qui devient lisse, crêpe qui dore, gâteau qui brunit et se fissure, fromage qui fond…
 
 ## Pour les parents

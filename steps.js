@@ -76,28 +76,28 @@ function shelfOf(st, src, { target, drop, canStart = () => true }) {
 }
 
 /* Frotter / rouler / tamiser : l'outil suit le doigt partout sur la scène (Draggable left,top), et ça avance
-   selon le chemin parcouru au-dessus de `zone` (perWidth = largeurs de zone à parcourir) ; une tape compte `tap`. */
+   selon le chemin parcouru au-dessus de `zone` (perWidth = largeurs de zone à parcourir) ; en mode facile, une tape compte `tap`. */
 function rub(zone, tool, perWidth, onStep, tap = .03) {
   const over = d => hitTest(d.pointerX, d.pointerY, zone, 20);
   return Draggable.create(tool, {
-    type: 'left,top', trigger: stage,
+    type: 'left,top', trigger: stage, zIndexBoost: false,
     onPressInit() { gsap.set(tool, lt(toStage({ x: this.pointerX, y: this.pointerY }))); }, // l'outil saute sous le doigt
-    onPress: Scope.bind(function () { if (over(this)) onStep(tap); }),
+    onPress: Scope.bind(function () { if (Mode.easy && over(this)) onStep(tap); }), // une tape n'aide qu'en mode facile
     onDrag: Scope.bind(function () {
       if (over(this)) onStep(Math.hypot(this.deltaX, this.deltaY) / (zone.getBoundingClientRect().width * perWidth));
     }),
   })[0];
 }
 /* Tourner autour d'un élément (mélanger, presser) : Draggable « rotation » sur un pivot invisible posé
-   au centre, déclenché par toute la scène. onTurn(angle en radians) ; une tape compte `tap`.
+   au centre, déclenché par toute la scène. onTurn(angle en radians) ; en mode facile, une tape compte `tap`.
    follow(d) : pour qu'un outil suive le doigt (d.pointerX, d.pointerY). */
 function turn(center, onTurn, { tap = .3, follow } = {}) {
   const pivot = el('div', 'pivot'); stage.appendChild(pivot);
   gsap.set(pivot, lt(stagePt(center)));
   let last = 0;
   return Draggable.create(pivot, {
-    type: 'rotation', trigger: stage,
-    onPress: Scope.bind(function () { last = this.rotation; if (follow) follow(this); onTurn(tap); }),
+    type: 'rotation', trigger: stage, zIndexBoost: false,
+    onPress: Scope.bind(function () { last = this.rotation; if (follow) follow(this); if (Mode.easy) onTurn(tap); }),
     onDrag: Scope.bind(function () { if (follow) follow(this); onTurn((this.rotation - last) * Math.PI / 180); last = this.rotation; }),
   })[0];
 }

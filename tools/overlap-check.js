@@ -66,7 +66,7 @@ const PAGE_HELPERS = () => {
     const label = n => n.id ? '#' + n.id : '.' + [...n.classList].join('.') + (n.dataset.name ? `[${n.dataset.name}]` : '');
     const screen = document.querySelector('.screen.active');
     // boutons et repères fixes (gonflés de 0,8 vmin : ils pulsent / grossissent un peu)
-    const FIXED = ['#btn-home', '#btn-help', '#progress', '.tk-home', '.tk-upd', '.tk-fs', '#guide .guide-char', '#bubble', '.tk-build'];
+    const FIXED = ['#btn-home', '#btn-help', '#progress', '.tk-home', '.tk-upd', '.tk-fs', '#guide .guide-char', '#bubble', '.tk-build', '#btn-easy'];
     const fixed = [];
     FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) { const b = box(n, s, (s === '#progress' || s === '#bubble' || s === '.tk-build') ? 0 : .8 * vmin); if (b) fixed.push(b); } }));
     // éléments de jeu
@@ -87,6 +87,20 @@ const PAGE_HELPERS = () => {
       (p.el.classList.contains('on-dish') && (q.el.classList.contains('dish') || q.el.classList.contains('juicer'))) ||
       (p.el.classList.contains('waffle-lid') && q.el.classList.contains('dish')) || // le couvercle du gaufrier est attaché à sa plaque
       (p.el.classList.contains('dish') && window.__onAppliance && (q.el.classList.contains('stove') || q.el.classList.contains('oven'))));
+    // un ustensile tenu en main est toujours DEVANT les plats (jamais caché derrière) : on regarde, en quelques
+    // points de l'ustensile posé sur un plat, ce qui est dessiné au-dessus (elementsFromPoint ignore pointer-events:none,
+    // on le rétablit le temps de la mesure)
+    screen.querySelectorAll('.tool, .spoon, .pin, .cutter, .sieve, .knife, .held, .egg-rim').forEach(t => {
+      if (!vis(t)) return;
+      const pe = t.style.pointerEvents; t.style.pointerEvents = 'auto';
+      const r = t.getBoundingClientRect();
+      for (const [fx, fy] of [.1, .3, .5, .7, .9].flatMap(x => [.1, .3, .5, .7, .9].map(y => [x, y]))) { // grille 5 × 5
+        const stack = document.elementsFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+        const ti = stack.findIndex(e => t.contains(e)), di = stack.findIndex(e => e.closest && e.closest('.dish') && !t.contains(e));
+        if (ti >= 0 && di >= 0 && di < ti) { issues.push(`${label(t)} derrière ${label(stack[di].closest('.dish'))}`); break; }
+      }
+      t.style.pointerEvents = pe;
+    });
     // éléments de jeu entre eux (un conteneur et ce qu'il contient ne comptent pas)
     for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
       const a = items[i], b = items[j];
@@ -126,6 +140,7 @@ const PAGE_HELPERS = () => {
     await page.goto(url);
     await page.addStyleTag({ content: '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important}' });
     await page.evaluate(PAGE_HELPERS);
+    await page.evaluate(() => Mode.set(true)); // ce test mesure la mise en page : il avance à la tape (mode facile)
     // le bouton 🔄 n'apparaît qu'après une mise en ligne : on le force pour réserver sa place
     await page.evaluate(() => {
       if (document.querySelector('.tk-upd')) return;

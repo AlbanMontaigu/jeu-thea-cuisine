@@ -7,7 +7,7 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
 ## Fichiers (où chercher)
 
 - `game.js` : **moteur** — écrans, plat (`drawDish`), guide et aides (`card`, `Cue`), effets (`sparkle`, `bigWord`, `fly`, `party`), et les briques GSAP communes :
-  `Scope` (portée d'une étape, `gsap.context`), `later(s, fn)`, `drag(node, { target, onDrop })` (Draggable : tape ou glisser), `pop` / `popIn` / `bump`.
+  `Scope` (portée d'une étape, `gsap.context`), `later(s, fn)`, `drag(node, { target, onDrop })` (Draggable : glisser ; une tape ne déplace qu'en mode facile), `Mode` (mode facile), `pop` / `popIn` / `bump`.
 - `steps.js` : positions (`stageSize()`, `share()`, `putAt` / `putDish` qui retiennent `node.box`, `stagePt()`), gestes communs (`shelfOf`, `rub` = frotter, `turn` = tourner, `toolAt`, `onTap`, `onStageTap`) et étapes de base (ajouter, couper, mélanger, verser, cuire, décorer).
 - `gestes.js` : façonner, rouleau, étaler, brochettes, casser, râper, presser, emporte-pièce, sucre glace.
 - `ustensiles.js` : économe (`peel`), presse-purée (`mash`), fouet (`whip`), cuillère à glace (`scoop`), poche à douille (`pipe`), gaufrier (`waffle`) ; `handTool()` = un ustensile tenu en main.
@@ -25,6 +25,7 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
 - Prendre un objet : `drag()` ; `onDrop` renvoie `false` pour refuser (l'objet revient, l'ours dit non). Frotter : `rub()`. Tourner : `turn()`. Pas de `pointermove` à la main.
 - CSS = décor seulement. Pas de `transition` ni d'`animation` sur `transform` d'un élément animé par GSAP ; un élément centré qu'on anime prend `gsap.set(el, { xPercent: -50, yPercent: -50 })`, pas `translate(-50%, -50%)` en CSS (FRAMEWORK § 6.9).
 - Petites animations de forme (`pop`, `popIn`, `bump`) : `data: 'pop'`, le test de chevauchement les termine avant de mesurer.
+- **Ustensiles toujours devant les plats** : empilement par `--z-tool` / `--z-held` (`style.css`, « Empilement ») ; tout `Draggable.create` prend `zIndexBoost: false` (activé par défaut, il laissait un z-index de 1000+ sur le plat, qui passait devant le presse-purée ou le mixeur des étapes suivantes). Contrôlé par `overlap-check.js` (« … derrière .dish »).
 
 ## Règles propres à la cuisine
 
@@ -33,6 +34,8 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
 - Four : l'allumer d'abord ; un plat dans un four froid est refusé ; au « Ding » il s'éteint. Plaque : poêle d'abord, puis le feu.
 - Fin de recette : on mange le plat, une bouchée par tape prise sur le bord du côté tapé (recroquer du même côté s'enfonce), 7 bouchées (`finish()` et `biteMask()` dans `game.js`).
 - Aides : bouton main (flèche animée + main qui montre le geste), il bouge après 10 s d'inactivité. `AIDE_AUTO` dans `game.js`.
+- **Glisser obligatoire** (29/11/2026) : déplacer un objet = le glisser à sa place ; tourner, frotter, éplucher se font vraiment. Une tape ne déplace qu'en **mode facile** (`Mode.easy`, bouton 🐣 de l'accueil, 2 tapes, `localStorage` `thea-cuisine-facile`) : `drag()`, `rub()`, `turn()` et la pose des étoiles (`stamp`) le respectent. Tout nouveau geste qui déplace doit passer par `drag()` (ou faire de même).
+- Tests : `play-check.js` joue en mode normal (il glisse, et vérifie qu'une tape ne déplace rien) ; `--easy` pour le mode facile. `overlap-check.js` avance en mode facile (il mesure la mise en page).
 
 ## Tester (obligatoire avant mise en ligne)
 
@@ -62,7 +65,7 @@ Théa, **3 ans**, sur tablette. Elle ne lit pas.
 - **Jamais un bouton posé sur un élément de jeu**, ni un élément sur un autre (contrôlé par test).
 - **Pas d'échec** : une erreur fait gigoter l'objet ou dire « non » au guide, rien de plus.
 - **Gestes réalistes** : en versant, le récipient d'arrivée est en dessous ; le four s'allume avant d'enfourner ; etc.
-- **Chaque geste a un résultat visible.** Une tape suffit partout, le glisser marche aussi.
+- **Chaque geste a un résultat visible.** Déplacer un objet = le **glisser** à sa place ; une tape seule ne déplace qu'en **mode facile** (bouton pour les parents). Les gestes qui sont des tapes dans la vie (couper, casser l'œuf, appuyer sur un bouton) restent des tapes (Alban, 29/11/2026).
 - Grandes cibles (≈ 12 vmin min.), retour immédiat à chaque tape, aide visuelle si rien ne se passe (≈ 10 s).
 
 ### Pile technique → FRAMEWORK § 2, 5, 6
