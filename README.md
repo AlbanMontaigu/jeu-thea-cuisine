@@ -52,11 +52,26 @@ Gestes de préparation avancés (`gestes.js`, ajoutés le 28/11/2026), utilisés
 
 Nouvelles recettes : **Carottes râpées** (une toque : râper, presser l'orange, miel, mélanger, décorer) et **Sablés étoiles** (deux toques, 10 étapes : farine, sucre, beurre, casser l'œuf, pétrir, étaler, emporte-pièce, four, sucre glace).
 
+Nouveaux ustensiles et gestes (`ustensiles.js`, ajoutés le 29/11/2026) :
+
+| Geste | Ustensile | Ce que fait l'enfant | Utilisé dans |
+|---|---|---|---|
+| `peel` éplucher | économe | frotte (ou tape) sur la pomme : une bande de peau part à chaque passage et tombe dans le bol à épluchures | compote |
+| `mash` écraser | presse-purée | tape dans la marmite : les morceaux s'aplatissent, la compote se forme | compote |
+| `whip` fouetter | fouet | frotte dans le bol : la crème liquide monte en chantilly | fraises chantilly |
+| `scoop` servir | cuillère à glace | tape un bac (ou le glisse sur la coupe) : la cuillère racle, une boule part dans la coupe | coupe glacée |
+| `pipe` décorer | poche à douille | tape sur le plat : une rosette de chantilly s'y pose | coupe glacée |
+| `waffle` cuire | gaufrier | ferme le couvercle, attend que ça dore, l'ouvre : la gaufre va sur l'assiette | gaufres |
+
+Nouvelles recettes : **Coupe glacée** (facile : trois boules, chantilly à la poche, décorer), **Fraises chantilly** (une toque : crème, sucre, fouetter, couper les fraises, décorer), **Gaufres** (une toque : farine, sucre, œufs, lait, mélanger, verser dans le gaufrier, cuire, sucre glace, décorer) et **Compote de pommes** (deux toques : éplucher 2 pommes, couper en morceaux, eau, sucre, cuire, écraser, verser dans le bol).
+
 ## Règles de réalisme
 
 - **Verser** : le récipient d'arrivée est toujours **en bas**. Le bol monte au-dessus, penche vers lui (bord droit vers le bas) et passe devant ; le filet tombe du bec jusque dedans.
 - **Four** : il faut d'abord **l'allumer** (le bouton du milieu appelle) ; la vitre rougit, le thermomètre monte, puis seulement on enfourne. Un plat posé dans un four froid est refusé (l'ours dit non). Au « Ding », le four s'éteint.
 - **Plaque** : on pose la poêle puis on allume le feu.
+- **Gaufrier** : on verse la pâte sur la plaque, on ferme le couvercle, on ouvre quand c'est doré (« Ding »).
+- **Compote** : on épluche les pommes avant de les couper ; on les écrase une fois cuites.
 
 ## Fin de recette
 
@@ -94,6 +109,7 @@ On mange le plat comme une vraie bouchée : chaque tape croque le bord du côté
 - `game.js` : moteur — écrans, plat, l'ours et les aides, effets, et les briques GSAP communes (portée d'étape, glisser-déposer, vols)
 - `steps.js` : positions, gestes communs (étagère, frotter, tourner) et étapes de base (ajouter, couper, mélanger, verser, cuire, décorer)
 - `gestes.js` : gestes de préparation (façonner, rouleau, étaler, brochettes, casser, râper, presser, emporte-pièce, sucre glace)
+- `ustensiles.js` : gestes avec les ustensiles (économe, presse-purée, fouet, cuillère à glace, poche à douille, gaufrier)
 - `vendor/` : GSAP 3.15.1 (cœur, Draggable, MotionPathPlugin) et canvas-confetti 1.9.4, copiés pour marcher hors ligne et derrière Cloudflare Access
 - `manifest.json`, `sw.js`, `icons/` : mode appli tablette et hors ligne
 - `tools/` : tests automatiques (partie complète, chevauchements)

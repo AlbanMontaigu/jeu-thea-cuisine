@@ -70,7 +70,7 @@ const PAGE_HELPERS = () => {
     const fixed = [];
     FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) { const b = box(n, s, (s === '#progress' || s === '#bubble' || s === '.tk-build') ? 0 : .8 * vmin); if (b) fixed.push(b); } }));
     // éléments de jeu
-    const GAME = ['.ingredient:not(.used)', '.dish', '.board', '.done-btn', '.stick', '.tray', '.shelf', '.oven', '.stove', '.timer', '.grater', '.juicer', '.recipe-card', '.big-btn', '.end-title', '.title'];
+    const GAME = ['.ingredient:not(.used)', '.dish', '.peel-veg', '.waffle-lid', '.board', '.done-btn', '.stick', '.tray', '.shelf', '.oven', '.stove', '.timer', '.grater', '.juicer', '.recipe-card', '.big-btn', '.end-title', '.title'];
     const items = [];
     GAME.forEach(s => screen.querySelectorAll(s).forEach(n => {
       if (!vis(n) || n.closest('.recipe-card') && !n.classList.contains('recipe-card')) return;
@@ -85,6 +85,7 @@ const PAGE_HELPERS = () => {
     // chevauchements voulus : la boule de pâte posée dans le bol, le plat posé sur le four / la plaque
     const allowed = (a, b) => [[a, b], [b, a]].some(([p, q]) =>
       (p.el.classList.contains('on-dish') && (q.el.classList.contains('dish') || q.el.classList.contains('juicer'))) ||
+      (p.el.classList.contains('waffle-lid') && q.el.classList.contains('dish')) || // le couvercle du gaufrier est attaché à sa plaque
       (p.el.classList.contains('dish') && window.__onAppliance && (q.el.classList.contains('stove') || q.el.classList.contains('oven'))));
     // éléments de jeu entre eux (un conteneur et ce qu'il contient ne comptent pas)
     for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {

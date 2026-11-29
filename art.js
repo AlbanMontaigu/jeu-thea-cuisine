@@ -322,6 +322,7 @@ const ITEM_REAL = {
   'banana-slice': .8, 'cheese-shred': .8, 'butter-cube': .75, 'choc-piece': .75, mint: .75, parsley: .75,
   'carrot-round': .7, 'grape-one': .65, blueberry: .65, 'potato-cube': .65, 'choc-drops': .6, 'choc-spot': .9, crouton: .6,
   raisin: .55, 'olive-ring': .55, 'blueberry-one': .5,
+  'apple-cube': .6, 'apple-soft': .6, 'apple-skin': .9, 'ice-vanilla': 1.45, 'ice-strawberry': 1.45, 'ice-chocolate': 1.45,
 };
 const ITEM_FOOT = {
   'egg-cracked': 0.77, 'candle': 0.87, 'apple-slice': 0.76, 'apple-slice-baked': 0.76, 'apple-quarter': 0.58,
@@ -330,7 +331,8 @@ const ITEM_FOOT = {
   'carrot-shred': 0.65, 'banana-slice': 0.68, 'cheese-shred': 0.62, 'butter-cube': 0.54, 'choc-piece': 0.56,
   'mint': 0.74, 'parsley': 0.66, 'carrot-round': 0.64, 'grape-one': 0.7, 'blueberry': 0.61, 'potato-cube': 0.44,
   'choc-drops': 0.51, 'choc-spot': 0.69, 'crouton': 0.62, 'raisin': 0.52, 'olive-ring': 0.54,
-  'blueberry-one': 0.6,
+  'blueberry-one': 0.6, 'apple-cube': 0.56, 'apple-soft': 0.56, 'apple-skin': 0.7, 'ice-vanilla': 0.65,
+  'ice-strawberry': 0.64, 'ice-chocolate': 0.66,
 };
 const itemSize = name => (ITEM_REAL[name] ? ITEM_REAL[name] * ITEM_FOOT['strawberry-half'] / ITEM_FOOT[name] : 1);
 
@@ -619,4 +621,102 @@ Object.assign(ART, {
   },
   raisin: () => [[36, 40], [62, 38], [48, 64]].map(([x, y], i) =>
     `<path d="${blob(x, y, 13, .25, 7, 50 + i)}" fill="#6b3a5a" ${S(2.5)}/><path d="M${x - 5} ${y - 3} q5 -3 9 1" stroke="#8e5a7c" stroke-width="2" fill="none"/>`).join(''),
+});
+
+/* =====================================================================
+   Ustensiles et aliments ajoutés le 29/11/2026 (gestes : ustensiles.js)
+   ===================================================================== */
+/* pomme qu'on épluche : k bandes de peau (sur 4) déjà parties, de gauche à droite */
+function applePeeling(k) {
+  const id = 'pl' + (++reliefId);
+  const keep = [0, 1, 2, 3].filter(i => i >= k).map(i => `<rect x="${10 + i * 20}" y="0" width="20" height="100"/>`).join('');
+  return `<path d="${APPLE}" fill="#fff1cf" ${S()}/>` + `<path d="M50 40 Q46 56 50 70" stroke="#f3dca2" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+    `<clipPath id="${id}">${keep}</clipPath><g clip-path="url(#${id})"><path d="${APPLE}" fill="#e53935" ${S()}/>` +
+    `<ellipse cx="32" cy="46" rx="6" ry="11" fill="#fff" opacity=".4"/></g>` +
+    `<path d="M50 30 Q50 18 56 11" stroke="${OL}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+}
+const tub = (ice, dots, band) =>
+  `<path d="${blob(50, 36, 25, .1, 9, 71)}" fill="${ice}" ${S()}/>` + dots +
+  `<path d="M20 40 H80 L73 90 Q50 96 27 90 Z" fill="#fff" ${S()}/>` +
+  `<path d="M22 54 H78 L76 70 H24 Z" fill="${band}"/>` +
+  `<ellipse cx="34" cy="28" rx="7" ry="4" fill="#fff" opacity=".5" transform="rotate(-25 34 28)"/>`;
+const scoopBall = (ice, dark, seed, bits) =>
+  `<path d="${blob(50, 46, 34, .07, 11, seed)}" fill="${ice}" ${S()}/>` +
+  `<path d="M18 56 Q26 66 34 58 Q42 68 50 59 Q58 68 66 58 Q74 66 82 56 Q80 70 50 74 Q20 70 18 56Z" fill="${dark}" ${S(2)}/>` + bits +
+  `<ellipse cx="36" cy="30" rx="9" ry="5" fill="#fff" opacity=".55" transform="rotate(-25 36 30)"/>`;
+
+Object.assign(ART, {
+  /* ---- ustensiles ---- */
+  peeler: () =>
+    `<rect x="42" y="50" width="16" height="44" rx="8" fill="#ff8fb1" ${S()}/>` +
+    `<path d="M43 52 V14 Q50 4 57 14 V52 Z" fill="#dfe6ec" ${S()}/>` +
+    `<path d="M50 14 V44" stroke="#8796a5" stroke-width="3.5" stroke-linecap="round"/>` +
+    `<circle cx="50" cy="82" r="3" fill="#fff" opacity=".7"/>`,
+  masher: () =>
+    `<rect x="24" y="4" width="52" height="13" rx="6.5" fill="#ff8fb1" ${S()}/>` +
+    `<path d="M50 17 V66 M50 66 L22 76 M50 66 L78 76" stroke="${OL}" stroke-width="9" stroke-linecap="round" fill="none"/>` +
+    `<path d="M50 17 V66 M50 66 L22 76 M50 66 L78 76" stroke="#c3cdd6" stroke-width="4.5" stroke-linecap="round" fill="none"/>` +
+    `<path d="M18 80 Q26 70 34 80 T50 80 T66 80 T82 80" stroke="${OL}" stroke-width="9" stroke-linecap="round" fill="none"/>` +
+    `<path d="M18 80 Q26 70 34 80 T50 80 T66 80 T82 80" stroke="#c3cdd6" stroke-width="4.5" stroke-linecap="round" fill="none"/>`,
+  whisk: () =>
+    [22, 14, 6].map(rx => `<ellipse cx="50" cy="34" rx="${rx}" ry="29" fill="none" stroke="${OL}" stroke-width="5"/>` +
+      `<ellipse cx="50" cy="34" rx="${rx}" ry="29" fill="none" stroke="#c3cdd6" stroke-width="2.2"/>`).join('') +
+    `<rect x="43" y="60" width="14" height="36" rx="7" fill="#ff8fb1" ${S()}/>`,
+  'ice-scoop': () =>
+    `<rect x="44" y="48" width="12" height="46" rx="6" fill="#4fb8ee" ${S()}/>` +
+    `<path d="M22 28 Q22 56 50 56 Q78 56 78 28 Z" fill="#dfe6ec" ${S()}/>` +
+    `<ellipse cx="50" cy="28" rx="28" ry="8" fill="#eef2f6" ${S(2.5)}/>` +
+    `<path d="M30 36 Q34 48 46 50" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`,
+  'piping-bag': () =>
+    `<path d="M40 6 Q50 14 60 6 L62 16 H38 Z" fill="#cfe8f7" ${S(2.5)}/>` +
+    `<path d="M16 16 H84 L57 80 H43 Z" fill="#eaf5fc" ${S()}/>` +
+    `<path d="M30 30 Q50 40 70 30 L60 56 Q50 60 40 56 Z" fill="#fffdf6" opacity=".9"/>` +
+    `<path d="M43 80 H57 L54 95 L50 91 L46 95 Z" fill="#c3cdd6" ${S(2.5)}/>`,
+  'waffle-icon': () =>
+    `<path d="M14 46 Q14 20 50 18 Q86 20 86 46 Z" fill="#ff8fb1" ${S()}/>` +
+    `<rect x="10" y="46" width="80" height="34" rx="12" fill="#ff7fa7" ${S()}/>` +
+    `<path d="M22 58 H78 M22 68 H78 M34 50 V78 M50 50 V78 M66 50 V78" stroke="#d94c7a" stroke-width="3"/>` +
+    `<rect x="86" y="58" width="10" height="8" rx="3" fill="#5b3a29"/>`,
+  /* ---- pommes à éplucher, épluchures, morceaux ---- */
+  'apple-peel-1': () => applePeeling(1),
+  'apple-peel-2': () => applePeeling(2),
+  'apple-peel-3': () => applePeeling(3),
+  'apple-peeled': () => applePeeling(4),
+  'apple-skin': () =>
+    `<path d="M14 70 Q24 34 46 48 T84 28" stroke="${OL}" stroke-width="15" fill="none" stroke-linecap="round"/>` +
+    `<path d="M14 70 Q24 34 46 48 T84 28" stroke="#e53935" stroke-width="10" fill="none" stroke-linecap="round"/>` +
+    `<path d="M16 66 Q26 38 46 52 T82 32" stroke="#fff1cf" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  'apple-peeled-half': () =>
+    `<path d="${APPLE}" fill="#fff1cf" ${S()}/>` +
+    `<g transform="translate(50 56) scale(.84) translate(-50 -56)"><path d="${APPLE}" fill="#fff8e4"/></g>` +
+    `<path d="M50 40 Q60 56 50 72 Q40 56 50 40Z" fill="#f3dca2"/>` +
+    `<ellipse cx="46" cy="56" rx="2.5" ry="4.5" fill="${OL}"/><ellipse cx="54" cy="56" rx="2.5" ry="4.5" fill="${OL}"/>`,
+  'apple-cube': () => cube(22, 36, 28, '#fff8e4', '#f6e6bd', '#ecd59c'),
+  'apple-soft': () => cube(22, 40, 28, '#f6d98c', '#ecc566', '#ddb04c') +
+    `<ellipse cx="44" cy="44" rx="6" ry="3" fill="#fff" opacity=".45"/>`,
+  /* ---- glaces : bacs (étagère) et boules (dans la coupe) ---- */
+  'tub-vanilla': () => tub('#fff3c4', dots(72, 6, 4, 16, '#3b2a1a', 1.2, .6).replace(/cy="(\d+\.?\d*)"/g, (m, y) => `cy="${(+y - 14).toFixed(1)}"`), '#ffe08a'),
+  'tub-strawberry': () => tub('#ffb3c8', dots(73, 6, 4, 16, '#e0445e', 1.8, .8).replace(/cy="(\d+\.?\d*)"/g, (m, y) => `cy="${(+y - 14).toFixed(1)}"`), '#ff8fb1'),
+  'tub-chocolate': () => tub('#8a4b2a', dots(74, 6, 4, 16, '#5a2f19', 1.8, .8).replace(/cy="(\d+\.?\d*)"/g, (m, y) => `cy="${(+y - 14).toFixed(1)}"`), '#a0623e'),
+  'ice-vanilla': () => scoopBall('#fff3c4', '#f3dfa0', 81, dots(82, 7, 6, 26, '#3b2a1a', 1.2, .55)),
+  'ice-strawberry': () => scoopBall('#ffb3c8', '#f58fac', 83, dots(84, 7, 6, 26, '#e0445e', 2, .85)),
+  'ice-chocolate': () => scoopBall('#8a4b2a', '#6e3a20', 85, dots(86, 7, 6, 26, '#4a2412', 2, .8)),
+});
+
+Object.assign(FILL, {
+  /* crème qui monte en chantilly (t : 0 liquide → 1 ferme, avec des pics) */
+  whipped: ({ t = 0 }) =>
+    `<path d="${blob(50, 50, 47, .03 + .1 * t, 13, 61)}" fill="${lerpColor('#f8ecd0', '#fffaf0', t)}" stroke="#e6d6b6" stroke-width="3"/>` +
+    `<path d="M50 50 m-26 0 a26 26 0 1 1 26 26 a17 17 0 1 1 -17 -17 a8 8 0 1 1 8 8" fill="none" stroke="#e3d2b0" stroke-width="4.5" stroke-linecap="round" opacity="${(.1 + .9 * t).toFixed(2)}"/>` +
+    dots(62, 12, 10, 40, '#e9dbbd', 4, (.9 * t).toFixed(2)) + dots(63, 8, 8, 38, '#fff', 3, (.8 * t).toFixed(2)),
+  /* gaufre : pâte claire qui dore (t), quadrillage */
+  waffle: ({ t = 0 }) => {
+    const c = lerpColor('#f3dfa6', '#e0a54c', t), d = lerpColor('#e6cd8c', '#b8762c', t);
+    let s = `<circle cx="50" cy="50" r="47" fill="${c}"/>`;
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+      const x = 13 + i * 15.5, y = 13 + j * 15.5;
+      if (Math.hypot(x + 5.5 - 50, y + 5.5 - 50) < 38) s += `<rect x="${x}" y="${y}" width="11" height="11" rx="2.5" fill="${d}" opacity=".85"/>`;
+    }
+    return s;
+  },
 });

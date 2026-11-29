@@ -284,7 +284,7 @@ function makeDishEl() {
    apparaissent ou s'en vont) : c'est un affichage de données, pas une animation de geste. */
 const baseKey = b => b ? `${b.kind}|${b.color || ''}|${(b.t || 0).toFixed(2)}` : '';
 function drawDish(node, d) {
-  node.classList.remove('bowl', 'pan', 'mold', 'plate', 'pot', 'sheet', 'glass'); node.classList.add('dish', d.type);
+  node.classList.remove('bowl', 'pan', 'mold', 'plate', 'pot', 'sheet', 'glass', 'waffle'); node.classList.add('dish', d.type);
   const [fill, sauce] = node.querySelectorAll('.fill');
   [[fill, d.base, d.fs], [sauce, d.sauce, d.ss]].forEach(([f, b, s]) => {
     const k = baseKey(b);
@@ -311,7 +311,8 @@ function drawDish(node, d) {
 const game = { recipe: null, step: 0, dish: null, dishEl: null };
 const stepIcon = st => ({ add: st.src, cut: st.src, mix: st.tool || 'spoon', pour: st.to + '-icon', cook: st.with + '-icon', decorate: 'sprinkles',
   shape: st.src, roll: 'rolling-pin', spread: st.src, skewer: 'brochette',
-  crack: 'egg', grate: 'grater', squeeze: 'juicer', stamp: 'cutter-star', sift: 'sieve' })[st.type];
+  crack: 'egg', grate: 'grater', squeeze: 'juicer', stamp: 'cutter-star', sift: 'sieve',
+  peel: 'peeler', mash: 'masher', whip: 'whisk', scoop: 'ice-scoop', pipe: 'piping-bag', waffle: 'waffle-icon' })[st.type];
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));

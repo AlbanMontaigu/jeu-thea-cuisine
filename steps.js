@@ -76,13 +76,13 @@ function shelfOf(st, src, { target, drop, canStart = () => true }) {
 }
 
 /* Frotter / rouler / tamiser : l'outil suit le doigt partout sur la scène (Draggable left,top), et ça avance
-   selon le chemin parcouru au-dessus de `zone` (perWidth = largeurs de zone à parcourir) ; une tape aide un peu. */
-function rub(zone, tool, perWidth, onStep) {
+   selon le chemin parcouru au-dessus de `zone` (perWidth = largeurs de zone à parcourir) ; une tape compte `tap`. */
+function rub(zone, tool, perWidth, onStep, tap = .03) {
   const over = d => hitTest(d.pointerX, d.pointerY, zone, 20);
   return Draggable.create(tool, {
     type: 'left,top', trigger: stage,
     onPressInit() { gsap.set(tool, lt(toStage({ x: this.pointerX, y: this.pointerY }))); }, // l'outil saute sous le doigt
-    onPress: Scope.bind(function () { if (over(this)) onStep(.03); }),
+    onPress: Scope.bind(function () { if (over(this)) onStep(tap); }),
     onDrag: Scope.bind(function () {
       if (over(this)) onStep(Math.hypot(this.deltaX, this.deltaY) / (zone.getBoundingClientRect().width * perWidth));
     }),

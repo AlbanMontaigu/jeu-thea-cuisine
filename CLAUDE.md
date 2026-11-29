@@ -1,6 +1,6 @@
 # La cuisine de Théa
 
-https://cuisine.montaigu.org — recettes guidées par un ours, sans texte ni son. 17 recettes (faciles, une toque, deux toques). Détail recette par recette et règles de réalisme : `README.md`.
+https://cuisine.montaigu.org — recettes guidées par un ours, sans texte ni son. 21 recettes (faciles, une toque, deux toques). Détail recette par recette et règles de réalisme : `README.md`.
 
 Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun moteur fait main).
 
@@ -10,6 +10,7 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
   `Scope` (portée d'une étape, `gsap.context`), `later(s, fn)`, `drag(node, { target, onDrop })` (Draggable : tape ou glisser), `pop` / `popIn` / `bump`.
 - `steps.js` : positions (`stageSize()`, `share()`, `putAt` / `putDish` qui retiennent `node.box`, `stagePt()`), gestes communs (`shelfOf`, `rub` = frotter, `turn` = tourner, `toolAt`, `onTap`, `onStageTap`) et étapes de base (ajouter, couper, mélanger, verser, cuire, décorer).
 - `gestes.js` : façonner, rouleau, étaler, brochettes, casser, râper, presser, emporte-pièce, sucre glace.
+- `ustensiles.js` : économe (`peel`), presse-purée (`mash`), fouet (`whip`), cuillère à glace (`scoop`), poche à douille (`pipe`), gaufrier (`waffle`) ; `handTool()` = un ustensile tenu en main.
 - `recipes.js` : **contenu** — les recettes (données seulement). `PRENOM` ici.
 - `art.js` : **dessins** SVG. Gros fichier : `grep -n`, jamais lu en entier. Un nouveau dessin s'écrit à plat (couleurs pleines, contour `OL`) : `relief()` (fin du fichier) ajoute tout seul le volume (dégradé lumière en haut à gauche, contour de la couleur de l'objet). Restent plats : ce qui a un attribut `opacity` (textures, reflets), les reflets blancs sans contour, les pictogrammes de `FLAT`.
 - `style.css` : mise en page et décor ; coins réservés des boutons par écran (`body[data-screen=…]`).

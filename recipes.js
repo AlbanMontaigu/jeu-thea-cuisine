@@ -379,3 +379,85 @@ RECIPES.push(
     ],
   },
 );
+
+/*
+  Recettes du 29/11/2026, avec les nouveaux ustensiles (gestes : ustensiles.js) :
+    peel   : éplucher n fruits src à l'économe (4 bandes de peau chacun) ; ils deviennent src + '-peeled'
+    mash   : écraser au presse-purée (n appuis) ; les morceaux disparaissent, base = ce qu'on obtient
+    whip   : fouetter la crème liquide du bol ; elle devient chantilly (base 'whipped'), fs = volume final
+    scoop  : une boule de chaque parfum de flavors (bacs 'tub-…', boules 'ice-…') dans le récipient
+    pipe   : n rosettes de chantilly à la poche à douille ; spots = places [x, y] (sinon en couronne)
+    waffle : cuire au gaufrier (après un pour to: 'waffle') ; after = où on sert la gaufre
+  Chacune est rangée dans la liste après la dernière recette de même niveau (l'ordre des cartes connu ne bouge pas).
+*/
+const byLevel = r => { const i = RECIPES.map(x => x.level || 1).lastIndexOf(r.level || 1); RECIPES.splice(i + 1, 0, r); };
+[
+  {
+    id: 'coupe-glacee', name: 'Coupe glacée', color: '#ff7eb6',
+    start: { type: 'glass' },
+    preview: { type: 'glass', items: [
+      { art: 'ice-vanilla', x: 34, y: 60, s: 1 }, { art: 'ice-strawberry', x: 66, y: 60, s: 1 }, { art: 'ice-chocolate', x: 50, y: 36, s: 1 },
+      { art: 'cream-swirl', x: 50, y: 56, s: .8 }, { art: 'cherry', x: 50, y: 48, s: .85 }] },
+    steps: [
+      { type: 'scoop', flavors: ['vanilla', 'strawberry', 'chocolate'], label: 'trois boules' },
+      { type: 'pipe', n: 3, spots: [[50, 54], [40, 42], [60, 42]], label: 'la chantilly' },
+      { type: 'decorate', label: 'on décore', toppings: [
+        { src: 'cherry', res: 'cherry' }, { src: 'chocolate', res: 'choc-spot' },
+        { src: 'sprinkles', res: 'sprinkles' }, { src: 'strawberry', res: 'strawberry-half' }] },
+    ],
+  },
+  {
+    id: 'fraises-chantilly', name: 'Fraises chantilly', color: '#e8476a', level: 2,
+    start: { type: 'bowl' },
+    preview: { type: 'bowl', base: { kind: 'whipped', t: 1 }, fs: .95, items: [
+      { art: 'strawberry-half', x: 36, y: 40, s: .9, r: -20 }, { art: 'strawberry-half', x: 62, y: 42, s: .9, r: 25 },
+      { art: 'strawberry-half', x: 50, y: 64, s: .9 }, { art: 'mint', x: 50, y: 46, s: .8 }] },
+    steps: [
+      { type: 'add', src: 'cream', n: 1, base: { kind: 'liquid', color: '#f6e9c9' }, fs: .6, wrong: ['milk', 'water'], label: 'la crème' },
+      { type: 'add', src: 'sugar', n: 1, res: 'sugar-pile', wrong: ['flour'], label: 'le sucre' },
+      { type: 'whip', fs: .95, label: 'on fouette' },
+      { type: 'cut', src: 'strawberry', res: 'strawberry-half', label: 'les fraises',
+        stages: [N('strawberry', 3), ['strawberry-half', 'strawberry-half', 'strawberry', 'strawberry'],
+          ['strawberry-half', 'strawberry-half', 'strawberry-half', 'strawberry-half', 'strawberry'], N('strawberry-half', 6)] },
+      { type: 'decorate', label: 'on décore', toppings: [
+        { src: 'mint', res: 'mint' }, { src: 'blueberry', res: 'blueberry' },
+        { src: 'chocolate', res: 'choc-spot' }, { src: 'sprinkles', res: 'sprinkles' }] },
+    ],
+  },
+  {
+    id: 'gaufres', name: 'Gaufres', color: '#d98c2b', level: 2,
+    start: { type: 'bowl' },
+    preview: { type: 'plate', base: { kind: 'waffle', t: 1 }, fs: .92, items: [
+      { art: 'sugar-dust', x: 44, y: 44, s: 1.6 }, { art: 'strawberry-half', x: 62, y: 60, s: .9, r: 20 },
+      { art: 'cream-swirl', x: 40, y: 62, s: .8 }, { art: 'choc-spot', x: 60, y: 38, s: .8 }] },
+    steps: [
+      { type: 'add', src: 'flour', n: 1, base: { kind: 'flour' }, fs: .55, wrong: ['sugar'], label: 'la farine' },
+      { type: 'add', src: 'sugar', n: 1, res: 'sugar-pile', wrong: ['flour', 'cheese'], label: 'le sucre' },
+      { type: 'crack', n: 2, wrong: ['potato'], label: 'deux œufs' },
+      { type: 'add', src: 'milk', n: 1, base: { kind: 'liquid', color: '#fbf6ea' }, fs: .92, wrong: ['water'], label: 'le lait' },
+      { type: 'mix', batter: '#f1d79a', label: 'on mélange' },
+      { type: 'pour', to: 'waffle', base: { kind: 'waffle', t: 0 }, fs: .92, label: 'dans le gaufrier' },
+      { type: 'waffle', time: 5, after: 'plate', label: 'on fait cuire' },
+      { type: 'sift', src: 'sugar', n: 6, label: 'le sucre glace' },
+      { type: 'decorate', label: 'on décore', toppings: [
+        { src: 'strawberry', res: 'strawberry-half' }, { src: 'chocolate', res: 'choc-spot' },
+        { src: 'cream', res: 'cream-swirl' }, { src: 'banana', res: 'banana-slice' }] },
+    ],
+  },
+  {
+    id: 'compote', name: 'Compote de pommes', color: '#8bbf2f', level: 3,
+    start: { type: 'pot' },
+    preview: { type: 'bowl', base: { kind: 'compote', t: .5 }, fs: .88, items: [
+      { art: 'apple-quarter', x: 62, y: 40, s: .8, r: 30 }, { art: 'mint', x: 40, y: 58, s: .8 }] },
+    steps: [
+      { type: 'peel', src: 'apple', n: 2, label: 'on épluche les pommes' },
+      { type: 'cut', src: 'apple-peeled', res: 'apple-cube', label: 'en morceaux',
+        stages: [N('apple-peeled', 2), Q4('apple-peeled-half'), N('apple-cube', 8)] },
+      { type: 'add', src: 'water', n: 1, base: { kind: 'liquid', color: '#e4f2fa' }, fs: .45, wrong: ['milk', 'honey'], label: 'un peu d\'eau' },
+      { type: 'add', src: 'sugar', n: 1, res: 'sugar-pile', wrong: ['flour', 'cheese'], label: 'le sucre' },
+      { type: 'cook', with: 'stove', time: 7, melt: { 'apple-cube': 'apple-soft' }, label: 'on fait cuire' },
+      { type: 'mash', n: 6, base: { kind: 'compote', t: .4 }, label: 'on écrase' },
+      { type: 'pour', to: 'bowl', base: { kind: 'compote', t: .5 }, fs: .85, label: 'dans le bol' },
+    ],
+  },
+].forEach(byLevel);

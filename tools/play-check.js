@@ -110,6 +110,12 @@ const server = http.createServer((req, res) => {
               else { await tap(goodIngredient('orange-half')); await page.waitForTimeout(800); }
               break;
             case 'stamp': { const c = await C('#stage > .dish.plate'); if (c) await tapAt(c.x, c.y); await page.waitForTimeout(650); break; }
+            case 'peel': await tap('#stage .peel-veg'); await page.waitForTimeout(650); break; // une tape = une bande de peau
+            case 'mash': await tap('#stage > .dish'); await page.waitForTimeout(600); break;
+            case 'whip': await scrub('#stage > .dish', 4); await page.waitForTimeout(400); break;
+            case 'scoop': await tap('#stage .shelf .ingredient:not(.done)'); await page.waitForTimeout(1400); break;
+            case 'pipe': { const c = await C('#stage > .dish'); if (c) await tapAt(c.x, c.y); await page.waitForTimeout(700); break; }
+            case 'waffle': await tap('#stage .waffle-lid'); await page.waitForTimeout(900); break; // fermer, puis ouvrir quand c'est prêt
             case 'sift':
               if (await C('#stage .ingredient.loose:not(.used)')) { await tap('#stage .ingredient.loose:not(.used)'); await page.waitForTimeout(900); }
               else { await scrub('#stage > .dish', 4); await page.waitForTimeout(400); }
