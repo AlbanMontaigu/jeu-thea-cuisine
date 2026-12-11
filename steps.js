@@ -319,7 +319,8 @@ Object.assign(STEPS, {
     const cooking = gsap.to(heat, { p: 1, duration: st.time, ease: 'none', paused: true,
       onUpdate() {
         const p = heat.p;
-        timer.style.setProperty('--p', p * 100);
+        const pc = Math.round(p * 100); // au pour-cent près : le cadran ne se repeint que s'il change
+        if (pc !== timer._p) { timer._p = pc; timer.style.setProperty('--p', pc); }
         // la cuisson se voit : la couleur change petit à petit
         if (dish.base) {
           dish.base.t = t0 + (1 - t0) * p;

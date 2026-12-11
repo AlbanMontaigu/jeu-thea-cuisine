@@ -120,7 +120,7 @@ const Cue = {
   clear() {
     this.stop();
     if (this.loop) this.loop.kill();
-    this.loop = null; this.opts = null; this.shown = false; cueLayer.innerHTML = '';
+    this.loop = null; this.opts = null; this.shown = false; cueLayer.innerHTML = ''; cueLayer.dataset.d = '';
     this.mark(null);
   },
   /* arrête la main et l'attente en cours */
@@ -141,24 +141,33 @@ const Cue = {
     if (!this.shown) { this.arm(); return; }
     this.stop(); this.wait(REDEMO_S, () => this.demo());
   },
+  /* cible : deux anneaux (proche orange, loin jaune) dont seule l'opacité pulse, sur leur calque (style.css) ;
+     un outline-offset animé repeignait l'objet visé à chaque image. Un innerHTML de la cible les efface : draw() les remet. */
   mark(to) {
-    if (this.target === to) return;
-    if (this.target) this.target.classList.remove('drop-target');
-    this.target = to; if (to) to.classList.add('drop-target');
+    if (this.target === to) { if (to && !to.querySelector(':scope > .cue-ring')) this.ring(to); return; }
+    if (this.target) { this.target.classList.remove('drop-target'); this.target.querySelectorAll(':scope > .cue-ring').forEach(r => r.remove()); }
+    this.target = to; if (to) { to.classList.add('drop-target'); this.ring(to); }
+  },
+  ring(to) {
+    if (getComputedStyle(to).position === 'static') to.style.position = 'relative';
+    to.append(el('i', 'cue-ring'), el('i', 'cue-ring far'));
   },
   draw() {
     const o = this.opts; if (!o) return;
     const to = o.to && o.to(), from = o.from && o.from();
     this.mark(to);
-    if (!from || !to) { cueLayer.innerHTML = ''; return; }
+    if (!from || !to) { cueLayer.innerHTML = ''; cueLayer.dataset.d = ''; return; }
     const a = centerOf(from), b = centerOf(to);
     const rb = to.getBoundingClientRect(), stop = Math.min(rb.width, rb.height) * 0.42;
     const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     const ex = b.x - (b.x - a.x) / len * stop, ey = b.y - (b.y - a.y) / len * stop;
     const sx = a.x + (b.x - a.x) / len * 50, sy = a.y + (b.y - a.y) / len * 50;
     const mx = (sx + ex) / 2, my = Math.min(sy, ey) - 60;
+    const d = `M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}`;
+    if (cueLayer.dataset.d === d) return; // rien n'a bougé : ne pas repeindre la flèche
+    cueLayer.dataset.d = d;
     cueLayer.innerHTML = `<svg width="100%" height="100%"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ff9f1c"/></marker></defs>
-      <path class="cue-path" d="M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}" marker-end="url(#ah)"/></svg>`;
+      <path class="cue-path" d="${d}" marker-end="url(#ah)"/></svg>`;
   },
   /* la main montre le geste deux fois, puis revient après REDEMO_S */
   demo() {

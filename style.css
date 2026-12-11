@@ -219,8 +219,11 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
 }
 
 /* ===== Aides : cible qui pulse, flèche, main qui montre le geste ===== */
-.drop-target { outline: 1vmin dashed #ff9f1c; outline-offset: 1.5vmin; animation: target-pulse 1.2s ease-in-out infinite; }
-@keyframes target-pulse { 50% { outline-offset: 3.5vmin; outline-color: #ffd23f; } }
+/* cible : deux anneaux superposés (Cue.mark) ; seule leur opacité s'anime (calque composité, pas de repeinte de l'objet) */
+.cue-ring { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; outline: 1vmin dashed #ff9f1c; outline-offset: 1.5vmin; animation: target-pulse 1.2s ease-in-out infinite; }
+.cue-ring.far { outline-color: #ffd23f; outline-offset: 3.5vmin; animation-name: target-pulse-far; }
+@keyframes target-pulse { 50% { opacity: 0; } }
+@keyframes target-pulse-far { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 #cue { position: fixed; inset: 0; z-index: 35; pointer-events: none; }
 #cue svg { width: 100%; height: 100%; }
 .cue-path { fill: none; stroke: #ff9f1c; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 2 18; animation: cue-flow .6s linear infinite; filter: drop-shadow(0 0 3px #fff); }
@@ -488,7 +491,7 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
   box-shadow: 0 1vmin 0 rgba(0,0,0,.15);
 }
 .timer svg { width: 100%; height: 100%; }
-.steam { position: absolute; width: 6vmin; height: 6vmin; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(circle, #fff 30%, rgba(255,255,255,0) 70%); }
+.steam { position: absolute; width: 6vmin; height: 6vmin; border-radius: 50%; opacity: 0; pointer-events: none; will-change: transform, opacity; /* éphémère : son calque */ background: radial-gradient(circle, #fff 30%, rgba(255,255,255,0) 70%); }
 
 /* Bouton « j'ai fini » (décorer) */
 .done-btn { position: absolute; z-index: 10; width: 20vmin; height: 20vmin; padding: 0; background: none; animation: pop-in .4s, bounce 1.4s 1s ease-in-out infinite; }
@@ -514,6 +517,8 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
 /* ===== Effets (calque #fx, vidé à chaque étape ; tout y est placé et animé par GSAP) ===== */
 #fx { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
 .flyer, .spark { position: absolute; left: 0; top: 0; }
+/* particules éphémères : un petit calque chacune, rastérisé une fois (FRAMEWORK § 17) */
+#fx > * { will-change: transform, opacity; }
 .flyer svg, .spark svg { width: 100%; height: 100%; }
 .spark { width: 5vmin; height: 5vmin; }
 .big-word {
