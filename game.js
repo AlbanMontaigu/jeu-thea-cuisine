@@ -37,18 +37,8 @@ const Scope = {
     return function (...a) { if (c !== scope.ctx) return; let r; c.add(() => { r = fn.apply(this, a); }); return r; };
   },
 };
-/* ====== Mode facile (décision d'Alban, 29/11/2026) ======
-   Par défaut, déplacer un objet = le GLISSER jusqu'à sa place (une tape le fait seulement sauter vers sa place,
-   pour montrer où aller), et les gestes se font vraiment (tourner, frotter, éplucher…). En mode facile (bouton 🐣
-   de l'accueil, 2 tapes), une tape suffit pour déplacer et fait avancer les gestes. Retenu sur la tablette. */
-const Mode = {
-  easy: (() => { try { return localStorage.getItem('thea-cuisine-facile') === '1'; } catch (e) { return false; } })(),
-  set(v) {
-    this.easy = !!v;
-    try { localStorage.setItem('thea-cuisine-facile', v ? '1' : '0'); } catch (e) { /* navigation privée : le réglage ne survit pas */ }
-    $('#btn-easy').classList.toggle('on', this.easy);
-  },
-};
+// ancien mode facile 🐣 (retiré le 13/12/2026) : on efface son réglage resté sur la tablette
+try { localStorage.removeItem('thea-cuisine-facile'); } catch (e) { /* navigation privée */ }
 /* « dans s secondes » : remplace setTimeout, s'annule avec l'étape */
 const later = (s, fn) => Scope.run(() => gsap.delayedCall(s, Scope.bind(fn)));
 
@@ -245,10 +235,10 @@ function fly(name, from, to, { size = 14, dur = .65, endScale = 0.5 } = {}) {
   return { then(fn) { arrive.push(Scope.bind(fn)); } };
 }
 
-/* ====== Prendre un objet : une tape suffit, le glisser jusqu'à la cible marche aussi (Draggable) ======
+/* ====== Prendre un objet : le glisser jusqu'à la cible (Draggable) ======
    onDrop(p, from) : p = point de dépôt (null pour une tape), from = centre de l'objet quand on le lâche.
    onDrop renvoie false = refusé : l'objet revient à sa place, gigote, l'ours dit non.
-   Une tape seule ne déplace qu'en mode facile ; sinon l'objet saute un peu vers sa cible et revient (« glisse-moi là »).
+   Une tape seule ne déplace pas : l'objet saute un peu vers sa cible et revient (« glisse-moi là »).
    Lâché ailleurs, ou canStart() faux : il revient doucement à sa place, sans punition.
    stay : l'objet garde sa position après le dépôt (l'étape l'anime elle-même : plat qu'on verse, qu'on enfourne). */
 function drag(node, { target, onDrop, canStart = () => true, stay = false }) {
@@ -259,7 +249,7 @@ function drag(node, { target, onDrop, canStart = () => true, stay = false }) {
     hov = t; if (t) gsap.to(t, { scale: 1.08, duration: .15 });
   };
   const back = () => gsap.to(node, { x: 0, y: 0, scale: 1, duration: .35, ease: 'back.out(2)' });
-  const show = () => { // mode normal, une tape : petit saut vers la cible, puis retour
+  const show = () => { // une tape : petit saut vers la cible, puis retour
     const t = target(); if (!t) return back();
     const a = centerOf(node), b = centerOf(t), k = vm(5) / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
     gsap.timeline().to(node, { x: (b.x - a.x) * k, y: (b.y - a.y) * k, duration: .18, ease: 'power2.out' })
@@ -275,7 +265,7 @@ function drag(node, { target, onDrop, canStart = () => true, stay = false }) {
     // étape à l'autre) passait alors devant les ustensiles des étapes suivantes. L'ordre de la page suffit (style.css, « Empilement »).
     type: 'x,y', zIndexBoost: false, minimumMovement: 12,
     onPress: Scope.bind(() => { if (canStart()) gsap.to(node, { scale: 1.15, duration: .12 }); }),
-    onClick: Scope.bind(() => (!canStart() ? back() : Mode.easy ? drop(null) : show())),
+    onClick: Scope.bind(() => (canStart() ? show() : back())),
     onDragStart: Scope.bind(() => node.classList.add('dragging')),
     onDrag: Scope.bind(function () { const t = target(); hover(t && hitTest(this.pointerX, this.pointerY, t) ? t : null); }),
     onDragEnd: Scope.bind(function () {
@@ -500,16 +490,6 @@ $('#btn-home').onclick = e => {
   homeArmed = gsap.delayedCall(2, disarm);
 };
 $('#btn-menu').onclick = goHome;
-// Mode facile : 2 tapes aussi (une tape isolée d'un enfant ne change rien)
-let easyArmed = null;
-$('#btn-easy').onclick = e => {
-  const b = e.currentTarget;
-  const disarm = () => { if (easyArmed) easyArmed.kill(); easyArmed = null; b.classList.remove('armed'); };
-  if (easyArmed) { disarm(); Mode.set(!Mode.easy); bump(b); return; }
-  b.classList.add('armed');
-  easyArmed = gsap.delayedCall(2, disarm);
-};
-Mode.set(Mode.easy);
 $('#btn-again').onclick = () => startRecipe(game.recipe);
 // Aide : la flèche, la cible et la main apparaissent (sinon l'ours remontre sa carte)
 helpBtn.onclick = () => { if (Cue.opts) Cue.show(); else pop(bubbleEl); };

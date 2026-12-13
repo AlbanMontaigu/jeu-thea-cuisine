@@ -1,7 +1,6 @@
 // Joue chaque recette du début à la fin comme un enfant (tapes, glissés, tours) et vérifie qu'aucune étape ne bloque.
-// node tools/play-check.js [--only sables,carottes] [--size 1280x800] [--easy]
-// Mode normal (défaut) : les objets se GLISSENT à leur place, et le test vérifie qu'une simple tape n'en déplace aucun.
-// --easy : mode facile, une tape suffit (le test tape au lieu de glisser).
+// node tools/play-check.js [--only sables,carottes] [--size 1280x800]
+// Les objets se GLISSENT à leur place, et le test vérifie qu'une simple tape n'en déplace aucun.
 // Contrôle aussi : le four refuse le plat tant qu'il n'est pas allumé ; en versant, le bol est AU-DESSUS du récipient
 // d'arrivée et dessiné devant lui. Dernière ligne : VERDICT: OK|FAIL.
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -12,7 +11,6 @@ const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const ONLY = (opt('--only') || '').split(',').filter(Boolean);
 const SIZES = (opt('--size') || '1280x800,768x1024').split(',').map(s => s.split('x').map(Number));
-const EASY = args.includes('--easy');
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium', '/usr/bin/google-chrome'].find(p => fs.existsSync(p));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
@@ -30,7 +28,6 @@ const server = http.createServer((req, res) => {
     const page = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true });
     const errs = []; page.on('pageerror', e => errs.push(e.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
-    await page.evaluate(e => Mode.set(e), EASY);
     const C = sel => page.evaluate(s => { const n = document.querySelector(s); if (!n) return null; const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }, sel);
     const tapAt = async (x, y) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up(); };
     // on tape un objet arrivé à sa place : un plat qui glisse (transition CSS left/top) n'est plus sous le doigt
@@ -52,27 +49,27 @@ const server = http.createServer((req, res) => {
       for (let i = 0; i < strokes; i++) for (const s of [-1, 1]) for (let k = 0; k <= 6; k++) {
         const d = (k / 6 * 2 - 1) * s * (horiz ? c.w : c.h) * .35; await page.mouse.move(horiz ? c.x + d : c.x, horiz ? c.y : c.y + d); }
       await page.mouse.up(); };
-    // déplacer un objet : en mode normal on le glisse jusqu'à la cible, en mode facile une tape suffit
+    // déplacer un objet : on le glisse jusqu'à la cible
     const dragXY = async (a, b) => { await page.mouse.move(a.x, a.y); await page.mouse.down();
       for (let k = 1; k <= 8; k++) await page.mouse.move(a.x + (b.x - a.x) * k / 8, a.y + (b.y - a.y) * k / 8); await page.mouse.up(); };
-    const move = async (from, to) => { if (EASY) return tap(from); const a = await still(from), b = await C(to); if (!a || !b) return false; await dragXY(a, b); return true; };
+    const move = async (from, to) => { const a = await still(from), b = await C(to); if (!a || !b) return false; await dragXY(a, b); return true; };
     const goodIngredient = src => `#stage .shelf .ingredient[data-name="${src}"]:not(.used)`;
     const ids = await page.evaluate(() => RECIPES.map(r => r.id));
     for (const id of ids) {
       if (ONLY.length && !ONLY.includes(id)) continue;
       const steps = await page.evaluate(id => { startRecipe(RECIPES.find(r => r.id === id)); return RECIPES.find(r => r.id === id).steps; }, id);
       await page.waitForTimeout(500);
-      let fail = null, tapChecked = EASY;
+      let fail = null, tapChecked = false;
       for (let i = 0; i < steps.length && !fail; i++) {
         const st = steps[i];
         for (let tries = 0; tries < 40; tries++) {
           if (await page.evaluate(i => game.step !== i || document.querySelector('#end.active'), i)) break;
           switch (st.type) {
             case 'add':
-              if (!tapChecked) { // mode normal : une tape seule ne doit rien mettre dans le plat
+              if (!tapChecked) { // une tape seule ne doit rien mettre dans le plat
                 tapChecked = true; const before = await page.evaluate(() => document.querySelectorAll('#stage .ingredient.used').length);
                 await tap(goodIngredient(st.src)); await page.waitForTimeout(700);
-                if (await page.evaluate(n => document.querySelectorAll('#stage .ingredient.used').length !== n, before)) { fail = 'une tape a déplacé un ingrédient en mode normal'; break; }
+                if (await page.evaluate(n => document.querySelectorAll('#stage .ingredient.used').length !== n, before)) { fail = 'une tape a déplacé un ingrédient'; break; }
               }
               await move(goodIngredient(st.src), '#stage > .dish'); await page.waitForTimeout(800); break;
             case 'crack':
@@ -126,11 +123,11 @@ const server = http.createServer((req, res) => {
               if (await C('#stage .orange-on.in')) { await circle('#stage .juicer', 3); await page.waitForTimeout(900); }
               else { await move(goodIngredient('orange-half'), '#stage .juicer'); await page.waitForTimeout(800); }
               break;
-            case 'stamp': { // découper : taper sur la pâte ; poser : glisser une étoile de la pâte à la plaque (une tape en mode facile)
-              const star = EASY ? null : await C(`#stage > .dish.plate .it[data-art="${st.res}"]`), sheet = await C('#stage > .dish.' + (st.to || 'sheet'));
+            case 'stamp': { // découper : taper sur la pâte ; poser : glisser une étoile de la pâte à la plaque
+              const star = await C(`#stage > .dish.plate .it[data-art="${st.res}"]`), sheet = await C('#stage > .dish.' + (st.to || 'sheet'));
               if (star && sheet) await dragXY(star, sheet); else { const c = await C('#stage > .dish.plate'); if (c) await tapAt(c.x, c.y); }
               await page.waitForTimeout(700); break; }
-            case 'peel': if (EASY) await tap('#stage .peel-veg'); else await scrub('#stage .peel-veg', 1, false); await page.waitForTimeout(650); break;
+            case 'peel': await scrub('#stage .peel-veg', 1, false); await page.waitForTimeout(650); break;
             case 'mash': await tap('#stage > .dish'); await page.waitForTimeout(600); break;
             case 'whip': await scrub('#stage > .dish', 4); await page.waitForTimeout(400); break;
             case 'scoop': await move('#stage .shelf .ingredient:not(.done)', '#stage > .dish'); await page.waitForTimeout(1400); break;

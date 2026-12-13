@@ -66,7 +66,7 @@ const PAGE_HELPERS = () => {
     const label = n => n.id ? '#' + n.id : '.' + [...n.classList].join('.') + (n.dataset.name ? `[${n.dataset.name}]` : '');
     const screen = document.querySelector('.screen.active');
     // boutons et repères fixes (gonflés de 0,8 vmin : ils pulsent / grossissent un peu)
-    const FIXED = ['#btn-home', '#btn-help', '#progress', '.tk-home', '.tk-upd', '.tk-fs', '#guide .guide-char', '#bubble', '.tk-build', '#btn-easy'];
+    const FIXED = ['#btn-home', '#btn-help', '#progress', '.tk-home', '.tk-upd', '.tk-fs', '#guide .guide-char', '#bubble', '.tk-build'];
     const fixed = [];
     FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) { const b = box(n, s, (s === '#progress' || s === '#bubble' || s === '.tk-build') ? 0 : .8 * vmin); if (b) fixed.push(b); } }));
     // éléments de jeu
@@ -140,7 +140,6 @@ const PAGE_HELPERS = () => {
     await page.goto(url);
     await page.addStyleTag({ content: '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important}' });
     await page.evaluate(PAGE_HELPERS);
-    await page.evaluate(() => Mode.set(true)); // ce test mesure la mise en page : il avance à la tape (mode facile)
     // le bouton 🔄 n'apparaît qu'après une mise en ligne : on le force pour réserver sa place
     await page.evaluate(() => {
       if (document.querySelector('.tk-upd')) return;
@@ -160,6 +159,14 @@ const PAGE_HELPERS = () => {
       if (b) { await page.mouse.move(b.x, b.y); await page.mouse.down(); await page.mouse.up(); }
       return !!b;
     };
+    // déplacer un objet : le glisser jusqu'à la cible (une tape ne déplace rien)
+    const dragTo = async (sel, to) => {
+      const [a, b] = await page.evaluate(ss => ss.map(s => { const n = document.querySelector(s); if (!n) return null; const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), [sel, to]);
+      if (!a || !b) return false;
+      await page.mouse.move(a.x, a.y); await page.mouse.down();
+      for (let k = 1; k <= 8; k++) await page.mouse.move(a.x + (b.x - a.x) * k / 8, a.y + (b.y - a.y) * k / 8);
+      await page.mouse.up(); return true;
+    };
     // accueil : haut et bas de la liste
     await check('accueil');
     await page.evaluate(() => { const l = document.querySelector('#recipe-list'); l.scrollTop = l.scrollHeight; });
@@ -175,7 +182,7 @@ const PAGE_HELPERS = () => {
         const tag = `${ids[k]}-${i + 1}-${steps[i]}`;
         await check(tag);
         if (steps[i] === 'decorate') {
-          for (let t = 0; t < 3; t++) { await tapCenter('.tray .ingredient'); await page.waitForTimeout(750); }
+          for (let t = 0; t < 3; t++) { await dragTo('.tray .ingredient', '#stage > .dish'); await page.waitForTimeout(750); }
           await page.waitForTimeout(300);
           await check(tag + '-fini');
         }
@@ -186,7 +193,7 @@ const PAGE_HELPERS = () => {
             const ok = await page.evaluate(() => document.querySelector('#stage > .oven').classList.contains('hot'));
             total++; if (!ok) { bad++; out.push(`  ✗ ${tag} : le four ne chauffe pas après le bouton`); }
           }
-          await tapCenter('#stage > .dish'); await page.waitForTimeout(1200);
+          await dragTo('#stage > .dish', '#stage > .oven, #stage > .stove'); await page.waitForTimeout(1200);
           await page.evaluate(() => { window.__onAppliance = true; });
           await check(tag + '-pose');
           await page.evaluate(() => { window.__onAppliance = false; });

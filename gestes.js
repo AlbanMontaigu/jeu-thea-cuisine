@@ -142,7 +142,7 @@ Object.assign(STEPS, {
               if (count === n) { cardCount(count); sparkleOn(dishEl, 8); later(.4, ctx.done); } else ask();
             });
           }
-        }, { tap: .35 });
+        });
       });
     };
   },
@@ -190,7 +190,7 @@ Object.assign(STEPS, {
           }), null, .26);
       } else if (phase === 'move' && cut.length) {
         const it = nearest(cut, p);
-        if (!Mode.easy && Math.hypot(it.x - p.x, it.y - p.y) > 14) return; // il faut prendre une étoile
+        if (Math.hypot(it.x - p.x, it.y - p.y) > 14) return; // il faut prendre une étoile
         cut.splice(cut.indexOf(it), 1); busy = true;
         const from = spotToScreen(dishEl, it), spot = SHEET[moved];
         dish.items = dish.items.filter(i => i !== it); ctx.redraw();
@@ -202,8 +202,7 @@ Object.assign(STEPS, {
             later(.4, () => { dishEl.remove(); game.dish = target; game.dishEl = tEl; ctx.done(); });
           }
         });
-        if (Mode.easy) { land(from); return; }
-        // mode normal : l'étoile suit le doigt ; lâchée sur la plaque elle s'y pose, ailleurs elle retourne dans la pâte
+        // l'étoile suit le doigt ; lâchée sur la plaque elle s'y pose, ailleurs elle retourne dans la pâte
         const ghost = el('div', 'ghost', art(st.res)); stage.appendChild(ghost);
         ghost.style.width = ghost.style.height = dishEl.getBoundingClientRect().width * .22 * itemSize(st.res) + 'px';
         gsap.set(ghost, { ...lt(toStage(from)), xPercent: -50, yPercent: -50, scale: 1.15 });

@@ -1,7 +1,7 @@
 /* =====================================================================
    Gestes avec les ustensiles ajoutés le 29/11/2026 (même contrat que steps.js : (st, ctx), tout dans la
    portée de l'étape) :
-     peel   : économe — frotter (ou taper) sur le fruit : une bande de peau part à chaque passage
+     peel   : économe — frotter sur le fruit : une bande de peau part à chaque passage
      mash   : presse-purée — taper dans la marmite : les morceaux s'écrasent en compote
      whip   : fouet — frotter dans le bol : la crème liquide monte en chantilly
      scoop  : cuillère à glace — taper un bac (ou le glisser sur la coupe) : la cuillère racle, une boule part
@@ -72,7 +72,7 @@ Object.assign(STEPS, {
           .then(() => { addItem(peels, src + '-skin', spot, .9); drawDish(bin, peels); });
         if (k >= STRIPS) { busy = true; later(.35, next); }
       }
-    }, 1 / STRIPS); // une tape = une bande
+    });
   },
 
   /* ---------- Écraser au presse-purée : chaque appui écrase un peu plus, la compote se forme ---------- */
@@ -110,7 +110,7 @@ Object.assign(STEPS, {
     });
   },
 
-  /* ---------- Fouetter : la crème liquide monte en chantilly (frotter ; une tape fouette un peu) ---------- */
+  /* ---------- Fouetter : la crème liquide monte en chantilly (frotter) ---------- */
   whip(st, ctx) {
     const { dish, dishEl } = ctx;
     stage.appendChild(dishEl); ctx.redraw();
@@ -133,7 +133,7 @@ Object.assign(STEPS, {
         r.disable(); dish.items = []; ctx.redraw(); Cue.clear();
         toolAt(tool, dishEl, .82, .3); sparkleOn(dishEl, 8); later(.5, ctx.done);
       }
-    }, .08);
+    });
   },
 
   /* ---------- Cuillère à glace : une boule de chaque bac, dans la coupe ---------- */

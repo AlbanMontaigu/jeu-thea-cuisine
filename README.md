@@ -47,7 +47,7 @@ Gestes de préparation avancés (`gestes.js`, ajoutés le 28/11/2026), utilisés
 | `crack` casser les œufs | pose l'œuf sur le bord du bol, 1re tape il se fêle, 2e tape la coquille s'ouvre et l'œuf tombe | cookies, cupcakes, omelette, gâteau d'anniversaire, sablés |
 | `grate` râper | frotte le morceau (fromage, carotte) de haut en bas sur la râpe ; les copeaux tombent dans le plat | pizza du chef, omelette, carottes râpées |
 | `squeeze` presser | pose la demi-orange sur le presse-agrumes et tourne autour (2 tours) ; le jus coule goutte à goutte | smoothie, carottes râpées |
-| `stamp` emporte-pièce | tape sur la pâte étalée : une étoile se découpe ; puis tape sur chaque étoile pour la poser sur la plaque | sablés étoiles |
+| `stamp` emporte-pièce | tape sur la pâte étalée : une étoile se découpe ; puis glisse chaque étoile sur la plaque | sablés étoiles |
 | `sift` sucre glace | vide le sucre dans la passoire puis la secoue au-dessus du plat | tarte aux fraises, sablés étoiles |
 
 Nouvelles recettes : **Carottes râpées** (une toque : râper, presser l'orange, miel, mélanger, décorer) et **Sablés étoiles** (deux toques, 10 étapes : farine, sucre, beurre, casser l'œuf, pétrir, étaler, emporte-pièce, four, sucre glace).
@@ -56,7 +56,7 @@ Nouveaux ustensiles et gestes (`ustensiles.js`, ajoutés le 29/11/2026) :
 
 | Geste | Ustensile | Ce que fait l'enfant | Utilisé dans |
 |---|---|---|---|
-| `peel` éplucher | économe | frotte (ou tape) sur la pomme : une bande de peau part à chaque passage et tombe dans le bol à épluchures | compote |
+| `peel` éplucher | économe | frotte sur la pomme : une bande de peau part à chaque passage et tombe dans le bol à épluchures | compote |
 | `mash` écraser | presse-purée | tape dans la marmite : les morceaux s'aplatissent, la compote se forme | compote |
 | `whip` fouetter | fouet | frotte dans le bol : la crème liquide monte en chantilly | fraises chantilly |
 | `scoop` servir | cuillère à glace | tape un bac (ou le glisse sur la coupe) : la cuillère racle, une boule part dans la coupe | coupe glacée |
@@ -92,7 +92,6 @@ On mange le plat comme une vraie bouchée : chaque tape croque le bord du côté
   Ces aides n'apparaissent que sur demande ; si rien ne se passe pendant 10 s, le bouton d'aide se met à bouger.
   Pour les afficher tout le temps : `AIDE_AUTO = true` dans `game.js`.
 - Pour déplacer un objet (ingrédient, bol, plat, décoration…), il faut le **glisser** à sa place ; une tape le fait juste sauter vers l'endroit où aller. Tourner, frotter, éplucher se font vraiment ; couper, casser l'œuf, appuyer sur un bouton restent des tapes.
-- **Mode facile** (bouton 🐣 en haut à droite de l'accueil, 2 tapes pour changer, retenu sur la tablette) : une tape suffit pour déplacer et fait avancer les gestes.
 - Chaque transformation a un résultat visible : œuf cassé, pâte qui devient lisse, crêpe qui dore, gâteau qui brunit et se fissure, fromage qui fond…
 
 ## Pour les parents
