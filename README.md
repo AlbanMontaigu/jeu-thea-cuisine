@@ -7,7 +7,7 @@ Conçu selon le framework commun des jeux de Théa (`docs/FRAMEWORK.md`).
 ## Jouer
 
 - Sur ordinateur : double-clic sur `index.html`.
-- Sur tablette : https://cuisine.montaigu.org (Coolify, derrière Cloudflare Access), puis « Ajouter à l'écran d'accueil ».
+- Sur tablette : https://thea.montaigu.org/cuisine/ (Coolify, derrière Cloudflare Access). Pas de manifeste propre : on installe l'appli unique depuis l'accueil https://thea.montaigu.org (14/12/2026).
   Le jeu s'ouvre alors en plein écran comme une appli et fonctionne hors ligne.
 
 ## Recettes
