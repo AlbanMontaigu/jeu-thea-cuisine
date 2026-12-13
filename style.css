@@ -82,7 +82,8 @@ svg { display: block; overflow: visible; }
 @keyframes drift { to { transform: translateX(140vw); } }
 
 /* ===== Écrans ===== */
-.screen { position: fixed; inset: 0; z-index: 1; display: none; flex-direction: column; align-items: center; }
+/* zones sûres (barres système Android, kit --sat/--sab…) : l'écran s'en écarte, le décor passe dessous */
+.screen { position: fixed; inset: var(--sat, 0px) var(--sar, 0px) var(--sab, 0px) var(--sal, 0px); z-index: 1; display: none; flex-direction: column; align-items: center; }
 .screen.active { display: flex; }
 
 /* ===== Accueil : la liste défile entre deux gouttières où vivent 🌈 (gauche) et 🔄 (droite) ;
@@ -129,7 +130,7 @@ svg { display: block; overflow: visible; }
 /* ===== Jeu : barre du haut ===== */
 .topbar {
   width: 100%; display: flex; align-items: center; justify-content: space-between;
-  padding: max(calc(2vmin + max(9px, 1.4vmin)), env(safe-area-inset-top)) 3vmin 0; /* sous la date du build (kit, en haut à droite) */
+  padding: calc(2vmin + max(9px, 1.4vmin)) 3vmin 0; /* sous la date du build (kit, en haut à droite) */
 }
 /* 🔄 discret en haut à droite ; quand il est là, la barre se pousse pour lui laisser le coin */
 body:has(.tk-upd) .topbar { padding-right: 10vmin; }
@@ -199,7 +200,7 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
   .bubble { max-width: 31vmin; }
   .bubble::before { left: 50%; bottom: -3.4vmin; transform: translateX(-50%); border-right-color: transparent; border-top-color: #ffd23f; }
   /* plein écran : à côté du 🌈, sous l'ours */
-  body[data-screen="game"] .tk-fs { top: auto; bottom: 2vmin; left: 14vmin; }
+  body[data-screen="game"] .tk-fs { top: auto; bottom: calc(2vmin + var(--sab, 0px)); left: calc(14vmin + var(--sal, 0px)); }
 }
 @media (orientation: portrait) {
   #game .play { flex-direction: column; }
@@ -207,7 +208,7 @@ body:has(.tk-upd) .topbar { padding-right: 10vmin; }
   .guide { order: 2; height: 30vmin; flex-direction: row; align-items: flex-end; gap: 1.5vmin; padding: 1vmin 19vmin 2vmin 13vmin; }
   .bubble { margin-bottom: 5vmin; max-width: 50vmin; }
   /* plein écran : au-dessus du 🌈, dans la bande de l'ours */
-  body[data-screen="game"] .tk-fs { top: auto; bottom: 14vmin; left: 2vmin; }
+  body[data-screen="game"] .tk-fs { top: auto; bottom: calc(14vmin + var(--sab, 0px)); left: calc(2vmin + var(--sal, 0px)); }
 }
 
 /* ===== Aides : cible qui pulse, flèche, main qui montre le geste ===== */
