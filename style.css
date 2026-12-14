@@ -215,16 +215,17 @@ svg { display: block; overflow: visible; }
   transition: left .5s, top .5s, opacity .5s, transform .5s;
 }
 .dish .it svg { width: 100%; height: 100%; filter: drop-shadow(0 .4vmin 0.32vmin rgba(60,35,20,.23)); }
-/* bol peint vu de face, un peu plongeant (art/bowl.webp, posé en bas de la boîte carrée du plat) : le contenu est dans
-   l'ouverture, une ellipse centrée à 41 % de la hauteur, écrasée à .42 (BOWL dans steps.js) ; les morceaux gardent leur forme */
+/* bol peint vu de face, un peu plongeant (art/bowl.webp, posé en bas de la boîte carrée du plat) : saladier large et bas
+   (Alban, 14/12/2026 : « des bols moins hauts »). Le contenu est dans l'ouverture, une ellipse centrée à 68 % de la hauteur,
+   écrasée à .28 (BOWL dans steps.js) ; les morceaux gardent leur forme */
 .dish.bowl { border-radius: 0; background: url(art/bowl.webp) center bottom / 100% auto no-repeat; }
-.dish.bowl::before { content: ""; position: absolute; left: 22%; right: 22%; bottom: -3%; height: 9%; z-index: -1; pointer-events: none;
+.dish.bowl::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: -2.5%; height: 7%; z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, rgba(90,40,50,.3), rgba(90,40,50,0)); }
-.dish.bowl .fill { inset: auto; left: 8%; top: -1%; width: 84%; height: 84%; /* plein : l'ouverture ; moins plein : plus bas et plus étroit */
-  transform: translateY(calc((1 - var(--fs, 0)) * 12%)) scale(var(--fs, 0), calc(var(--fs, 0) * .42)); }
-.dish.bowl .fill.sauce { left: 20%; top: 11%; width: 60%; height: 60%; }
-.dish.bowl .items { inset: auto; left: 0; top: -9%; width: 100%; height: 100%; transform: scaleY(.42); }
-.dish.bowl .it { transform: translate(-50%, -50%) scaleY(2.381) rotate(var(--r, 0deg)) scale(var(--s, 1)); }
+.dish.bowl .fill { inset: auto; left: 8%; top: 26%; width: 84%; height: 84%; /* plein : l'ouverture ; moins plein : plus bas et plus étroit */
+  transform: translateY(calc((1 - var(--fs, 0)) * 6%)) scale(var(--fs, 0), calc(var(--fs, 0) * .28)); }
+.dish.bowl .fill.sauce { left: 20%; top: 38%; width: 60%; height: 60%; }
+.dish.bowl .items { inset: auto; left: 0; top: 18%; width: 100%; height: 100%; transform: scaleY(.28); }
+.dish.bowl .it { transform: translate(-50%, -50%) scaleY(3.571) rotate(var(--r, 0deg)) scale(var(--s, 1)); }
 .dish.pan {
   /* fond métallique : reflet en haut à gauche, paroi plus sombre */
   background: radial-gradient(circle at 38% 34%, #72727f 0, #565662 30%, #43434d 56%, #34343c 62%, #4b4b56 78%, #2c2c33);
@@ -300,11 +301,13 @@ svg { display: block; overflow: visible; }
 .pantry { position: relative; z-index: 25; flex: none; display: flex; justify-content: center; container-type: inline-size;
   --case-max: 15vmin; --gap: 2vmin; --pad: 1vmin; --plank: 3.6vmin;
   border-style: solid; border-width: 4vmin 5vmin 8vmin;
-  border-image: url(art/cabinet.webp) 90 144 192 fill / 4vmin 5vmin 8vmin / 0 stretch; padding: 1.4vmin 0 0; }
+  border-image: url(art/cabinet.webp) 90 144 192 fill / 4vmin 5vmin 8vmin / 0 stretch; padding: .6vmin 0 0; }
 .pantry:empty { padding-top: 7vmin; }
 .shelf {
   --cols: var(--n, 1);
   --case: min(var(--case-max), calc((100cqw - 2 * var(--pad) - (var(--cols) - 1) * var(--gap)) / var(--cols)));
+  /* casier à la hauteur du plus grand objet du rack (--kmax, seatShelf) + une petite marge, zone de touche ≥ 56 px */
+  --h: max(calc(var(--case) * var(--kmax, 1) + 1.2vmin), 56px);
   position: relative; flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end;
   width: calc(var(--cols) * var(--case) + (var(--cols) - 1) * var(--gap) + 2 * var(--pad));
   column-gap: var(--gap); row-gap: var(--plank); padding: 0 var(--pad); margin-bottom: -2vmin; /* posés au milieu du fond du rack */
@@ -317,17 +320,17 @@ svg { display: block; overflow: visible; }
 .ingredient svg { width: 78%; height: 78%; }
 /* dans le rack : l'ingrédient est posé sur le bois (pas de cadre), une ombre douce dessinée dessous
    (dégradé fixe, pas de flou) ; l'emplacement garde sa taille pour le doigt */
-.shelf .ingredient { width: var(--case); height: var(--case); border: none; border-radius: 0; background: transparent; box-shadow: none; align-items: flex-end; }
+.shelf .ingredient { width: var(--case); height: var(--h); border: none; border-radius: 0; background: transparent; box-shadow: none; align-items: flex-end; }
 .shelf .ingredient::before { content: ""; position: absolute; left: calc(50% - 36% * var(--k, 1)); right: calc(50% - 36% * var(--k, 1)); bottom: 0; height: calc(6% + 8% * var(--k, 1)); z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, rgba(70, 38, 14, .38), rgba(70, 38, 14, 0)); }
 .shelf .ingredient.dragging::before, .shelf .ingredient.used::before { display: none; }
-.shelf .ingredient svg { width: calc(100% * var(--k, 1)); height: calc(100% * var(--k, 1)); } /* taille réelle (SHELF_K, art.js) */
+.shelf .ingredient svg { flex: none; width: calc(var(--case) * var(--k, 1)); height: calc(var(--case) * var(--k, 1)); } /* taille réelle (SHELF_K, art.js) */
 /* téléphone en portrait : emplacements ≥ 64 px, montants plus fins ; 6 objets ou plus : deux racks */
 @media (orientation: portrait) and (max-aspect-ratio: 3/5) {
   .pantry { --case-max: 24vmin; --gap: 1.5vmin; --pad: 1vmin; border-width: 4vmin 3.5vmin 8vmin; border-image-width: 4vmin 3.5vmin 8vmin; }
   .shelf[data-two] { --cols: var(--n2); }
   .shelf[data-two]::before { content: ""; position: absolute; left: 50%; width: 100cqw; transform: translateX(-50%); z-index: -1; pointer-events: none;
-    top: calc(var(--case) - 1.4vmin); height: calc(var(--plank) + 2vmin); background: url(art/plank.webp) center / 100% 100% no-repeat; }
+    top: calc(var(--h) - 1.4vmin); height: calc(var(--plank) + 2vmin); background: url(art/plank.webp) center / 100% 100% no-repeat; }
 }
 .ingredient.dragging { box-shadow: 0 3vmin 3vmin rgba(0,0,0,.25); background: transparent; border-color: transparent; }
 .ingredient.used { visibility: hidden; }

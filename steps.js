@@ -36,7 +36,7 @@ function stagePt(node, fx = .5, fy = .5) { const b = node.box; return { x: vm(b.
 const landScale = (dishEl, name, s, flyVmin = 14) => dishEl.getBoundingClientRect().width * .22 * s * itemSize(name) / vm(flyVmin);
 /* point d'un plat (x, y en %) ↔ point de l'écran. Le bol est vu de face, un peu plongeant : son contenu est dans
    l'ouverture, ellipse centrée à cy % de la hauteur et écrasée à k (style.css, .dish.bowl) ; les autres plats, vus du dessus. */
-const BOWL = { cy: 41, k: .42 };
+const BOWL = { cy: 68, k: .28 };
 const spotFrame = node => node.classList.contains('bowl') ? BOWL : { cy: 50, k: 1 };
 function spotToScreen(node, s) {
   const r = node.getBoundingClientRect(), f = spotFrame(node);
@@ -86,6 +86,26 @@ function shelfItem(name, cls = 'ingredient') {
   const ing = el('div', cls, art(name, true)); ing.dataset.name = name;
   ing.style.setProperty('--k', SHELF_K[name] || .7); return ing;
 }
+/* Posé, pas flottant (Alban, 14/12/2026 : « moins des ingrédients qui flottent en l'air dans le box ») : le bas du dessin
+   descend sur le fond de son emplacement (viewBox décalé du vide mesuré sous le dessin, contour compris), et le casier
+   prend la hauteur du plus grand objet du rack (--kmax, style.css) au lieu d'un carré vide. */
+function seatShelf(shelf) {
+  let hmax = 0;
+  shelf.querySelectorAll('.ingredient').forEach(ing => {
+    const svg = ing.querySelector('svg'), k = +ing.style.getPropertyValue('--k') || .7;
+    if (!svg) return;
+    if (!svg.dataset.seat) {
+      let bb; try { bb = svg.getBBox(); } catch (e) { return; }
+      if (!bb.height) return;
+      const pad = svg.querySelector('image') ? 0 : 2, bottom = Math.min(100, bb.y + bb.height + pad);
+      svg.setAttribute('viewBox', `0 ${(bottom - 100).toFixed(1)} 100 100`);
+      svg.dataset.seat = Math.min(1, (bottom - Math.max(0, bb.y - pad)) / 100).toFixed(3); // part haute dessinée
+    }
+    hmax = Math.max(hmax, k * svg.dataset.seat);
+  });
+  if (hmax) shelf.style.setProperty('--kmax', hmax.toFixed(3));
+}
+{ const p = document.getElementById('pantry'); new MutationObserver(() => p.querySelectorAll('.shelf').forEach(seatShelf)).observe(p, { childList: true, subtree: true }); }
 /* taille dessinée d'un objet du meuble, en vmin : le vol qui en part démarre à cette taille */
 const drawnV = ing => vOf((ing.querySelector('svg') || ing).getBoundingClientRect().width);
 /* Étagère : les bons ingrédients (src × st.n) mélangés aux intrus (st.wrong).

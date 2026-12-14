@@ -31,7 +31,7 @@ Object.assign(STEPS, {
       Cue.clear();
       const egg = el('div', 'egg-rim on-dish', art('egg', true));
       egg.style.width = egg.style.height = eggS + 'vmin';
-      gsap.set(egg, { ...lt(stagePt(dishEl, .5, .1)), xPercent: -50, yPercent: -50 });
+      gsap.set(egg, { ...lt(stagePt(dishEl, .5, .53)), xPercent: -50, yPercent: -50 }); // sur le bord arrière du saladier
       stage.appendChild(egg);
       fly('egg', from, centerOf(egg), { shelf: true, size: eggS, endScale: 1, dur: .45 }).then(() => {
         egg.classList.add('in');

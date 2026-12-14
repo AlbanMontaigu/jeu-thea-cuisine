@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
 // [nom, recette, étape] ; étape -1 = écran de fin
 // prep : plat dans l'état de l'étape (on saute les étapes d'avant) ; then : classes ajoutées à l'appareil pour voir l'état « allumé »
 const EGGS = [{ art: 'egg-cracked', x: 42, y: 46, s: .85, r: -10 }, { art: 'egg-cracked', x: 60, y: 56, s: .85, r: 20 }];
-const CASES = [['recette', 'crepes', 0], ['oeufs-intrus', 'cookies', 3, { type: 'bowl', base: { kind: 'flour' }, fs: .55 }], ['bol-lait', 'crepes', 2, { type: 'bowl', base: { kind: 'flour' }, fs: .55, items: EGGS }],
+const CASES = [['recette', 'crepes', 0], ['oeufs-intrus', 'cookies', 3, { type: 'bowl', base: { kind: 'flour' }, fs: .55 }], ['oeuf-bord', 'cookies', 3, { type: 'bowl', base: { kind: 'flour' }, fs: .55 }, 'drag=egg'], ['bol-lait', 'crepes', 2, { type: 'bowl', base: { kind: 'flour' }, fs: .55, items: EGGS }],
   ['bol-pate', 'crepes', 3, { type: 'bowl', base: { kind: 'liquid', color: '#fbf6ea' }, fs: .92, items: EGGS }], ['decoupe', 'fruits', 0],
   ['plaque', 'crepes', 5, { type: 'pan', base: { kind: 'crepe', t: 0 }, fs: .94 }, '.stove:on'],
   ['four', 'gateau', 6, { type: 'mold', base: { kind: 'cake', t: 0 }, fs: .94 }],
@@ -34,7 +34,12 @@ const CASES = [['recette', 'crepes', 0], ['oeufs-intrus', 'cookies', 3, { type: 
       await p.evaluate(([id, i, prep]) => { const r = RECIPES.find(r => r.id === id); startRecipe(r);
         if (prep) Object.assign(game.dish, newDish(JSON.parse(JSON.stringify(prep))));
         if (i > 0) runStep(i); if (i < 0) finish(); }, [id, i, prep]);
-      if (then) { await p.waitForTimeout(700); await p.evaluate(t => { const [sel, c] = t.split(':'); document.querySelector('#stage ' + sel).classList.add(c); }, then); }
+      if (then && then.startsWith('drag=')) { // glisse le 1er objet nommé du meuble sur le plat (œuf posé sur le bord…)
+        await p.waitForTimeout(900);
+        const [f, t] = await p.evaluate(n => [document.querySelector(`#pantry [data-name="${n}"]`), document.querySelector('#stage > .dish')]
+          .map(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }), then.slice(5));
+        await p.mouse.move(...f); await p.mouse.down(); await p.mouse.move(...t, { steps: 12 }); await p.mouse.up();
+      } else if (then) { await p.waitForTimeout(700); await p.evaluate(t => { const [sel, c] = t.split(':'); document.querySelector('#stage ' + sel).classList.add(c); }, then); }
       await p.waitForTimeout(1600);
       await p.screenshot({ path: path.join(OUT, `${TAG}${tag}-${name}.png`) });
     }

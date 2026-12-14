@@ -134,6 +134,15 @@ const PAGE_HELPERS = () => {
         const c = n.getBoundingClientRect(), d = (n.querySelector('svg') || n).getBoundingClientRect().width * .9;
         if (big && d >= big / 2) issues.push(`${label(n)} dessiné ${Math.round(d)} px ≥ ½ du récipient (${Math.round(big)} px)`);
         if (Math.min(c.width, c.height) < 56) issues.push(`${label(n)} : zone de touche ${Math.round(Math.min(c.width, c.height))} px < 56`);
+        // posé, pas flottant (Alban, 14/12/2026) : bas du dessin à ≤ 4 px du fond de son casier ; le rang du bas sur le fond peint du meuble
+        const svg = n.querySelector('svg'), g = svg && svg.querySelector('image, path, circle, ellipse, rect, polygon') && svg.getBBox();
+        if (g) {
+          const m = svg.getScreenCTM(), drawn = m.d * (g.y + g.height) + m.f;
+          if (Math.abs(c.bottom - drawn) > 4 + (svg.querySelector('image') ? 0 : 2 * m.d)) issues.push(`${label(n)} flotte : bas du dessin à ${Math.round(c.bottom - drawn)} px du fond du casier`);
+        }
+        const pan = document.querySelector('#pantry'), pb = pan.getBoundingClientRect(), floor = pb.bottom - parseFloat(getComputedStyle(pan).borderBottomWidth);
+        if (c.bottom > floor - 2 && (c.bottom < floor - 2 || c.bottom > floor + Math.min(innerWidth, innerHeight) * .03))
+          issues.push(`${label(n)} hors du fond du meuble (${Math.round(c.bottom - floor)} px)`);
       });
       const pan = document.querySelector('#pantry');
       if (innerHeight > innerWidth && vis(pan) && pan.getBoundingClientRect().height > innerHeight * .25)
