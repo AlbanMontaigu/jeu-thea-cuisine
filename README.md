@@ -19,7 +19,7 @@ Conçu selon le framework commun des jeux de Théa (`docs/FRAMEWORK.md`).
 | Pizza | sauce tomate, fromage râpé, champignons en lamelles, olives en rondelles → four (le fromage fond) |
 | Salade de fruits | couper banane (rondelles), fraises (moitiés), pomme (quartiers) → jus d'orange → mélanger → décorer |
 
-Recettes plus difficiles (une toque sur la carte de l'accueil). De mauvais ingrédients sont mélangés aux bons sur l'étagère : il faut regarder la carte de l'ours.
+Recettes plus difficiles (une toque sur la carte de l'accueil). De mauvais ingrédients sont mélangés aux bons dans l'étagère du bas : il faut regarder la carte de l'ours.
 
 | Recette | Étapes |
 |---|---|
@@ -106,10 +106,10 @@ On mange le plat comme une vraie bouchée : chaque tape croque le bord du côté
 
 - `index.html`, `style.css` : page, mise en page et décor (le CSS n'anime que le décor)
 - `art.js` : tous les dessins (SVG style livre d'enfant) ; les ingrédients de départ listés dans `PAINTED` sont des images peintes (`art/ing/`)
-- `art/` : graphismes peints par Gemini (14/12/2026, ≈ 360 Ko au total, mis en cache par le SW) : décor de cuisine (`bg-l` paysage, `bg-p` portrait), étagère, planche à découper, four (corps + porte qui s'ouvre), plaque, et 18 ingrédients détourés (`ing/`). Ce qui change d'état (pâte, morceaux, cuisson, bouchées, ours, plats) reste en SVG/CSS. Sources, prompts et planches : `art-src/` (gitignoré) ; outils `tools/gemini-img.py` (génère) et `tools/cutout.py` (détoure une planche sur fond blanc)
+- `art/` : graphismes peints par Gemini (14/12/2026, ≈ 360 Ko au total, mis en cache par le SW) : décor de cuisine (`bg-l` paysage, `bg-p` portrait), planche à découper, four (corps + porte qui s'ouvre), plaque, et 18 ingrédients détourés (`ing/`). Ce qui change d'état (pâte, morceaux, cuisson, bouchées, ours, plats) reste en SVG/CSS. Sources, prompts et planches : `art-src/` (gitignoré) ; outils `tools/gemini-img.py` (génère) et `tools/cutout.py` (détoure une planche sur fond blanc)
 - `recipes.js` : les recettes
 - `game.js` : moteur — écrans, plat, l'ours et les aides, effets, et les briques GSAP communes (portée d'étape, glisser-déposer, vols)
-- `steps.js` : positions, gestes communs (étagère, frotter, tourner) et étapes de base (ajouter, couper, mélanger, verser, cuire, décorer)
+- `steps.js` : positions, gestes communs (étagère du bas `shelfOf` / `pantryShelf`, frotter, tourner) et étapes de base (ajouter, couper, mélanger, verser, cuire, décorer)
 - `gestes.js` : gestes de préparation (façonner, rouleau, étaler, brochettes, casser, râper, presser, emporte-pièce, sucre glace)
 - `ustensiles.js` : gestes avec les ustensiles (économe, presse-purée, fouet, cuillère à glace, poche à douille, gaufrier)
 - `vendor/` : GSAP 3.15.1 (cœur, Draggable, MotionPathPlugin) et canvas-confetti 1.9.4, copiés pour marcher hors ligne et derrière Cloudflare Access

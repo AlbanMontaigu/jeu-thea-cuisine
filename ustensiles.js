@@ -142,11 +142,11 @@ Object.assign(STEPS, {
     stage.appendChild(dishEl); ctx.redraw();
     const flavors = st.flavors, n = flavors.length;
     const slots = [{ x: 34, y: 60 }, { x: 66, y: 60 }, { x: 50, y: 34 }, { x: 50, y: 62 }].slice(0, n);
-    const shelf = el('div', 'shelf'); stage.appendChild(shelf);
+    const shelf = pantryShelf(n);
     const tubs = flavors.map(f => { const t = el('div', 'ingredient', art('tub-' + f)); t.dataset.name = 'tub-' + f; shelf.appendChild(t); return t; });
     popIn(shelf.children, .2, .12);
-    { const { W, H } = stageSize(), sb = bottomOf(shelf), size = Math.max(22, Math.min(42, H - sb - 6, W - 30));
-      putDish(dishEl, (W - 14) / 2, (sb + H) / 2, size); }
+    { const { W, H } = stageSize(), size = Math.max(22, Math.min(42, H - 6, W - 30));
+      putDish(dishEl, (W - 14) / 2, H / 2, size); }
     const tool = handTool('ice-scoop', 15, [-50, -20], 20);
     const park = (d = .4) => toolAt(tool, dishEl, 1.12, .55, d);
     park(0);

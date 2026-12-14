@@ -1,10 +1,10 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main. */
-const VERSION = 'cuisine-20261214-1043-29461b';
+const VERSION = 'cuisine-20261214-1117-6b1aab';
 const FILES = [
   './', './index.html', './style.css', './art.js', './recipes.js', './steps.js', './gestes.js', './ustensiles.js', './game.js', './thea-kit.js',
   './vendor/gsap.min.js', './vendor/Draggable.min.js', './vendor/MotionPathPlugin.min.js', './vendor/confetti.browser.js',
-  './art/bg-l.webp', './art/bg-p.webp', './art/shelf.webp', './art/board.webp', './art/oven.webp', './art/oven-door.webp', './art/stove.webp',
+  './art/bg-l.webp', './art/bg-p.webp', './art/board.webp', './art/oven.webp', './art/oven-door.webp', './art/stove.webp',
   './art/ing/banana.webp', './art/ing/bread.webp', './art/ing/butter.webp', './art/ing/carrot.webp', './art/ing/cheese.webp', './art/ing/chocolate.webp', './art/ing/compote.webp', './art/ing/cream.webp', './art/ing/flour.webp', './art/ing/honey.webp', './art/ing/milk.webp', './art/ing/mushroom.webp', './art/ing/olive.webp', './art/ing/potato.webp', './art/ing/sauce-jar.webp', './art/ing/sugar.webp', './art/ing/tomato.webp', './art/ing/water.webp',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];

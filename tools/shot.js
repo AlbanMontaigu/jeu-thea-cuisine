@@ -1,9 +1,11 @@
 // Captures pour relecture des graphismes : node tools/shot.js [dossier] [--tag avant]
-// accueil, début des crêpes (étagère + bol), découpe (fruits), plaque (crêpes), four (gâteau), fin ; tablette paysage + portrait, téléphone portrait.
+// accueil, début des crêpes (étagère + bol), découpe (fruits), plaque (crêpes), four (gâteau), fin ; tablette paysage + portrait, téléphone portrait (S25+, 384×832).
+// --only telephone[,portrait,paysage] : un seul format.
 const path = require('path'), fs = require('fs'), http = require('http');
 const { chromium } = require('playwright-core');
 const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2), ti = args.indexOf('--tag'), TAG = ti >= 0 ? args.splice(ti, 2)[1] + '-' : '';
+const oi = args.indexOf('--only'), ONLY = oi >= 0 ? args.splice(oi, 2)[1].split(',') : null;
 const OUT = path.resolve(args[0] || '/tmp/cuisine-art'); fs.mkdirSync(OUT, { recursive: true });
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium'].find(p => fs.existsSync(p));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
@@ -22,11 +24,11 @@ const CASES = [['recette', 'crepes', 0], ['decoupe', 'fruits', 0],
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const b = await chromium.launch({ executablePath: CHROME, headless: true });
   const url = `http://127.0.0.1:${server.address().port}/index.html`;
-  for (const [w, h, tag] of [[1280, 800, 'paysage'], [800, 1280, 'portrait'], [390, 844, 'telephone']]) {
+  for (const [w, h, tag] of [[1280, 800, 'paysage'], [800, 1280, 'portrait'], [384, 832, 'telephone']].filter(f => !ONLY || ONLY.includes(f[2]))) {
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     await p.goto(url); await p.waitForTimeout(900);
     await p.screenshot({ path: path.join(OUT, `${TAG}${tag}-accueil.png`) });
-    for (const [name, id, i, prep, then] of (tag === 'telephone' ? CASES.slice(0, 1).concat(CASES.slice(3, 4)) : CASES)) {
+    for (const [name, id, i, prep, then] of (tag === 'telephone' ? CASES.filter(c => c[0] !== 'four-chaud') : CASES)) {
       await p.evaluate(([id, i, prep]) => { const r = RECIPES.find(r => r.id === id); startRecipe(r);
         if (prep) Object.assign(game.dish, JSON.parse(JSON.stringify(prep)));
         if (i > 0) runStep(i); if (i < 0) finish(); }, [id, i, prep]);

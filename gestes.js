@@ -21,9 +21,8 @@ Object.assign(STEPS, {
     let count = 0, busy = false;
     const ask = () => { card(['egg', 'arrow', dish.type + '-icon', { dots: st.n }], st.label); cardCount(count); Cue.set({ from: sh.next, to: () => dishEl }); };
     const sh = shelfOf(st, 'egg', { target: () => dishEl, canStart: () => !busy, drop: (ing, p, from) => { busy = true; onRim(from); } });
-    { const { W, H } = stageSize(), sb = bottomOf(sh.shelf), avail = H - sb;
-      const size = Math.max(22, Math.min(42, avail - 16, W - 6));
-      putDish(dishEl, W / 2, sb + (avail + 8) / 2, size); }
+    { const { W, H } = stageSize(), size = Math.max(22, Math.min(42, H - 16, W - 6));
+      putDish(dishEl, W / 2, Math.max((H + 8) / 2, H - size / 2 - 8), size); }
     ask();
 
     // l'œuf se pose sur le bord du bol ; on tape dessus pour le casser
@@ -107,7 +106,7 @@ Object.assign(STEPS, {
     const fs0 = dish.base ? dish.fs : 0, n = st.n || 2;
     const ask = () => { phase = 'take'; card(['orange-half', 'arrow', 'juicer', { dots: n }], st.label); cardCount(count); Cue.set({ from: sh.next, to: () => juicer }); };
     const sh = shelfOf(st, 'orange-half', { target: () => juicer, canStart: () => phase === 'take', drop: (ing, p, from) => onCone(from) });
-    { const { W, H } = stageSize(), sb = bottomOf(sh.shelf), A = H - sb, J = 28;
+    { const { W, H } = stageSize(), sb = 0, A = H, J = 28;
       if (W >= J + 34 + 16) { const D = Math.max(26, Math.min(40, A - 6, W - J - 20)), [jx, dx] = share([J, D], W), y = sb + A / 2;
         putAt(juicer, jx, y, J, J); putDish(dishEl, dx, y, D); }
       else { const D = Math.max(24, Math.min(36, A - J - 8)), [jy, dy] = share([J, D], A); putAt(juicer, W / 2, sb + jy, J, J); putDish(dishEl, W / 2, sb + dy, D); } }
@@ -368,7 +367,7 @@ Object.assign(STEPS, {
     const plate = newDish({ type: st.to || 'plate' });
     const pEl = makeDishEl(); stage.appendChild(pEl); drawDish(pEl, plate);
     const stick = el('div', 'stick'); stage.appendChild(stick);
-    const tray = el('div', 'tray side'); stage.appendChild(tray);
+    const tray = pantryShelf(new Set(st.pattern).size);
     const slots = total > 2 ? [{ x: 50, y: 32 }, { x: 50, y: 50 }, { x: 50, y: 68 }] : [{ x: 50, y: 40 }, { x: 50, y: 62 }];
     const xAt = i => 14 + i * 72 / (seq.length - 1); // position (en %) de chaque fruit sur le pique
     const ings = {};
@@ -416,10 +415,9 @@ Object.assign(STEPS, {
       drag(ing, { target: () => stick, canStart: () => !busy, onDrop: (p, from) => take(name, ing, from) });
     });
     popIn(stick); popIn(tray.children, .2, .1);
-    // le plateau à droite (centré en hauteur), le pique en haut et l'assiette dessous dans la place qui reste
-    { const { W, H } = stageSize(), th = vOf(tray.getBoundingClientRect().height), tw = vOf(tray.getBoundingClientRect().width);
-      tray.style.top = Math.max(1, (H - th) / 2) + 'vmin';
-      const A = W - tw - 6, SW = Math.min(76, A - 4), P = Math.max(22, Math.min(34, H - 26, A - 4));
+    // les fruits dans l'étagère du bas, le pique en haut et l'assiette dessous
+    { const { W, H } = stageSize();
+      const A = W - 2, SW = Math.min(76, A - 4), P = Math.max(22, Math.min(34, H - 26, A - 4));
       stick.style.width = SW + 'vmin'; putAt(stick, A / 2 + 1, 11, SW, 14);
       stick.style.setProperty('--pc', Math.min(9, SW * .72 / Math.max(1, seq.length - 1) * 1.15) + 'vmin');
       putDish(pEl, A / 2 + 1, (20 + H) / 2, P); }

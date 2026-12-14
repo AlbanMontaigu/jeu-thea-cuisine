@@ -20,7 +20,7 @@ const hitTest = (x, y, target, pad = 40) => {
   const r = target.getBoundingClientRect();
   return x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
 };
-const stage = $('#stage'), fx = $('#fx');
+const stage = $('#stage'), pantry = $('#pantry'), fx = $('#fx');
 
 /* ====== Portée d'une étape (gsap.context, FRAMEWORK § 6.8) ======
    Tout ce qu'une étape lance avec GSAP (animations, minuteries, Draggable) est enregistré dans sa portée ;
@@ -339,7 +339,7 @@ function show(id) {
 function clearAll() {
   Scope.reset(); Cue.clear();
   stage.onpointerdown = null;
-  stage.innerHTML = '';
+  stage.innerHTML = ''; pantry.innerHTML = '';
 }
 
 function startRecipe(recipe) {

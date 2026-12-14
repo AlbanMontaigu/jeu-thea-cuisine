@@ -25,8 +25,6 @@ function share(sizes, L) {
   const g = Math.max(0, L - sizes.reduce((a, b) => a + b, 0)) / (sizes.length + 1);
   let x = g; return sizes.map(s => { const c = x + s / 2; x += s + g; return c; });
 }
-/* bas d'un élément, en vmin depuis le haut de la scène */
-const bottomOf = n => vOf(n.getBoundingClientRect().bottom - stage.getBoundingClientRect().top);
 /* point de l'écran → px dans la scène */
 function toStage(p) { const s = stage.getBoundingClientRect(); return { x: p.x - s.left, y: p.y - s.top }; }
 /* point (fx, fy) d'un élément placé par putAt / putDish, en px dans la scène (sa place prévue) */
@@ -55,13 +53,18 @@ const nearest = (list, p) => list.reduce((a, b) => (Math.hypot(b.x - p.x, b.y - 
 const onStageTap = fn => { stage.onpointerdown = Scope.bind(e => { e.preventDefault(); fn(e); }); };
 const onTap = (node, fn) => node.addEventListener('pointerdown', Scope.bind(e => { e.preventDefault(); e.stopPropagation(); fn(e); }));
 
+/* Le garde-manger (#pantry, sous la scène) : une étagère à cases, une case par objet à prendre ; la scène ne
+   contient que le plan de travail (Alban, 14/12/2026, comme le potager : « les ingrédients dans une étagère en dessous »).
+   Vide, il disparaît et la scène reprend la hauteur. Un objet lâché à côté revient dans sa case (drag). */
+function pantryShelf(n) {
+  const shelf = el('div', 'shelf'); shelf.style.setProperty('--n', n); pantry.appendChild(shelf); return shelf;
+}
 /* Étagère : les bons ingrédients (src × st.n) mélangés aux intrus (st.wrong).
    Un intrus posé ou tapé : l'ours dit non. drop(ing, p, from) pour un bon ; renvoie { shelf, next() }. */
 function shelfOf(st, src, { target, drop, canStart = () => true }) {
-  const shelf = el('div', 'shelf'); stage.appendChild(shelf);
   const list = Array(st.n || 1).fill(src).concat(st.wrong || []);
   if (st.wrong) shuffle(list);
-  shelf.classList.toggle('many', list.length > 4);
+  const shelf = pantryShelf(list.length);
   const good = [];
   list.forEach(name => {
     const ing = el('div', 'ingredient', art(name));
@@ -126,10 +129,9 @@ const STEPS = {
         if (count === st.n) { Cue.clear(); later(.6, ctx.done); }
       });
     } });
-    // le plat sous l'étagère, aussi grand que la place le permet
-    { const { W, H } = stageSize(), sb = bottomOf(sh.shelf);
-      const size = Math.max(22, Math.min(44, H - sb - 6, W - 6));
-      putDish(dishEl, W / 2, (sb + H) / 2, size); }
+    // le plat posé sur le plan de travail, au plus près de l'étagère du bas (glisser court)
+    { const { W, H } = stageSize(), size = Math.max(22, Math.min(44, H - 6, W - 6));
+      putDish(dishEl, W / 2, Math.max(H / 2, H - size / 2 - 8), size); }
     card([st.src, 'arrow', dish.type + '-icon'].concat(st.n > 1 ? [{ dots: st.n }] : []), st.label);
     Cue.set({ from: sh.next, to: () => dishEl });
   },
@@ -140,7 +142,8 @@ const STEPS = {
     stage.appendChild(dishEl); ctx.redraw();
     const board = el('div', 'board');
     { const { W, H } = stageSize(), BW = 44, BH = 32, K = 10; // K : le couteau dépasse au-dessus de la planche
-      if (W >= BW + 32 + 16) { const [bx, dx] = share([BW + 5, 32], W); putAt(board, bx - 2.5, Math.max(H / 2, BH / 2 + K + 1), BW, BH); putDish(dishEl, dx, H / 2, 32); }
+      // côte à côte ; l'un sous l'autre si la place manque en largeur ou si la scène est haute (téléphone en portrait)
+      if (H < W * 1.3 && W >= BW + 32 + 16) { const [bx, dx] = share([BW + 5, 32], W); putAt(board, bx - 2.5, Math.max(H / 2, BH / 2 + K + 1), BW, BH); putDish(dishEl, dx, H / 2, 32); }
       else { const ds = Math.max(20, Math.min(32, H - BH - K - 8)), [by, dy] = share([BH + K, ds], H); putAt(board, W / 2, by + K / 2, BW, BH); putDish(dishEl, W / 2, dy, ds); } }
     const pieces = el('div', 'pieces'); board.appendChild(pieces);
     const knife = el('div', 'knife', art('knife')); board.appendChild(knife);
@@ -289,10 +292,10 @@ Object.assign(STEPS, {
       app = el('div', 'stove', '<div class="burner"></div><div class="flames">' + art('flame') + art('flame') + art('flame') + '</div><div class="knob"></div>');
       knob = app.querySelector('.knob');
     }
-    // le plat à côté de l'appareil (ou au-dessus s'il manque de largeur) ; le minuteur prendra la place du plat
+    // le plat à côté de l'appareil (au-dessus s'il manque de largeur ou si la scène est haute) ; le minuteur prendra la place du plat
     const AW = isOven ? 50 : 56, AH = isOven ? 52 : 44, DS = 28, { W, H } = stageSize();
     let ax, ay, dx, dy;
-    if (W >= AW + DS + 10) { [dx, ax] = share([DS, AW], W); ay = H / 2 + 1; dy = H / 2; }
+    if (H < W * 1.3 && W >= AW + DS + 10) { [dx, ax] = share([DS, AW], W); ay = H / 2 + 1; dy = H / 2; }
     else { [dy, ay] = share([DS, AH], H); ax = dx = W / 2; }
     putAt(app, ax, ay, AW, AH);
     stage.appendChild(app);
@@ -424,7 +427,7 @@ Object.assign(STEPS, {
   decorate(st, ctx) {
     const { dish, dishEl } = ctx;
     stage.appendChild(dishEl); ctx.redraw();
-    const tray = el('div', 'tray'); stage.appendChild(tray);
+    const tray = pantryShelf(st.toppings.length);
     let count = 0, btn = null;
     st.toppings.forEach(t => {
       const ing = el('div', 'ingredient', art(t.src));
@@ -448,8 +451,8 @@ Object.assign(STEPS, {
       } });
     });
     popIn(tray.children, .2, .1);
-    // le plat au-dessus du plateau, le bouton ✓ (qui viendra) à sa droite
-    const { W, H } = stageSize(), tt = H - 2 - vOf(tray.getBoundingClientRect().height);
+    // le plat sur le plan de travail (les décorations sont dans l'étagère du bas), le bouton ✓ (qui viendra) à sa droite
+    const { W, H } = stageSize(), tt = H - 2;
     const D = Math.max(22, Math.min(50, tt - 6, W - 2 * 27));
     const dishY = tt / 2, dishX = (W - D - 25) / 2 + D / 2, doneX = dishX + D / 2 + 15;
     putDish(dishEl, dishX, dishY, D);

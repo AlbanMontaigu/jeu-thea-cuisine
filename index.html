@@ -4,7 +4,7 @@
   <meta charset="utf-8">
 <script>/* thea.montaigu.org/<jeu> sans « / » final : les chemins relatifs partiraient vers l'accueil (14/12/2026) */
 if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
-<meta name="thea-build" content="20261214-1043-29461b">
+<meta name="thea-build" content="20261214-1117-6b1aab">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -42,7 +42,11 @@ if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname +
         <div id="bubble" class="bubble"></div>
         <div class="guide-char"></div>
       </aside>
-      <div id="stage" class="stage"></div>
+      <!-- la scène (le jeu) et, dessous, le garde-manger : une étagère à cases où l'on prend ingrédients et décorations -->
+      <div class="work">
+        <div id="stage" class="stage"></div>
+        <div id="pantry" class="pantry"></div>
+      </div>
     </div>
   </section>
 

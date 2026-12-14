@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
     const dragXY = async (a, b) => { await page.mouse.move(a.x, a.y); await page.mouse.down();
       for (let k = 1; k <= 8; k++) await page.mouse.move(a.x + (b.x - a.x) * k / 8, a.y + (b.y - a.y) * k / 8); await page.mouse.up(); };
     const move = async (from, to) => { const a = await still(from), b = await C(to); if (!a || !b) return false; await dragXY(a, b); return true; };
-    const goodIngredient = src => `#stage .shelf .ingredient[data-name="${src}"]:not(.used)`;
+    const goodIngredient = src => `#pantry .ingredient[data-name="${src}"]:not(.used)`;
     const ids = await page.evaluate(() => RECIPES.map(r => r.id));
     for (const id of ids) {
       if (ONLY.length && !ONLY.includes(id)) continue;
@@ -67,9 +67,9 @@ const server = http.createServer((req, res) => {
           switch (st.type) {
             case 'add':
               if (!tapChecked) { // une tape seule ne doit rien mettre dans le plat
-                tapChecked = true; const before = await page.evaluate(() => document.querySelectorAll('#stage .ingredient.used').length);
+                tapChecked = true; const before = await page.evaluate(() => document.querySelectorAll('.ingredient.used').length);
                 await tap(goodIngredient(st.src)); await page.waitForTimeout(700);
-                if (await page.evaluate(n => document.querySelectorAll('#stage .ingredient.used').length !== n, before)) { fail = 'une tape a déplacé un ingrédient'; break; }
+                if (await page.evaluate(n => document.querySelectorAll('.ingredient.used').length !== n, before)) { fail = 'une tape a déplacé un ingrédient'; break; }
               }
               await move(goodIngredient(st.src), '#stage > .dish'); await page.waitForTimeout(800); break;
             case 'crack':
@@ -105,7 +105,7 @@ const server = http.createServer((req, res) => {
               else if (!(await tap('#stage > .dish'))) await tap('#stage .oven');
               await page.waitForTimeout(700); break; }
             case 'decorate':
-              for (let t = 0; t < 3; t++) { await move('#stage .tray .ingredient', '#stage > .dish'); await page.waitForTimeout(750); }
+              for (let t = 0; t < 3; t++) { await move('#pantry .ingredient', '#stage > .dish'); await page.waitForTimeout(750); }
               await page.waitForTimeout(300); await tap('#stage .done-btn'); await page.waitForTimeout(600); break;
             case 'shape': await move('#stage .ingredient.on-dish', '#stage > .dish.' + st.to); await page.waitForTimeout(900); break;
             case 'roll': await scrub('#stage > .dish', 4); await page.waitForTimeout(400); break;
@@ -116,7 +116,7 @@ const server = http.createServer((req, res) => {
             case 'skewer': {
               const next = await page.evaluate(() => { const c = document.querySelector('#bubble .card-art.next'); if (!c) return null;
                 const i = [...document.querySelectorAll('#bubble .card-art')].indexOf(c); return game.recipe.steps[game.step].pattern[i % game.recipe.steps[game.step].pattern.length]; });
-              if (next) await move(`#stage .tray .ingredient[data-name="${next}"]`, '#stage .stick');
+              if (next) await move(`#pantry .ingredient[data-name="${next}"]`, '#stage .stick');
               await page.waitForTimeout(800); break; }
             case 'grate': await scrub('#stage .grater', 5, false); await page.waitForTimeout(800); break;
             case 'squeeze':
@@ -130,7 +130,7 @@ const server = http.createServer((req, res) => {
             case 'peel': await scrub('#stage .peel-veg', 1, false); await page.waitForTimeout(650); break;
             case 'mash': await tap('#stage > .dish'); await page.waitForTimeout(600); break;
             case 'whip': await scrub('#stage > .dish', 4); await page.waitForTimeout(400); break;
-            case 'scoop': await move('#stage .shelf .ingredient:not(.done)', '#stage > .dish'); await page.waitForTimeout(1400); break;
+            case 'scoop': await move('#pantry .ingredient:not(.done)', '#stage > .dish'); await page.waitForTimeout(1400); break;
             case 'pipe': { const c = await C('#stage > .dish'); if (c) await tapAt(c.x, c.y); await page.waitForTimeout(700); break; }
             case 'waffle': await tap('#stage .waffle-lid'); await page.waitForTimeout(900); break; // fermer, puis ouvrir quand c'est prêt
             case 'sift':

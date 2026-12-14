@@ -18,6 +18,7 @@ const SHOTS = opt('--shots'), ONLY = (opt('--only') || '').split(',').filter(Boo
 const VIEWPORTS = [
   [1280, 800, 'tablette 16:10 paysage'], [1024, 768, 'tablette 4:3 paysage'], [1180, 820, 'iPad Air paysage'],
   [800, 1280, 'tablette 16:10 portrait'], [768, 1024, 'tablette 4:3 portrait'], [915, 412, 'téléphone paysage'],
+  [384, 832, 'téléphone portrait (S25+)'], [360, 800, 'téléphone portrait 360'],
 ];
 const CHROME = process.env.CHROME || [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -70,7 +71,7 @@ const PAGE_HELPERS = () => {
     const fixed = [];
     FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) { const b = box(n, s, (s === '#bubble' || s === '.tk-build') ? 0 : .8 * vmin); if (b) fixed.push(b); } }));
     // éléments de jeu
-    const GAME = ['.ingredient:not(.used)', '.dish', '.peel-veg', '.waffle-lid', '.board', '.done-btn', '.stick', '.tray', '.shelf', '.oven', '.stove', '.timer', '.grater', '.juicer', '.recipe-card', '.big-btn', '.end-title', '.title'];
+    const GAME = ['.ingredient:not(.used)', '.dish', '.peel-veg', '.waffle-lid', '.board', '.done-btn', '.stick', '.shelf', '.oven', '.stove', '.timer', '.grater', '.juicer', '.recipe-card', '.big-btn', '.end-title', '.title'];
     const items = [];
     GAME.forEach(s => screen.querySelectorAll(s).forEach(n => {
       if (!vis(n) || n.closest('.recipe-card') && !n.classList.contains('recipe-card')) return;
@@ -182,7 +183,7 @@ const PAGE_HELPERS = () => {
         const tag = `${ids[k]}-${i + 1}-${steps[i]}`;
         await check(tag);
         if (steps[i] === 'decorate') {
-          for (let t = 0; t < 3; t++) { await dragTo('.tray .ingredient', '#stage > .dish'); await page.waitForTimeout(750); }
+          for (let t = 0; t < 3; t++) { await dragTo('#pantry .ingredient', '#stage > .dish'); await page.waitForTimeout(750); }
           await page.waitForTimeout(300);
           await check(tag + '-fini');
         }

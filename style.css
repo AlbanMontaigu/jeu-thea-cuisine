@@ -102,6 +102,7 @@ svg { display: block; overflow: visible; }
    L'ours et sa carte ont leur bande (gauche en paysage, bas en portrait), qui porte aussi 🏠 👆 🌈 ⛶ et 🔄 ;
    la scène (#stage) ne contient que le jeu, rangé selon sa taille, et laisse en haut la place de la date du build. */
 #game .play { flex: 1; width: 100%; min-height: 0; display: flex; }
+.work { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .stage { position: relative; flex: 1; width: 100%; min-width: 0; min-height: 0; margin-top: calc(3vmin + max(9px, 1.4vmin)); }
 
 /* L'ours et sa carte-image */
@@ -153,6 +154,21 @@ svg { display: block; overflow: visible; }
   body[data-screen="game"] .tk-fs { top: auto; bottom: calc(14vmin + var(--sab, 0px)); left: calc(2vmin + var(--sal, 0px)); }
   /* 🔄 : dans la bande, à gauche de 🏠 / 👆 */
   body[data-screen="game"] .tk-upd { top: auto; bottom: calc(4vmin + var(--sab, 0px)); right: calc(18vmin + var(--sar, 0px)); }
+}
+/* téléphone en portrait (écran haut et étroit) : la carte de l'ours, seul guide de l'étape, en grand sur toute la largeur
+   au-dessus des boutons, l'ours dessous entre les boutons (cases du garde-manger : plus bas, après .shelf) */
+@media (orientation: portrait) and (max-aspect-ratio: 3/5) {
+  .guide, body:has(.tk-upd) .guide { height: auto; flex-direction: column; align-items: center; gap: 4vmin; padding: 1vmin 2vmin 3vmin; }
+  .guide-char { width: 24vmin; height: 24vmin; }
+  .bubble { margin-bottom: 0; max-width: 94vmin; padding: 1.6vmin 3vmin; border-width: .8vmin; }
+  .bubble::before { left: 50%; bottom: -3.6vmin; transform: translateX(-50%); border-right-color: transparent; border-top-color: #ffd23f; }
+  .card-row { gap: 1.6vmin; }
+  .card-art { width: 14vmin; height: 14vmin; }
+  .card-row.small .card-art { width: 9vmin; height: 9vmin; }
+  .card-arrow { width: 7vmin; height: 7vmin; }
+  .card-dots { max-height: 16vmin; }
+  .card-dots span { width: 4vmin; height: 4vmin; }
+  .card-label { font-size: 3.4vmin; }
 }
 
 /* ===== Aides : cible qui pulse, flèche, main qui montre le geste ===== */
@@ -266,19 +282,18 @@ svg { display: block; overflow: visible; }
 .stream { position: absolute; z-index: 3; width: 24px; border-radius: 12px; box-shadow: inset -4px 0 0 rgba(0,0,0,.08); }
 
 /* ===== Étagère, plateau et ingrédients ===== */
+/* garde-manger : sous la scène, une étagère de bois à cases (une par objet), dans tous les formats (Alban, 14/12/2026,
+   comme le potager). Vide (étape sans rien à prendre), il disparaît. Au-dessus des plats pendant qu'on glisse.
+   Case : --case-max, ou moins si beaucoup d'objets (100cqw = largeur du garde-manger). */
+.pantry { position: relative; z-index: 25; flex: none; display: flex; justify-content: center; container-type: inline-size;
+  --case-max: 17vmin; --gap: 2vmin; --pad: 2.5vmin; padding: 1vmin 2vmin 1.6vmin; }
+.pantry:empty { display: none; }
 .shelf {
-  position: absolute; left: 50%; top: 2vmin; transform: translateX(-50%);
-  display: flex; gap: 3vmin; padding: 2vmin 4vmin 4.4vmin; min-width: 40vmin; justify-content: center;
-  /* étagère peinte (art/shelf.webp : planche + consoles) : les ingrédients sont posés dessus */
-  background: url(art/shelf.webp) center bottom / 100% 5.6vmin no-repeat;
+  --case: min(var(--case-max), calc((100cqw - 2 * var(--pad) - (var(--n, 1) - 1) * var(--gap)) / var(--n, 1)));
+  flex: 1; display: flex; justify-content: center; gap: var(--gap); padding: 1.4vmin var(--pad); border-radius: 3vmin;
+  background: #d9a36a; background-image: repeating-linear-gradient(0deg, rgba(110, 60, 25, .07) 0 .4vmin, transparent .4vmin 3.5vmin);
+  box-shadow: inset 0 0 0 .6vmin #b07a45, inset 0 -1vmin 0 rgba(110, 60, 25, .18), 0 .8vmin 0 rgba(90, 50, 20, .16);
 }
-.shelf.many { gap: 2vmin; padding: 2vmin 3vmin 4.4vmin; }
-.tray {
-  position: absolute; left: 50%; bottom: 2vmin; transform: translateX(-50%);
-  display: flex; gap: 2.5vmin; padding: 2vmin 3vmin; background: rgba(255,255,255,.85); border-radius: 6vmin;
-  border: .8vmin solid #fff; box-shadow: 0 1vmin 0 rgba(0,0,0,.1);
-}
-.tray.side { left: auto; right: 3vmin; bottom: auto; transform: none; flex-direction: column; padding: 2vmin; }
 .ingredient {
   position: relative; width: 17vmin; height: 17vmin; display: flex; align-items: center; justify-content: center;
   background: rgba(255,255,255,.85); border-radius: 4vmin; border: .7vmin solid #fff;
@@ -287,12 +302,14 @@ svg { display: block; overflow: visible; }
 .ingredient svg { width: 78%; height: 78%; }
 /* sur l'étagère peinte : l'ingrédient est posé sur la planche (pas de cadre), une ombre douce dessinée dessous
    (dégradé fixe, pas de flou) ; la case garde sa taille pour le doigt */
-.shelf .ingredient { background: radial-gradient(closest-side, rgba(90,55,25,.28), rgba(90,55,25,0)) center bottom / 70% 14% no-repeat;
-  border: none; border-radius: 0; box-shadow: none; align-items: flex-end; }
-.shelf .ingredient svg { width: 84%; height: 84%; margin-bottom: 4%; }
-.shelf .ingredient.dragging { background: transparent; }
-.shelf.many .ingredient { width: 14.5vmin; height: 14.5vmin; }
-.tray .ingredient { width: 14vmin; height: 14vmin; }
+.shelf .ingredient { width: var(--case); height: var(--case); border: none; border-radius: 2.4vmin;
+  background: rgba(255, 240, 215, .45); box-shadow: inset 0 .7vmin 0 rgba(110, 60, 25, .16); }
+.shelf .ingredient svg { width: 84%; height: 84%; }
+.shelf .ingredient.dragging { background: transparent; box-shadow: none; }
+/* téléphone en portrait : cases plus grandes, marges serrées (≥ 64 px même à 5 objets) */
+@media (orientation: portrait) and (max-aspect-ratio: 3/5) {
+  .pantry { --case-max: 24vmin; --gap: 1.2vmin; --pad: 1.4vmin; padding: 1vmin 1vmin 1.6vmin; }
+}
 .ingredient.dragging { box-shadow: 0 3vmin 3vmin rgba(0,0,0,.25); background: transparent; border-color: transparent; }
 .ingredient.used { visibility: hidden; }
 /* posé dans la scène sans cadre (boule de pâte dans le bol, pot de compote, sucre) */

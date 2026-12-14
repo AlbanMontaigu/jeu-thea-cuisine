@@ -13,7 +13,7 @@ async function circle(h, sel, turns) {
   for (let i = 1; i <= turns * 16; i++) { const a = i / 16 * Math.PI * 2; await m.move(c.x + Math.cos(a) * R, c.y + Math.sin(a) * R); await h.wait(16); }
   await m.up();
 }
-const ing = src => `#stage .shelf .ingredient[data-name="${src}"]:not(.used)`;
+const ing = src => `#pantry .ingredient[data-name="${src}"]:not(.used)`;
 const step = h => h.eval(() => game.step);
 module.exports = {
   hash: '',
