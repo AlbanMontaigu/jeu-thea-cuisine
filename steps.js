@@ -369,8 +369,8 @@ Object.assign(STEPS, {
         putDish(dishEl, ax, ay + 8, 18);
         later(.65, () => {
           dishEl.remove();
-          mini = makeDishEl(); mini.style.setProperty('--size', '22vmin');
-          mini.style.left = '-11vmin'; mini.style.top = '-11vmin';
+          mini = makeDishEl(); mini.style.setProperty('--size', '18vmin'); // tient dans la vitre peinte
+          mini.style.left = '-9vmin'; mini.style.top = '-9vmin';
           app.querySelector('.inside').appendChild(mini); drawDish(mini, dish);
           app.classList.add('on');
           startCooking();

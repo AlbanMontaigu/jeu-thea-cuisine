@@ -373,7 +373,16 @@ function relief(inner, mode) {
   return defs ? `<defs>${defs}</defs>${out}` : out;
 }
 function fillSVG(base) { return base ? svgWrap(relief(FILL[base.kind](base), 'fill')) : ''; }
-function art(name) { return svgWrap(FLAT.has(name) ? ART[name]() : relief(ART[name](), 'object'), 'art'); }
+/* Ingrédients peints (Gemini, détourés : art/ing/*.webp, sources dans art-src/) : la même image partout (étagère,
+   carte de l'ours, barre d'étapes), l'ombre et le volume sont dans la peinture. Seulement des ingrédients de départ
+   qui ne se posent jamais tels quels dans un plat (ITEM_FOOT inchangé) et qui ne changent pas d'état (pas l'œuf,
+   ni la pomme qu'on épluche, ni l'orange pressée). Un ingrédient absent de PAINTED reste en SVG. */
+const PAINTED = new Set(['flour', 'sugar', 'milk', 'butter', 'chocolate', 'honey', 'cream', 'cheese', 'water',
+  'sauce-jar', 'compote', 'bread', 'olive', 'banana', 'tomato', 'mushroom', 'carrot', 'potato']);
+function art(name) {
+  if (PAINTED.has(name)) return svgWrap(`<image href="art/ing/${name}.webp" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMax meet"/>`, 'art painted');
+  return svgWrap(FLAT.has(name) ? ART[name]() : relief(ART[name](), 'object'), 'art');
+}
 
 /* ================= DESSINS DES RECETTES "PLUS DUR" ================= */
 const chip = (x, y, s = 1) => `<path d="M${x} ${y - 4 * s} Q${x + 4 * s} ${y + 2 * s} ${x} ${y + 3 * s} Q${x - 4 * s} ${y + 2 * s} ${x} ${y - 4 * s}Z" fill="#4a2512"/>`;

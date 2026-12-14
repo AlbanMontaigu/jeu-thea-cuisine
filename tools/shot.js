@@ -1,0 +1,40 @@
+// Captures pour relecture des graphismes : node tools/shot.js [dossier] [--tag avant]
+// accueil, début des crêpes (étagère + bol), découpe (fruits), plaque (crêpes), four (gâteau), fin ; tablette paysage + portrait, téléphone portrait.
+const path = require('path'), fs = require('fs'), http = require('http');
+const { chromium } = require('playwright-core');
+const ROOT = path.resolve(__dirname, '..');
+const args = process.argv.slice(2), ti = args.indexOf('--tag'), TAG = ti >= 0 ? args.splice(ti, 2)[1] + '-' : '';
+const OUT = path.resolve(args[0] || '/tmp/cuisine-art'); fs.mkdirSync(OUT, { recursive: true });
+const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium'].find(p => fs.existsSync(p));
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+const server = http.createServer((req, res) => {
+  const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  if (!p.startsWith(ROOT) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(res);
+});
+// [nom, recette, étape] ; étape -1 = écran de fin
+// prep : plat dans l'état de l'étape (on saute les étapes d'avant) ; then : classes ajoutées à l'appareil pour voir l'état « allumé »
+const CASES = [['recette', 'crepes', 0], ['decoupe', 'fruits', 0],
+  ['plaque', 'crepes', 5, { type: 'pan', base: { kind: 'crepe', t: 0 }, fs: .94 }, '.stove:on'],
+  ['four', 'gateau', 6, { type: 'mold', base: { kind: 'cake', t: 0 }, fs: .94 }],
+  ['four-chaud', 'gateau', 6, { type: 'mold', base: { kind: 'cake', t: 0 }, fs: .94 }, '.oven:on'], ['fin', 'gateau', -1]];
+(async () => {
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const b = await chromium.launch({ executablePath: CHROME, headless: true });
+  const url = `http://127.0.0.1:${server.address().port}/index.html`;
+  for (const [w, h, tag] of [[1280, 800, 'paysage'], [800, 1280, 'portrait'], [390, 844, 'telephone']]) {
+    const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    await p.goto(url); await p.waitForTimeout(900);
+    await p.screenshot({ path: path.join(OUT, `${TAG}${tag}-accueil.png`) });
+    for (const [name, id, i, prep, then] of (tag === 'telephone' ? CASES.slice(0, 1).concat(CASES.slice(3, 4)) : CASES)) {
+      await p.evaluate(([id, i, prep]) => { const r = RECIPES.find(r => r.id === id); startRecipe(r);
+        if (prep) Object.assign(game.dish, JSON.parse(JSON.stringify(prep)));
+        if (i > 0) runStep(i); if (i < 0) finish(); }, [id, i, prep]);
+      if (then) { await p.waitForTimeout(700); await p.evaluate(t => { const [sel, c] = t.split(':'); document.querySelector('#stage ' + sel).classList.add(c); }, then); }
+      await p.waitForTimeout(1600);
+      await p.screenshot({ path: path.join(OUT, `${TAG}${tag}-${name}.png`) });
+    }
+    await p.close();
+  }
+  await b.close(); server.close(); console.log('captures :', OUT);
+})().catch(e => { console.error(e); process.exit(1); });

@@ -29,57 +29,11 @@ svg { display: block; overflow: visible; }
 @keyframes pop-in { from { transform: scale(0); } 70% { transform: scale(1.1); } }
 @keyframes wobble { 25% { transform: rotate(-6deg) scale(1.04); } 75% { transform: rotate(6deg) scale(1.04); } }
 
-/* ===== Décor ===== */
-#decor { position: fixed; inset: 0; z-index: 0; overflow: hidden;
-  background:
-    radial-gradient(circle, #ffd9e6 18%, transparent 19%) 0 0 / 7vmin 7vmin,
-    radial-gradient(circle, #ffe9a8 18%, transparent 19%) 3.5vmin 3.5vmin / 7vmin 7vmin,
-    #fff4d6;
-}
-#decor .window {
-  position: absolute; top: 9vh; right: 6vw; width: 24vmin; height: 22vmin;
-  border: 2vmin solid #fff; border-radius: 3vmin; background: #9ee3ff;
-  box-shadow: 0 1vmin 0 #e6c9a8; display: grid; grid-template-columns: 1fr 1fr; gap: 1vmin;
-  overflow: hidden;
-}
-#decor .window .pane { background: linear-gradient(160deg, #c9f1ff, #8fd8ff); border-radius: 1vmin; }
-#decor .sun {
-  position: absolute; top: 4vh; left: 5vw; width: 14vmin; height: 14vmin; border-radius: 50%;
-  background: #ffd23f; box-shadow: 0 0 0 2vmin #ffe58a, 0 0 0 4vmin #fff1b8;
-  animation: spin 18s linear infinite;
-}
-#decor .cloud {
-  position: absolute; width: 18vmin; height: 6vmin; background: #fff; border-radius: 6vmin;
-  opacity: .95; animation: drift 40s linear infinite;
-}
-#decor .cloud::before, #decor .cloud::after {
-  content: ""; position: absolute; background: #fff; border-radius: 50%;
-}
-#decor .cloud::before { width: 8vmin; height: 8vmin; top: -4vmin; left: 3vmin; }
-#decor .cloud::after { width: 6vmin; height: 6vmin; top: -2.6vmin; left: 9vmin; }
-#decor .c1 { top: 15vh; left: -20vmin; }
-#decor .c2 { top: 30vh; left: -20vmin; animation-delay: -20s; animation-duration: 55s; transform: scale(.7); }
-#decor .bunting {
-  position: absolute; top: 0; left: 0; right: 0; height: 6vmin;
-  background:
-    linear-gradient(135deg, transparent 50%, #fff4d6 50%) 0 0 / 8vmin 6vmin,
-    linear-gradient(225deg, transparent 50%, #fff4d6 50%) 0 0 / 8vmin 6vmin,
-    repeating-linear-gradient(90deg, #ff8fb1 0 8vmin, #7ed4ff 8vmin 16vmin, #ffd23f 16vmin 24vmin, #9be38a 24vmin 32vmin);
-}
-#decor .counter {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 30vh;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 18vmin, rgba(0,0,0,.05) 18vmin 18.5vmin),
-    linear-gradient(#f0b878, #d9955a);
-  border-top: 3vmin solid #ffcf9e;
-  box-shadow: 0 -1vmin 0 #c57f45 inset;
-}
-#decor .floor {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 5vh;
-  background: repeating-conic-gradient(#fff 0 25%, #ff9fbf 0 50%) 0 0 / 5vh 5vh;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes drift { to { transform: translateX(140vw); } }
+/* ===== Décor =====
+   Cuisine peinte (Gemini, art-src/ gitignoré) : mur en haut, plan de travail en bois en bas, calme au centre
+   pour que les plats et ingrédients s'y lisent bien. Image fixe : rastérisée une fois, rien ne bouge (0 repeinte). */
+#decor { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #f7ecd9 url(art/bg-l.webp) center bottom / cover no-repeat; }
+@media (orientation: portrait) { #decor { background-image: url(art/bg-p.webp); } }
 
 /* ===== Écrans ===== */
 /* zones sûres (barres système Android, kit --sat/--sab…) : l'écran s'en écarte, le décor passe dessous */
@@ -162,6 +116,14 @@ body:has(.tk-upd) .topbar { padding-right: 11.5vmin; }
 .progress.lots .pstep { width: 4.6vmin; height: 4.6vmin; padding: .5vmin; border-width: .4vmin; }
 .progress.lots .pstep.current { margin: 0 .9vmin; }
 .progress.lots .pstep .tick { width: 2.8vmin; height: 2.8vmin; }
+/* portrait : la barre du haut est étroite (et plus encore quand le 🔄 du kit prend sa place) ; les longues recettes
+   serrent leurs pastilles pour ne pas toucher 🏠 et 👆 */
+@media (orientation: portrait) {
+  .progress.many { gap: .5vmin; }
+  .progress.many .pstep { width: 5vmin; height: 5vmin; }
+  .progress.lots { gap: .4vmin; }
+  .progress.lots .pstep { width: 4.2vmin; height: 4.2vmin; }
+}
 
 /* ===== Zones réservées : jamais un bouton sur un élément de jeu =====
    L'ours et sa carte ont leur bande (gauche en paysage, bas en portrait) ; les boutons 🌈 (bas-gauche)
@@ -324,11 +286,11 @@ body:has(.tk-upd) .topbar { padding-right: 11.5vmin; }
 /* ===== Étagère, plateau et ingrédients ===== */
 .shelf {
   position: absolute; left: 50%; top: 2vmin; transform: translateX(-50%);
-  display: flex; gap: 3vmin; padding: 2vmin 4vmin 3vmin; min-width: 40vmin; justify-content: center;
-  background: linear-gradient(transparent 82%, #c98a50 82%, #b5733b);
-  border-radius: 0 0 2vmin 2vmin;
+  display: flex; gap: 3vmin; padding: 2vmin 4vmin 4.4vmin; min-width: 40vmin; justify-content: center;
+  /* étagère peinte (art/shelf.webp : planche + consoles) : les ingrédients sont posés dessus */
+  background: url(art/shelf.webp) center bottom / 100% 5.6vmin no-repeat;
 }
-.shelf.many { gap: 2vmin; padding: 2vmin 3vmin 3vmin; }
+.shelf.many { gap: 2vmin; padding: 2vmin 3vmin 4.4vmin; }
 .tray {
   position: absolute; left: 50%; bottom: 2vmin; transform: translateX(-50%);
   display: flex; gap: 2.5vmin; padding: 2vmin 3vmin; background: rgba(255,255,255,.85); border-radius: 6vmin;
@@ -341,6 +303,12 @@ body:has(.tk-upd) .topbar { padding-right: 11.5vmin; }
   box-shadow: 0 1vmin 0 rgba(0,0,0,.12); touch-action: none;
 }
 .ingredient svg { width: 78%; height: 78%; }
+/* sur l'étagère peinte : l'ingrédient est posé sur la planche (pas de cadre), une ombre douce dessinée dessous
+   (dégradé fixe, pas de flou) ; la case garde sa taille pour le doigt */
+.shelf .ingredient { background: radial-gradient(closest-side, rgba(90,55,25,.28), rgba(90,55,25,0)) center bottom / 70% 14% no-repeat;
+  border: none; border-radius: 0; box-shadow: none; align-items: flex-end; }
+.shelf .ingredient svg { width: 84%; height: 84%; margin-bottom: 4%; }
+.shelf .ingredient.dragging { background: transparent; }
 .shelf.many .ingredient { width: 14.5vmin; height: 14.5vmin; }
 .tray .ingredient { width: 14vmin; height: 14vmin; }
 .ingredient.dragging { box-shadow: 0 3vmin 3vmin rgba(0,0,0,.25); background: transparent; border-color: transparent; }
@@ -396,11 +364,12 @@ body:has(.tk-upd) .topbar { padding-right: 11.5vmin; }
 /* Planche à découper et morceaux */
 .board {
   position: absolute; width: 44vmin; height: 32vmin; border-radius: 4vmin;
-  background: repeating-linear-gradient(0deg, #e9b77c 0 2vmin, #e3ad6f 2vmin 4vmin);
-  box-shadow: 0 1.4vmin 0 #b9814a, 0 2.5vmin 3vmin rgba(0,0,0,.2);
+  /* planche peinte (art/board.webp, poignée comprise) ; ombre portée = dégradé fixe dessous, pas de flou */
+  background: url(art/board.webp) center / contain no-repeat;
   display: flex; align-items: center; justify-content: center;
 }
-.board::after { content: ""; position: absolute; right: -5vmin; top: 12vmin; width: 6vmin; height: 8vmin; background: #e3ad6f; border-radius: 0 3vmin 3vmin 0; }
+.board::before { content: ""; position: absolute; inset: 14% 4% -4% 2%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(90,55,25,.3), rgba(90,55,25,0)); }
 .knife { position: absolute; top: -10vmin; right: 2vmin; width: 14vmin; height: 14vmin; pointer-events: none; z-index: var(--z-tool); transform-origin: 80% 80%; }
 .knife svg { width: 100%; height: 100%; }
 .pieces { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1vmin; width: 80%; }
@@ -419,57 +388,59 @@ body:has(.tk-upd) .topbar { padding-right: 11.5vmin; }
 .skewer-piece { --w: calc(var(--pc, 9vmin) * var(--k, 1)); position: absolute; top: 50%; width: var(--w); height: var(--w); margin: calc(var(--w) / -2) 0 0 calc(var(--w) / -2); animation: pop-in .25s; } /* --k : proportions, art.js ITEM_SIZE */
 .skewer-piece svg { width: 100%; height: 100%; }
 
-/* ===== Four ===== */
-.oven {
-  position: absolute; width: 50vmin; height: 52vmin; border-radius: 5vmin;
-  background: linear-gradient(160deg, #ffadc6, #ff7fa7 45%, #f4608f);
-  box-shadow: inset 0 .8vmin 0 rgba(255,255,255,.35), inset 0 -1vmin 1.4vmin rgba(150,20,60,.2), 0 1.5vmin 0 #d94c7a, 0 3vmin 3vmin rgba(0,0,0,.22);
-}
-.oven .knobs { position: absolute; top: 2.5vmin; left: 0; right: 0; display: flex; justify-content: center; gap: 4vmin; }
-.oven .knobs span { width: 6vmin; height: 6vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #eceaf0 70%, #d8d4de); box-shadow: inset 0 -.8vmin 0 #ddd, 0 .5vmin .6vmin rgba(120,20,60,.3); transition: transform .5s; }
-.oven .knobs span::after { content: ""; display: block; width: 1vmin; height: 3vmin; margin: .6vmin auto; background: #ff6f9c; border-radius: 1vmin; }
+/* ===== Four =====
+   Peint (art/oven.webp : corps avec l'intérieur sombre ; art/oven-door.webp : la porte, qui bascule en s'ouvrant).
+   Les positions en % suivent la peinture : bande de commandes en haut (boutons, thermomètre), vitre dans la porte.
+   La chaleur = une couche orange dont seule l'opacité change (pas de filtre animé, FRAMEWORK § 17). */
+.oven { position: absolute; width: 50vmin; height: 52vmin; background: url(art/oven.webp) center / 100% 100% no-repeat; }
+.oven::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: -3%; height: 10%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(90,55,25,.32), rgba(90,55,25,0)); }
+.oven .knobs { position: absolute; top: 6.2%; left: 0; right: 0; display: flex; justify-content: center; gap: 4vmin; }
+.oven .knobs span { width: 6vmin; height: 6vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #f1ebe4 65%, #d9cfc6); box-shadow: inset 0 -.6vmin 0 #e2d8cf, 0 .4vmin .5vmin rgba(120,60,50,.35); transition: transform .5s; }
+.oven .knobs span::after { content: ""; display: block; width: 1vmin; height: 3vmin; margin: .6vmin auto; background: #e8708f; border-radius: 1vmin; }
 .oven.on .knobs span { transform: rotate(120deg); }
 /* froid : le bouton du milieu appelle */
 .oven.cold .knobs span:nth-child(2) { animation: knob-call 1.2s ease-in-out infinite; }
-@keyframes knob-call { 50% { box-shadow: 0 0 0 1.2vmin rgba(255,210,63,.9), inset 0 -.8vmin 0 #ddd; transform: scale(1.15); } }
-.oven .thermo { position: absolute; right: 3vmin; top: 2.5vmin; width: 3vmin; height: 7vmin; border-radius: 2vmin; background: #fff; overflow: hidden; box-shadow: inset 0 0 0 .5vmin #ffd6e4; }
+@keyframes knob-call { 50% { transform: scale(1.18); } }
+.oven .thermo { position: absolute; right: 13%; top: 7%; width: 2.2vmin; height: 4.8vmin; border-radius: 2vmin; background: #fff; overflow: hidden; box-shadow: inset 0 0 0 .4vmin #f2c9cf; }
 .oven .thermo i { position: absolute; left: 0; right: 0; bottom: 0; height: 15%; background: #4fb8ee; transition: height 1.8s ease-in, background 1.8s; }
 .oven.on .thermo i { height: 92%; background: #ff3d00; }
 .oven .door {
-  position: absolute; left: 4vmin; right: 4vmin; top: 12vmin; bottom: 4vmin; border-radius: 3vmin;
-  background: #fff; padding: 3vmin; box-shadow: inset 0 -1vmin 0 #eee;
+  position: absolute; left: 7.8%; right: 9.1%; top: 17.6%; bottom: 15.7%;
+  background: url(art/oven-door.webp) center / 100% 100% no-repeat;
   transition: transform .5s; transform-origin: bottom;
 }
 .oven.open .door { transform: perspective(60vmin) rotateX(-70deg); }
-.oven .handle { position: absolute; top: 1vmin; left: 8vmin; right: 8vmin; height: 2.4vmin; background: #ffd6e4; border-radius: 2vmin; }
-.oven .glass {
-  width: 100%; height: 100%; border-radius: 2vmin; background: linear-gradient(150deg, #3d3348, #241c2b 60%, #1c1622); position: relative; overflow: hidden;
-  transition: background 1s, box-shadow 1s;
+.oven .handle { display: none; }
+/* la vitre peinte reste visible ; ce qui cuit se voit à travers, la chaleur l'éclaire */
+.oven .glass { position: absolute; left: 13.4%; right: 12.5%; top: 23.6%; bottom: 16.7%; border-radius: 1.6vmin; overflow: hidden; }
+.oven .glass::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s;
+  background: radial-gradient(ellipse at 50% 85%, #ffcf6b, #ff8a1f 55%, #c4400c);
 }
+.oven.on .glass::before { opacity: .9; }
+.oven.heating .glass::before { animation: heat .6s ease-in-out infinite alternate; }
+@keyframes heat { from { opacity: .55; } to { opacity: 1; } }
 /* reflet sur la vitre (par-dessus ce qui cuit) */
 .oven .glass::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  background: linear-gradient(120deg, rgba(255,255,255,.2) 0 16%, rgba(255,255,255,0) 16% 28%, rgba(255,255,255,.09) 28% 34%, rgba(255,255,255,0) 34%);
+  background: linear-gradient(120deg, rgba(255,255,255,.16) 0 16%, rgba(255,255,255,0) 16% 28%, rgba(255,255,255,.08) 28% 34%, rgba(255,255,255,0) 34%);
 }
-.oven.on .glass { background: radial-gradient(circle at 50% 80%, #ffb347, #ff6a00 60%, #b3360a); box-shadow: inset 0 0 4vmin #ffdd88; }
-.oven.heating .glass { animation: heat .6s ease-in-out infinite alternate; }
-@keyframes heat { to { filter: brightness(1.25); } }
 .oven .glass .inside { position: absolute; left: 50%; top: 50%; }
 
-/* ===== Plaque de cuisson ===== */
-.stove {
-  position: absolute; width: 56vmin; height: 44vmin; border-radius: 5vmin;
-  background: linear-gradient(160deg, #9fe0ff, #6cc6f4 45%, #49acdf);
-  box-shadow: inset 0 .8vmin 0 rgba(255,255,255,.35), inset 0 -1vmin 1.4vmin rgba(20,80,130,.2), 0 1.5vmin 0 #2f94c9, 0 3vmin 3vmin rgba(0,0,0,.22);
-}
+/* ===== Plaque de cuisson =====
+   Peinte (art/stove.webp, le foyer au centre) ; allumée, le foyer rougit : une couche orange en opacité. */
+.stove { position: absolute; width: 56vmin; height: 44vmin; background: url(art/stove.webp) center / 100% 100% no-repeat; }
+.stove::before { content: ""; position: absolute; left: 3%; right: 3%; bottom: -4%; height: 12%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(60,70,80,.3), rgba(60,70,80,0)); }
 .stove .burner {
-  position: absolute; left: 50%; top: 50%; width: 34vmin; height: 34vmin; transform: translate(-50%, -50%);
-  border-radius: 50%; background: radial-gradient(circle, #333 0 20%, #555 21% 30%, #333 31% 45%, #555 46% 55%, #2a2a2a 56%);
-  transition: box-shadow .6s;
+  position: absolute; left: 50%; top: 50%; width: 34vmin; height: 34vmin; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,120,20,.55) 0 30%, rgba(255,80,0,.4) 55%, rgba(220,50,0,.28) 68%, rgba(255,120,0,0) 72%);
+  opacity: 0; transition: opacity .6s;
 }
-.stove.on .burner { box-shadow: 0 0 0 1.5vmin #ff7b00, 0 0 5vmin 2vmin #ffb347; }
-.stove .knob { position: absolute; right: 2.5vmin; bottom: 2.5vmin; width: 7vmin; height: 7vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #eceaf0 70%, #d8d4de); box-shadow: inset 0 -.8vmin 0 #ddd, 0 .5vmin .6vmin rgba(20,80,130,.3); transition: transform .5s; }
-.stove .knob::after { content: ""; display: block; width: 1.2vmin; height: 3.4vmin; margin: .6vmin auto; background: #2f94c9; border-radius: 1vmin; }
+.stove.on .burner { opacity: 1; }
+.stove .knob { position: absolute; right: 5%; bottom: 7%; width: 7vmin; height: 7vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #eef3f2 65%, #cfdad8); box-shadow: inset 0 -.7vmin 0 #d8e2e0, 0 .4vmin .5vmin rgba(30,80,90,.35); transition: transform .5s; }
+.stove .knob::after { content: ""; display: block; width: 1.2vmin; height: 3.4vmin; margin: .6vmin auto; background: #3f9fa8; border-radius: 1vmin; }
 .stove.on .knob { transform: rotate(120deg); }
 .flames { position: absolute; left: 50%; top: 88%; transform: translate(-50%, -50%); display: flex; gap: 1vmin; opacity: 0; transition: opacity .5s; white-space: nowrap; }
 .flames svg { width: 7vmin; height: 7vmin; }

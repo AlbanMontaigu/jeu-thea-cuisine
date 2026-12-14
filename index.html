@@ -4,7 +4,7 @@
   <meta charset="utf-8">
 <script>/* thea.montaigu.org/<jeu> sans « / » final : les chemins relatifs partiraient vers l'accueil (14/12/2026) */
 if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
-<meta name="thea-build" content="20261214-0852-cd5d5c">
+<meta name="thea-build" content="20261214-1019-4b6a5d">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -18,16 +18,8 @@ if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname +
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Décor de fond -->
-  <div id="decor" aria-hidden="true">
-    <div class="sun"></div>
-    <div class="cloud c1"></div>
-    <div class="cloud c2"></div>
-    <div class="window"><div class="pane"></div><div class="pane"></div><div class="pane"></div><div class="pane"></div></div>
-    <div class="bunting"></div>
-    <div class="counter"></div>
-    <div class="floor"></div>
-  </div>
+  <!-- Décor de fond : cuisine peinte (art/bg-l.webp paysage, art/bg-p.webp portrait), passe sous les barres système -->
+  <div id="decor" aria-hidden="true"></div>
 
   <!-- Écran d'accueil -->
   <section id="home" class="screen active">

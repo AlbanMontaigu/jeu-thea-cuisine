@@ -13,6 +13,7 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
 - `ustensiles.js` : économe (`peel`), presse-purée (`mash`), fouet (`whip`), cuillère à glace (`scoop`), poche à douille (`pipe`), gaufrier (`waffle`) ; `handTool()` = un ustensile tenu en main.
 - `recipes.js` : **contenu** — les recettes (données seulement). `PRENOM` ici.
 - `art.js` : **dessins** SVG. Gros fichier : `grep -n`, jamais lu en entier. Un nouveau dessin s'écrit à plat (couleurs pleines, contour `OL`) : `relief()` (fin du fichier) ajoute tout seul le volume (dégradé lumière en haut à gauche, contour de la couleur de l'objet). Restent plats : ce qui a un attribut `opacity` (textures, reflets), les reflets blancs sans contour, les pictogrammes de `FLAT`.
+- `art/` : **graphismes peints** (Gemini, 14/12/2026) — décor `bg-l`/`bg-p`, `shelf`, `board`, `oven` + `oven-door`, `stove`, ingrédients `ing/*.webp` (liste `PAINTED` dans `art.js`, rendus dans un `<svg><image>` par `art()`). Ombres et volume dans l'image ; ce qui change d'état reste en SVG/CSS (boutons du four, vitre qui chauffe, foyer qui rougit = couches en opacité, positions en % calées sur la peinture). Nouveau : prompt dans `art-src/` (gitignoré), `python3 tools/gemini-img.py OUT.png --ratio 1:1 < prompt` puis `python3 tools/cutout.py PLANCHE.png COL LIG art-src/cut noms…`, webp q≈80 à la taille affichée × 2, ajouter à `sw.js`. Budget images ≈ 600 Ko.
 - `style.css` : mise en page et décor ; coins réservés des boutons par écran (`body[data-screen=…]`).
 - `vendor/` : gsap, Draggable, MotionPathPlugin (3.15.1), confetti (1.9.4). Jamais ouvert.
 - `sw.js` : hors ligne. `VERSION` = numéro de build, écrite par `../jeux-thea/tools/build.py` ; un nouveau fichier va dans `FILES`.
@@ -44,6 +45,7 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
 - `node tools/overlap-check.js 2>&1 | tail -20` : chevauchements sur 6 tailles d'écran.
 - `node tools/proportions.js` : après avoir modifié ou ajouté un dessin d'aliment (emprise mesurée dans `ITEM_FOOT`, `--write` pour la mettre à jour). Les tailles relatives des aliments se règlent dans `ITEM_REAL` (`art.js`), pas dans les recettes.
 - Fluidité tablette : `node ../jeux-thea/tools/perf-check.js . 2>&1 | tail -30` (scénario `tools/perf-scenario.js` : crêpes jusqu'à la cuisson + aide). Cible de l'aide = anneaux `.cue-ring` en opacité (pas d'`outline-offset` animé), particules `#fx > *` et `.steam` en `will-change` (FRAMEWORK § 17).
+- Captures de relecture : `node tools/shot.js /tmp/cuisine-art` (avant/après : `--tag avant`).
 - Le test de partie tape un objet une fois ses transitions CSS finies (un plat qui glisse vers sa place n'est plus sous le doigt).
 
 ## Mise en ligne
