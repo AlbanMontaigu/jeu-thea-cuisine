@@ -19,7 +19,7 @@ Object.assign(STEPS, {
     const { dish, dishEl } = ctx;
     stage.appendChild(dishEl); ctx.redraw();
     let count = 0, busy = false;
-    const ask = () => { card(['egg', 'arrow', dish.type + '-icon', { dots: st.n }], st.label); cardCount(count); Cue.set({ from: sh.next, to: () => dishEl }); };
+    const ask = () => { card(['egg', 'arrow', dish.type + '-icon', { dots: st.n }]); cardCount(count); Cue.set({ from: sh.next, to: () => dishEl }); };
     const sh = shelfOf(st, 'egg', { target: () => dishEl, canStart: () => !busy, drop: (ing, p, from) => { busy = true; onRim(from); } });
     { const { W, H } = stageSize(), size = Math.max(22, Math.min(42, H - 16, W - 6));
       putDish(dishEl, W / 2, Math.max((H + 8) / 2, H - size / 2 - 8), size); }
@@ -34,7 +34,7 @@ Object.assign(STEPS, {
       stage.appendChild(egg);
       fly('egg', from, centerOf(egg), { size: 15, endScale: 1, dur: .45 }).then(() => {
         egg.classList.add('in');
-        card(['egg', 'tap', 'tap'], 'on casse l\'œuf'); Cue.set({ to: () => egg });
+        card(['egg', 'tap', 'tap']); Cue.set({ to: () => egg });
       });
       let taps = 0;
       onTap(egg, () => {
@@ -73,7 +73,7 @@ Object.assign(STEPS, {
       D = Math.max(26, Math.min(42, H - GH - 14, W - 8)); const [ry, ddy] = share([GH, D], H); [bx, gx] = share([BS, GW], W); gy = ry; by = ry - GH / 4; dx = W / 2; dy = ddy;
     }
     putAt(grater, gx, gy, GW, GH); centerAt(block, bx, by); putDish(dishEl, dx, dy, D);
-    card([st.src, 'grater', 'arrow', dish.type + '-icon'], st.label);
+    card([st.src, 'grater', 'arrow', dish.type + '-icon']);
     Cue.set({ to: () => grater, swipe: true });
     const n = st.n || 4;
     let progress = 0, sent = 0;
@@ -104,7 +104,7 @@ Object.assign(STEPS, {
     const juicer = el('div', 'juicer', art('juicer')); stage.appendChild(juicer);
     let count = 0, phase = 'take';
     const fs0 = dish.base ? dish.fs : 0, n = st.n || 2;
-    const ask = () => { phase = 'take'; card(['orange-half', 'arrow', 'juicer', { dots: n }], st.label); cardCount(count); Cue.set({ from: sh.next, to: () => juicer }); };
+    const ask = () => { phase = 'take'; card(['orange-half', 'arrow', 'juicer', { dots: n }]); cardCount(count); Cue.set({ from: sh.next, to: () => juicer }); };
     const sh = shelfOf(st, 'orange-half', { target: () => juicer, canStart: () => phase === 'take', drop: (ing, p, from) => onCone(from) });
     { const { W, H } = stageSize(), sb = 0, A = H, J = 28;
       if (W >= J + 34 + 16) { const D = Math.max(26, Math.min(40, A - 6, W - J - 20)), [jx, dx] = share([J, D], W), y = sb + A / 2;
@@ -165,7 +165,7 @@ Object.assign(STEPS, {
     const SHEET = COOKIE_SPOTS.map(([x, y]) => ({ x, y }));
     const cut = [];  // items découpés dans la pâte, pas encore sur la plaque
     let phase = 'cut', count = 0, moved = 0, busy = false;
-    card([st.tool || 'cutter-star', 'tap', { dots: n }], st.label);
+    card([st.tool || 'cutter-star', 'tap', { dots: n }]);
     Cue.set({ to: () => dishEl });
     onStageTap(e => {
       if (busy || !hitTest(e.clientX, e.clientY, dishEl, 10)) return;
@@ -224,7 +224,7 @@ Object.assign(STEPS, {
     { const { W, H } = stageSize(), D = Math.min(56, H - 8, W - 17 - 16), [dx, jx] = share([D, 17], W);
       putDish(dishEl, dx, H / 2, D); putAt(jar, jx, Math.max(10.5, H / 2 - D / 2 + 8.5), 17, 17); }
     stage.appendChild(jar); popIn(jar, .2);
-    card([st.src || 'sugar', 'arrow', 'sieve'], st.label);
+    card([st.src || 'sugar', 'arrow', 'sieve']);
     Cue.set({ from: () => jar, to: () => dishEl });
     drag(jar, { target: () => dishEl, onDrop: () => {
       jar.classList.add('used'); Cue.clear();
@@ -293,7 +293,7 @@ Object.assign(STEPS, {
         });
       },
     });
-    card([st.src, 'arrow', st.to + '-icon', { dots: spots.length }], st.label);
+    card([st.src, 'arrow', st.to + '-icon', { dots: spots.length }]);
     Cue.set({ from: () => ball, to: () => tEl });
   },
 
@@ -304,7 +304,7 @@ Object.assign(STEPS, {
     { const { W, H } = stageSize(), s = Math.min(60, H - 22, W - 10); putDish(dishEl, W / 2, (H - 8) / 2, s); }
     const pin = el('div', 'pin', art('rolling-pin')); stage.appendChild(pin);
     toolAt(pin, dishEl, .5, .92, 0);
-    card(['rolling-pin', 'swipe'], st.label);
+    card(['rolling-pin', 'swipe']);
     Cue.set({ to: () => dishEl, swipe: true });
     const fs0 = dish.fs, goal = st.fs || 1;
     let progress = 0, lastDraw = 0;
@@ -330,7 +330,7 @@ Object.assign(STEPS, {
     { const { W, H } = stageSize(), D = Math.min(56, H - 8, W - 17 - 16), [dx, jx] = share([D, 17], W);
       putDish(dishEl, dx, H / 2, D); putAt(jar, jx, Math.max(10.5, H / 2 - D / 2 + 8.5), 17, 17); }
     stage.appendChild(jar); popIn(jar, .2);
-    card([st.src, 'arrow', dish.type + '-icon'], st.label);
+    card([st.src, 'arrow', dish.type + '-icon']);
     Cue.set({ from: () => jar, to: () => dishEl });
     drag(jar, { target: () => dishEl, onDrop: (p, from) => {
       jar.classList.add('used'); Cue.clear();
@@ -378,7 +378,7 @@ Object.assign(STEPS, {
     });
     const newSkewer = () => {
       filled = 0;
-      card(seq, st.label); markCard();
+      card(seq); markCard();
       Cue.set({ from: () => ings[seq[filled]], to: () => stick });
     };
     const take = (name, ing, from) => {

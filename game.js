@@ -56,8 +56,8 @@ const bump = node => Scope.run(() =>
 /* ====== Le guide : un ours qui montre une carte-image de ce qu'il faut faire ====== */
 const guideEl = $('#guide'), bubbleEl = $('#bubble'), bearEl = $('.guide-char');
 bearEl.innerHTML = art('bear');
-/* parts : liste de dessins ('egg'), de flèches ('arrow'), ou { dots: n } pour compter */
-function card(parts, label = '') {
+/* parts : liste de dessins ('egg'), de flèches ('arrow'), ou { dots: n } pour compter. Aucun mot : Théa ne lit pas. */
+function card(parts) {
   bubbleEl.innerHTML = '';
   const row = el('div', 'card-row' + (parts.length > 5 ? ' small' : ''));
   parts.forEach(p => {
@@ -69,7 +69,6 @@ function card(parts, label = '') {
     }
   });
   bubbleEl.appendChild(row);
-  if (label) bubbleEl.appendChild(el('div', 'card-label', label));
   pop(bubbleEl);
 }
 function cardCount(k) { bubbleEl.querySelectorAll('.card-dots span').forEach((s, i) => s.classList.toggle('on', i < k)); }
@@ -398,14 +397,14 @@ function finish() {
     return Math.max(20, ...d.items.map(it => Math.hypot(it.x - 50, it.y - 50) + 8));
   };
   node.onclick = Scope.bind(e => {
-    const r = node.getBoundingClientRect();
-    const a = Math.atan2((e.clientY - r.top) / r.height * 100 - 50, (e.clientX - r.left) / r.width * 100 - 50);
+    const sp = screenToSpot(node, { x: e.clientX, y: e.clientY }, 1e3);
+    const a = Math.atan2(sp.y - 50, sp.x - 50);
     let edge = foodR(); // le bord qui reste de ce côté
     while (edge > 0 && eaten(50 + Math.cos(a) * edge, 50 + Math.sin(a) * edge)) edge -= 1;
     const c = edge + BR * .45, x = 50 + Math.cos(a) * c, y = 50 + Math.sin(a) * c; // la bouchée mord ~55 % de son rayon
     bites.push({ x, y, r: BR, a });
     node.classList.remove('drop-target'); bump(node);
-    sparkle(r.left + r.width * (50 + Math.cos(a) * edge) / 100, r.top + r.height * (50 + Math.sin(a) * edge) / 100, 5);
+    { const s = spotToScreen(node, { x: 50 + Math.cos(a) * edge, y: 50 + Math.sin(a) * edge }); sparkle(s.x, s.y, 5); }
     d.items = d.items.filter(it => Math.hypot(it.x - x, it.y - y) > BR - 2);
     if (bites.length >= BITES) {
       d.base = null; d.sauce = null; d.items = [];
@@ -427,14 +426,15 @@ function biteMask(node, bites) {
     const lr = layer.getBoundingClientRect();
     if (lr.width < 1) return;
     const holes = [];
+    const k = spotFrame(node).k; // bol vu de profil : la bouchée est une ellipse, comme son contenu
     bites.forEach(b => {
-      const cx = nr.left + nr.width * b.x / 100, cy = nr.top + nr.height * b.y / 100, rr = nr.width * b.r / 100;
-      holes.push([cx, cy, rr]);
-      for (let k = 0; k < 9; k++) { const a = b.a + Math.PI + (k / 8 - .5) * Math.PI * .9; holes.push([cx + Math.cos(a) * rr * .97, cy + Math.sin(a) * rr * .97, rr * .15]); }
+      const c = spotToScreen(node, b), rr = nr.width * b.r / 100;
+      holes.push([c.x, c.y, rr]);
+      for (let j = 0; j < 9; j++) { const a = b.a + Math.PI + (j / 8 - .5) * Math.PI * .9; holes.push([c.x + Math.cos(a) * rr * .97, c.y + Math.sin(a) * rr * .97 * k, rr * .15]); }
     });
     const g = holes.map(([cx, cy, rr]) => {
       const px = (cx - lr.left) / lr.width * 100, py = (cy - lr.top) / lr.height * 100;
-      const rx = rr / lr.width * 100, ry = rr / lr.height * 100;
+      const rx = rr / lr.width * 100, ry = rr * k / lr.height * 100;
       return `radial-gradient(ellipse ${rx.toFixed(2)}% ${ry.toFixed(2)}% at ${px.toFixed(2)}% ${py.toFixed(2)}%, transparent 97%, #000 100%)`;
     }).join(',');
     layer.style.webkitMaskImage = layer.style.maskImage = g;

@@ -48,7 +48,7 @@ Object.assign(STEPS, {
     let count = 0, k = 0, progress = 0, busy = false;
     const show = () => { veg.innerHTML = art(k === 0 ? src : k >= STRIPS ? src + '-peeled' : `${src}-peel-${k}`); };
     show(); popIn(veg, .1);
-    card([src, 'peeler', 'arrow', src + '-peeled'].concat(n > 1 ? [{ dots: n }] : []), st.label);
+    card([src, 'peeler', 'arrow', src + '-peeled'].concat(n > 1 ? [{ dots: n }] : []));
     Cue.set({ to: () => veg, swipe: true });
     // le fruit épluché va sur l'assiette ; le suivant arrive
     const next = () => {
@@ -84,7 +84,7 @@ Object.assign(STEPS, {
     toolAt(tool, dishEl, 1.08, .35, 0);
     const n = st.n || 6, fs0 = dish.fs || 0, s0 = dish.items.map(i => i.s);
     let count = 0, busy = false;
-    card(['masher', 'tap', { dots: n }], st.label);
+    card(['masher', 'tap', { dots: n }]);
     Cue.set({ to: () => dishEl });
     onStageTap(e => {
       if (busy || count >= n || !hitTest(e.clientX, e.clientY, dishEl, 10)) return;
@@ -117,7 +117,7 @@ Object.assign(STEPS, {
     { const { W, H } = stageSize(), s = Math.min(56, H - 10, W - 24); putDish(dishEl, W / 2, H / 2, s); }
     const tool = handTool('whisk', 20, [-50, -85], 10);
     toolAt(tool, dishEl, .82, .3, 0);
-    card(['whisk', 'swipe'], st.label);
+    card(['whisk', 'swipe']);
     Cue.set({ to: () => dishEl, swipe: true });
     const fs0 = dish.fs || .5, goal = st.fs || .95, s0 = dish.items.map(i => i.s);
     let progress = 0, lastDraw = 0;
@@ -168,7 +168,7 @@ Object.assign(STEPS, {
           park();
         }));
     } }));
-    card(['ice-scoop', 'arrow', dish.type + '-icon', { dots: n }], st.label);
+    card(['ice-scoop', 'arrow', dish.type + '-icon', { dots: n }]);
     Cue.set({ from: () => tubs.find(t => !t.classList.contains('done')), to: () => dishEl });
   },
 
@@ -184,7 +184,7 @@ Object.assign(STEPS, {
     const spots = (st.spots || Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; return [50 + Math.cos(a) * 25, 50 + Math.sin(a) * 25]; }))
       .map(([x, y]) => ({ x, y }));
     let count = 0, busy = false;
-    card(['piping-bag', 'tap', { dots: n }], st.label);
+    card(['piping-bag', 'tap', { dots: n }]);
     Cue.set({ to: () => dishEl });
     onStageTap(e => {
       if (busy || count >= n || !hitTest(e.clientX, e.clientY, dishEl, 10)) return;
@@ -214,7 +214,7 @@ Object.assign(STEPS, {
     putAt(timer, Math.min(W - 9, cx + D / 2 + 12), cy, 16, 16);
     gsap.set(lid, { transformOrigin: '50% 0%', transformPerspective: vm(140), rotationX: -118 }); // ouvert
     let phase = 'close', lastDraw = 0, steam = null;
-    card(['waffle-icon', 'tap'], st.label);
+    card(['waffle-icon', 'tap']);
     Cue.set({ to: () => lid });
     const heat = { p: 0 }, t0 = dish.base ? dish.base.t || 0 : 0;
     const cooking = gsap.to(heat, { p: 1, duration: st.time || 5, ease: 'none', paused: true,

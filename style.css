@@ -30,10 +30,11 @@ svg { display: block; overflow: visible; }
 @keyframes wobble { 25% { transform: rotate(-6deg) scale(1.04); } 75% { transform: rotate(6deg) scale(1.04); } }
 
 /* ===== Décor =====
-   Cuisine peinte (Gemini, art-src/ gitignoré) : mur en haut, plan de travail en bois en bas, calme au centre
-   pour que les plats et ingrédients s'y lisent bien. Image fixe : rastérisée une fois, rien ne bouge (0 repeinte). */
-#decor { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #f7ecd9 url(art/bg-l.webp) center bottom / cover no-repeat; }
-@media (orientation: portrait) { #decor { background-image: url(art/bg-p.webp); } }
+   Mur de cuisine peint (Gemini, art-src/ gitignoré) : détails en haut et sur les bords, calme dessous. Le plan de travail
+   et le meuble à racks ne sont pas dans le décor : ils suivent la mise en page (.stage::before, .pantry).
+   Sol (couleur unie) sous la barre système du bas. Image fixe : rastérisée une fois, rien ne bouge (0 repeinte). */
+#decor { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: linear-gradient(to top, #ead0ad var(--sab, 0px), transparent 0), #fbe9d3 url(art/wall-l.webp) center top / cover no-repeat; }
+@media (orientation: portrait) { #decor { background-image: linear-gradient(to top, #ead0ad var(--sab, 0px), transparent 0), url(art/wall-p.webp); } }
 
 /* ===== Écrans ===== */
 /* zones sûres (barres système Android, kit --sat/--sab…) : l'écran s'en écarte, le décor passe dessous */
@@ -104,6 +105,13 @@ svg { display: block; overflow: visible; }
 #game .play { flex: 1; width: 100%; min-height: 0; display: flex; }
 .work { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .stage { position: relative; flex: 1; width: 100%; min-width: 0; min-height: 0; margin-top: calc(3vmin + max(9px, 1.4vmin)); }
+/* le dessus du plan de travail (peint, art/worktop.webp), au bas de la scène, d'un seul tenant avec le meuble dessous :
+   les plats et appareils posés en bas de la scène sont dessus */
+.stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(16vmin, 42%, 40vmin); z-index: -1; pointer-events: none;
+  background: url(art/worktop.webp) center / 100% 100% no-repeat; }
+/* téléphone en portrait : la scène est haute et les appareils s'y empilent (couper, cuire) : le plan de travail, vu un peu
+   d'en haut, en prend presque toute la hauteur ; le mur garde le haut (casseroles, fenêtre) */
+@media (orientation: portrait) and (max-aspect-ratio: 3/5) { .stage::before { height: 80%; } }
 
 /* L'ours et sa carte-image */
 .guide { position: relative; z-index: 5; flex: none; display: flex; pointer-events: none; }
@@ -127,7 +135,6 @@ svg { display: block; overflow: visible; }
 .card-dots { display: flex; flex-direction: column; flex-wrap: wrap; max-height: 12vmin; gap: .8vmin; margin-left: 1vmin; }
 .card-dots span { width: 3vmin; height: 3vmin; border-radius: 50%; border: .5vmin solid #5b3a29; background: #fff; transition: background .3s, transform .3s; }
 .card-dots span.on { background: #6ad35a; transform: scale(1.2); }
-.card-label { font-size: 2.6vmin; color: #8a7060; text-align: center; margin-top: .6vmin; }
 
 @media (orientation: landscape) {
   #game .play { flex-direction: row; }
@@ -144,6 +151,8 @@ svg { display: block; overflow: visible; }
 }
 @media (orientation: portrait) {
   #game .play { flex-direction: column; }
+  /* le sol, sous le meuble : l'ours est debout devant (ombre du socle en haut) */
+  .guide { background: linear-gradient(rgba(90,55,25,.22), rgba(90,55,25,0) 2.5vmin), #ead0ad; }
   /* bande du bas : [🌈 ⛶] [ours] [carte] ... [🔄] [🏠 au-dessus de 👆] */
   .guide { order: 2; height: 30vmin; flex-direction: row; align-items: flex-end; gap: 1.5vmin; padding: 1vmin 19vmin 2vmin 13vmin; }
   body:has(.tk-upd) .guide { padding-right: 27vmin; }
@@ -156,7 +165,7 @@ svg { display: block; overflow: visible; }
   body[data-screen="game"] .tk-upd { top: auto; bottom: calc(4vmin + var(--sab, 0px)); right: calc(18vmin + var(--sar, 0px)); }
 }
 /* téléphone en portrait (écran haut et étroit) : la carte de l'ours, seul guide de l'étape, en grand sur toute la largeur
-   au-dessus des boutons, l'ours dessous entre les boutons (cases du garde-manger : plus bas, après .shelf) */
+   au-dessus des boutons, l'ours dessous entre les boutons (emplacements du meuble : plus bas, après .shelf) */
 @media (orientation: portrait) and (max-aspect-ratio: 3/5) {
   .guide, body:has(.tk-upd) .guide { height: auto; flex-direction: column; align-items: center; gap: 4vmin; padding: 1vmin 2vmin 3vmin; }
   .guide-char { width: 24vmin; height: 24vmin; }
@@ -168,7 +177,6 @@ svg { display: block; overflow: visible; }
   .card-arrow { width: 7vmin; height: 7vmin; }
   .card-dots { max-height: 16vmin; }
   .card-dots span { width: 4vmin; height: 4vmin; }
-  .card-label { font-size: 3.4vmin; }
 }
 
 /* ===== Aides : cible qui pulse, flèche, main qui montre le geste ===== */
@@ -205,18 +213,15 @@ svg { display: block; overflow: visible; }
   transition: left .5s, top .5s, opacity .5s, transform .5s;
 }
 .dish .it svg { width: 100%; height: 100%; filter: drop-shadow(0 .4vmin 0.32vmin rgba(60,35,20,.23)); }
-.dish.bowl {
-  /* intérieur creux : la paroi en haut à gauche est à l'ombre, celle d'en bas à droite prend la lumière */
-  background: radial-gradient(circle at 56% 60%, #fff 0 36%, #fdeef3 52%, #f6d2df 70%, #eab3c7);
-  border: calc(var(--size) * .07) solid #ff8fb1;
-  box-shadow: inset .5vmin .8vmin 1.4vmin rgba(150,40,80,.2), 0 1.2vmin 0 #e86b97, 0 2.2vmin 3vmin rgba(60,20,30,.25);
-}
-/* reflet sur le bord du bol : un arc continu en haut à gauche, découpé en anneau sur l'épaisseur du bord */
-.dish.bowl::before {
-  content: ""; position: absolute; inset: calc(var(--size) * -.07); border-radius: 50%; pointer-events: none;
-  background: conic-gradient(from 200deg, rgba(255,255,255,0), rgba(255,255,255,.55) 30%, rgba(255,255,255,0) 55%);
-  -webkit-mask: radial-gradient(closest-side, transparent 85%, #000 87%); mask: radial-gradient(closest-side, transparent 85%, #000 87%);
-}
+/* bol peint vu de face, un peu plongeant (art/bowl.webp, posé en bas de la boîte carrée du plat) : le contenu est dans
+   l'ouverture, une ellipse centrée à 41 % de la hauteur, écrasée à .42 (BOWL dans steps.js) ; les morceaux gardent leur forme */
+.dish.bowl { border-radius: 0; background: url(art/bowl.webp) center bottom / 100% auto no-repeat; }
+.dish.bowl::before { content: ""; position: absolute; left: 22%; right: 22%; bottom: -3%; height: 9%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(90,40,50,.3), rgba(90,40,50,0)); }
+.dish.bowl .fill { inset: auto; left: 14%; top: 5%; width: 72%; height: 72%; transform: scale(var(--fs, 0), calc(var(--fs, 0) * .42)); }
+.dish.bowl .fill.sauce { left: 20%; top: 11%; width: 60%; height: 60%; }
+.dish.bowl .items { inset: auto; left: 0; top: -9%; width: 100%; height: 100%; transform: scaleY(.42); }
+.dish.bowl .it { transform: translate(-50%, -50%) scaleY(2.381) rotate(var(--r, 0deg)) scale(var(--s, 1)); }
 .dish.pan {
   /* fond métallique : reflet en haut à gauche, paroi plus sombre */
   background: radial-gradient(circle at 38% 34%, #72727f 0, #565662 30%, #43434d 56%, #34343c 62%, #4b4b56 78%, #2c2c33);
@@ -281,18 +286,24 @@ svg { display: block; overflow: visible; }
 .dish.pouring { z-index: 4; transition: left .6s, top .6s, width .6s, height .6s; }
 .stream { position: absolute; z-index: 3; width: 24px; border-radius: 12px; box-shadow: inset -4px 0 0 rgba(0,0,0,.08); }
 
-/* ===== Étagère, plateau et ingrédients ===== */
-/* garde-manger : sous la scène, une étagère de bois à cases (une par objet), dans tous les formats (Alban, 14/12/2026,
-   comme le potager). Vide (étape sans rien à prendre), il disparaît. Au-dessus des plats pendant qu'on glisse.
-   Case : --case-max, ou moins si beaucoup d'objets (100cqw = largeur du garde-manger). */
+/* ===== Meuble à racks et ingrédients ===== */
+/* Le meuble sous le plan de travail (Alban, 14/12/2026 : « comme un meuble avec des racks en dessous du plan de travail ») :
+   peint (art/cabinet.webp), étiré en largeur par border-image (bord du plan de travail en haut, montants sur les côtés,
+   fond du rack et socle en bas, le dos du rack au milieu). Les ingrédients sont posés dedans, un emplacement par objet ;
+   téléphone en portrait, 4 objets ou plus : deux racks l'un sur l'autre (planche peinte, art/plank.webp).
+   Vide, le rack reste (meuble), en plus bas. Au-dessus des plats pendant qu'on glisse.
+   Emplacement : --case-max, ou moins si beaucoup d'objets (100cqw = largeur intérieure du meuble). */
 .pantry { position: relative; z-index: 25; flex: none; display: flex; justify-content: center; container-type: inline-size;
-  --case-max: 17vmin; --gap: 2vmin; --pad: 2.5vmin; padding: 1vmin 2vmin 1.6vmin; }
-.pantry:empty { display: none; }
+  --case-max: 17vmin; --gap: 2vmin; --pad: 1vmin; --plank: 3.6vmin;
+  border-style: solid; border-width: 4.5vmin 5vmin 9.6vmin;
+  border-image: url(art/cabinet.webp) 90 144 192 fill / 4.5vmin 5vmin 9.6vmin / 0 stretch; padding: 1.4vmin 0 0; }
+.pantry:empty { padding-top: 7vmin; }
 .shelf {
-  --case: min(var(--case-max), calc((100cqw - 2 * var(--pad) - (var(--n, 1) - 1) * var(--gap)) / var(--n, 1)));
-  flex: 1; display: flex; justify-content: center; gap: var(--gap); padding: 1.4vmin var(--pad); border-radius: 3vmin;
-  background: #d9a36a; background-image: repeating-linear-gradient(0deg, rgba(110, 60, 25, .07) 0 .4vmin, transparent .4vmin 3.5vmin);
-  box-shadow: inset 0 0 0 .6vmin #b07a45, inset 0 -1vmin 0 rgba(110, 60, 25, .18), 0 .8vmin 0 rgba(90, 50, 20, .16);
+  --cols: var(--n, 1);
+  --case: min(var(--case-max), calc((100cqw - 2 * var(--pad) - (var(--cols) - 1) * var(--gap)) / var(--cols)));
+  position: relative; flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end;
+  width: calc(var(--cols) * var(--case) + (var(--cols) - 1) * var(--gap) + 2 * var(--pad));
+  column-gap: var(--gap); row-gap: var(--plank); padding: 0 var(--pad); margin-bottom: -2vmin; /* posés au milieu du fond du rack */
 }
 .ingredient {
   position: relative; width: 17vmin; height: 17vmin; display: flex; align-items: center; justify-content: center;
@@ -300,15 +311,19 @@ svg { display: block; overflow: visible; }
   box-shadow: 0 1vmin 0 rgba(0,0,0,.12); touch-action: none;
 }
 .ingredient svg { width: 78%; height: 78%; }
-/* sur l'étagère peinte : l'ingrédient est posé sur la planche (pas de cadre), une ombre douce dessinée dessous
-   (dégradé fixe, pas de flou) ; la case garde sa taille pour le doigt */
-.shelf .ingredient { width: var(--case); height: var(--case); border: none; border-radius: 2.4vmin;
-  background: rgba(255, 240, 215, .45); box-shadow: inset 0 .7vmin 0 rgba(110, 60, 25, .16); }
-.shelf .ingredient svg { width: 84%; height: 84%; }
-.shelf .ingredient.dragging { background: transparent; box-shadow: none; }
-/* téléphone en portrait : cases plus grandes, marges serrées (≥ 64 px même à 5 objets) */
+/* dans le rack : l'ingrédient est posé sur le bois (pas de cadre), une ombre douce dessinée dessous
+   (dégradé fixe, pas de flou) ; l'emplacement garde sa taille pour le doigt */
+.shelf .ingredient { width: var(--case); height: var(--case); border: none; border-radius: 0; background: transparent; box-shadow: none; align-items: flex-end; }
+.shelf .ingredient::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: 0; height: 14%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(70, 38, 14, .38), rgba(70, 38, 14, 0)); }
+.shelf .ingredient.dragging::before, .shelf .ingredient.used::before { display: none; }
+.shelf .ingredient svg { width: 88%; height: 88%; }
+/* téléphone en portrait : emplacements plus grands (≥ 64 px), montants plus fins ; 4 objets ou plus : deux racks */
 @media (orientation: portrait) and (max-aspect-ratio: 3/5) {
-  .pantry { --case-max: 24vmin; --gap: 1.2vmin; --pad: 1.4vmin; padding: 1vmin 1vmin 1.6vmin; }
+  .pantry { --case-max: 26vmin; --gap: 1.5vmin; --pad: 1vmin; border-width: 4.5vmin 3.5vmin 9.6vmin; border-image-width: 4.5vmin 3.5vmin 9.6vmin; }
+  .shelf[data-two] { --cols: var(--n2); }
+  .shelf[data-two]::before { content: ""; position: absolute; left: 50%; width: 100cqw; transform: translateX(-50%); z-index: -1; pointer-events: none;
+    top: calc(var(--case) - 1.4vmin); height: calc(var(--plank) + 2vmin); background: url(art/plank.webp) center / 100% 100% no-repeat; }
 }
 .ingredient.dragging { box-shadow: 0 3vmin 3vmin rgba(0,0,0,.25); background: transparent; border-color: transparent; }
 .ingredient.used { visibility: hidden; }

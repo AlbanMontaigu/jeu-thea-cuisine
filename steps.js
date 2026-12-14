@@ -31,15 +31,18 @@ function toStage(p) { const s = stage.getBoundingClientRect(); return { x: p.x -
 function stagePt(node, fx = .5, fy = .5) { const b = node.box; return { x: vm(b.cx + b.w * (fx - .5)), y: vm(b.cy + b.h * (fy - .5)) }; }
 /* échelle de fin d'un vol pour qu'il se pose à la taille exacte du morceau (largeur .it = 22 % du plat, cf. style.css) */
 const landScale = (dishEl, name, s, flyVmin = 14) => dishEl.getBoundingClientRect().width * .22 * s * itemSize(name) / vm(flyVmin);
-/* point d'un plat (x, y en %) ↔ point de l'écran */
+/* point d'un plat (x, y en %) ↔ point de l'écran. Le bol est vu de face, un peu plongeant : son contenu est dans
+   l'ouverture, ellipse centrée à cy % de la hauteur et écrasée à k (style.css, .dish.bowl) ; les autres plats, vus du dessus. */
+const BOWL = { cy: 41, k: .42 };
+const spotFrame = node => node.classList.contains('bowl') ? BOWL : { cy: 50, k: 1 };
 function spotToScreen(node, s) {
-  const r = node.getBoundingClientRect();
-  return { x: r.left + r.width * s.x / 100, y: r.top + r.height * s.y / 100 };
+  const r = node.getBoundingClientRect(), f = spotFrame(node);
+  return { x: r.left + r.width * s.x / 100, y: r.top + r.height * (f.cy + (s.y - 50) * f.k) / 100 };
 }
 function screenToSpot(node, p, maxR = 28) {
   if (!p) return randomSpot(maxR);
-  const r = node.getBoundingClientRect();
-  let x = (p.x - r.left) / r.width * 100 - 50, y = (p.y - r.top) / r.height * 100 - 50;
+  const r = node.getBoundingClientRect(), f = spotFrame(node);
+  let x = (p.x - r.left) / r.width * 100 - 50, y = ((p.y - r.top) / r.height * 100 - f.cy) / f.k;
   const d = Math.hypot(x, y);
   if (d > maxR) { x *= maxR / d; y *= maxR / d; }
   return { x: 50 + x, y: 50 + y };
@@ -53,11 +56,12 @@ const nearest = (list, p) => list.reduce((a, b) => (Math.hypot(b.x - p.x, b.y - 
 const onStageTap = fn => { stage.onpointerdown = Scope.bind(e => { e.preventDefault(); fn(e); }); };
 const onTap = (node, fn) => node.addEventListener('pointerdown', Scope.bind(e => { e.preventDefault(); e.stopPropagation(); fn(e); }));
 
-/* Le garde-manger (#pantry, sous la scène) : une étagère à cases, une case par objet à prendre ; la scène ne
-   contient que le plan de travail (Alban, 14/12/2026, comme le potager : « les ingrédients dans une étagère en dessous »).
-   Vide, il disparaît et la scène reprend la hauteur. Un objet lâché à côté revient dans sa case (drag). */
+/* Le meuble sous le plan de travail (#pantry, sous la scène) : des racks ouverts où sont posés les objets à prendre,
+   un emplacement par objet (Alban, 14/12/2026 : « comme un meuble avec des racks en dessous du plan de travail »).
+   4 objets ou plus : deux racks sur téléphone en portrait (--n2 par rack, style.css). Un objet lâché à côté revient à sa place (drag). */
 function pantryShelf(n) {
-  const shelf = el('div', 'shelf'); shelf.style.setProperty('--n', n); pantry.appendChild(shelf); return shelf;
+  const shelf = el('div', 'shelf'); shelf.style.setProperty('--n', n); shelf.style.setProperty('--n2', Math.ceil(n / 2));
+  if (n >= 4) shelf.dataset.two = ''; pantry.appendChild(shelf); return shelf;
 }
 /* Étagère : les bons ingrédients (src × st.n) mélangés aux intrus (st.wrong).
    Un intrus posé ou tapé : l'ours dit non. drop(ing, p, from) pour un bon ; renvoie { shelf, next() }. */
@@ -129,10 +133,10 @@ const STEPS = {
         if (count === st.n) { Cue.clear(); later(.6, ctx.done); }
       });
     } });
-    // le plat posé sur le plan de travail, au plus près de l'étagère du bas (glisser court)
-    { const { W, H } = stageSize(), size = Math.max(22, Math.min(44, H - 6, W - 6));
+    // le plat posé sur le plan de travail, au plus près du meuble (glisser court) ; scène haute (portrait) : plus grand
+    { const { W, H } = stageSize(), size = Math.max(22, Math.min(H > 90 ? 64 : 44, H - 6, W - 6));
       putDish(dishEl, W / 2, Math.max(H / 2, H - size / 2 - 8), size); }
-    card([st.src, 'arrow', dish.type + '-icon'].concat(st.n > 1 ? [{ dots: st.n }] : []), st.label);
+    card([st.src, 'arrow', dish.type + '-icon'].concat(st.n > 1 ? [{ dots: st.n }] : []));
     Cue.set({ from: sh.next, to: () => dishEl });
   },
 
@@ -156,7 +160,7 @@ const STEPS = {
       list.forEach((a, i) => { const p = el('div', 'piece', art(a)); p.style.setProperty('--r', ((i % 2 ? 1 : -1) * rand(4, 16)) + 'deg'); pieces.appendChild(p); });
     };
     showPieces();
-    card(['knife', st.src, 'arrow', st.res], st.label);
+    card(['knife', st.src, 'arrow', st.res]);
     Cue.set({ to: () => pieces });
     // c'est coupé : les morceaux sautent dans le plat un par un
     const toDish = () => {
@@ -198,7 +202,7 @@ const STEPS = {
     toolAt(spoon, dishEl, .78, .3, 0);
     const startColor = (dish.base && dish.base.color) || '#f4ede0';
     const startItems = dish.items.map(i => i.s);
-    card([tool, 'turn'], st.label);
+    card([tool, 'turn']);
     Cue.set({ to: () => dishEl, circle: true });
 
     let progress = 0, lastDraw = 0, finished = false;
@@ -237,7 +241,7 @@ const STEPS = {
     if (W >= 40 + TS + 12) { const [a, b] = share([40, TS], W); tx = b; putDish(dishEl, a, Math.max(21, Math.min(H * .38, ty - 30)), 40); }
     else { tx = W * .64; putDish(dishEl, W * .3, 22, 40); } // en diagonale
     putDish(tEl, tx, ty, TS);
-    card([dish.type + '-icon', 'arrow', st.to + '-icon'], st.label);
+    card([dish.type + '-icon', 'arrow', st.to + '-icon']);
     Cue.set({ from: () => dishEl, to: () => tEl });
     const d = drag(dishEl, { target: () => tEl, stay: true, onDrop: () => {
       d.disable(); Cue.clear();
@@ -305,10 +309,10 @@ Object.assign(STEPS, {
 
     let phase = isOven ? 'preheat' : 'put';
     const icon = dish.type + '-icon';
-    const askPut = () => { card([icon, 'arrow', isOven ? 'oven-icon' : 'stove-icon'], st.label); Cue.set({ from: () => dishEl, to: () => app }); };
+    const askPut = () => { card([icon, 'arrow', isOven ? 'oven-icon' : 'stove-icon']); Cue.set({ from: () => dishEl, to: () => app }); };
     if (isOven) {
       app.classList.add('cold');
-      card(['knob-icon', 'arrow', 'oven-icon', 'flame'], 'on allume le four');
+      card(['knob-icon', 'arrow', 'oven-icon', 'flame']);
       Cue.set({ to: () => app.querySelector('.knobs') });
     } else askPut();
 
@@ -456,7 +460,7 @@ Object.assign(STEPS, {
     const D = Math.max(22, Math.min(50, tt - 6, W - 2 * 27));
     const dishY = tt / 2, dishX = (W - D - 25) / 2 + D / 2, doneX = dishX + D / 2 + 15;
     putDish(dishEl, dishX, dishY, D);
-    card([st.toppings[0].src, st.toppings[1].src, 'arrow', dish.type + '-icon'], st.label);
+    card([st.toppings[0].src, st.toppings[1].src, 'arrow', dish.type + '-icon']);
     Cue.set({ from: () => tray.firstChild, to: () => dishEl });
   },
 });
