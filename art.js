@@ -391,8 +391,21 @@ function fillSVG(base, type) { return base ? svgWrap(relief(FILL[base.kind](base
    ni la pomme qu'on épluche, ni l'orange pressée). Un ingrédient absent de PAINTED reste en SVG. */
 const PAINTED = new Set(['flour', 'sugar', 'milk', 'butter', 'chocolate', 'honey', 'cream', 'cheese', 'water',
   'sauce-jar', 'compote', 'bread', 'olive', 'banana', 'tomato', 'mushroom', 'carrot', 'potato']);
-function art(name) {
-  if (PAINTED.has(name)) return svgWrap(`<image href="art/ing/${name}.webp" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMax meet"/>`, 'art painted');
+/* Peints aussi, mais seulement là où on les prend (meuble, carte de l'ours, vol vers le plat, œuf sur le bord du bol) :
+   dans le plat, sur la brochette ou une fois changés (œuf cassé, orange pressée), ils restent en SVG (art(name)). */
+const PAINTED_SHELF = new Set(['egg', 'strawberry', 'cherry', 'apple', 'orange-half', 'blueberry', 'grape', 'mint', 'candle',
+  'sprinkles', 'tub-vanilla', 'tub-strawberry', 'tub-chocolate', 'parsley', 'banana-slice', 'grape-one', 'blueberry-one']);
+/* Taille dessinée dans un emplacement du meuble (1 = l'emplacement entier, ≈ une bouteille de lait) : d'après la réalité,
+   une olive bien plus petite qu'un œuf, un œuf plus petit qu'une brique. L'emplacement (zone de touche) garde sa taille. */
+const SHELF_K = {
+  milk: 1, water: 1, bread: 1, banana: 1, carrot: 1, flour: 1, sugar: .98, 'sauce-jar': .96, compote: .96, honey: .93,
+  cheese: .93, chocolate: .93, butter: .88, cream: .88, potato: .86, tomato: .84, apple: .88, 'orange-half': .84,
+  'tub-vanilla': .9, 'tub-strawberry': .9, 'tub-chocolate': .9, sprinkles: .88, candle: .88, egg: .78, mushroom: .78,
+  grape: .8, parsley: .8, strawberry: .74, cherry: .78, mint: .7, olive: .66, blueberry: .68, 'banana-slice': .68,
+  'grape-one': .58, 'blueberry-one': .56,
+};
+function art(name, shelf) {
+  if (PAINTED.has(name) || (shelf && PAINTED_SHELF.has(name))) return svgWrap(`<image href="art/ing/${name}.webp" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMax meet"/>`, 'art painted');
   return svgWrap(FLAT.has(name) ? ART[name]() : relief(ART[name](), 'object'), 'art');
 }
 

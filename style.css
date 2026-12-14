@@ -295,11 +295,12 @@ svg { display: block; overflow: visible; }
    fond du rack et socle en bas, le dos du rack au milieu). Les ingrédients sont posés dedans, un emplacement par objet ;
    téléphone en portrait, 4 objets ou plus : deux racks l'un sur l'autre (planche peinte, art/plank.webp).
    Vide, le rack reste (meuble), en plus bas. Au-dessus des plats pendant qu'on glisse.
-   Emplacement : --case-max, ou moins si beaucoup d'objets (100cqw = largeur intérieure du meuble). */
+   Emplacement : --case-max, ou moins si beaucoup d'objets (100cqw = largeur intérieure du meuble).
+   Meuble compact (Alban, 14/12/2026 : il prenait près de la moitié du téléphone) : la scène et son bol sont la vedette. */
 .pantry { position: relative; z-index: 25; flex: none; display: flex; justify-content: center; container-type: inline-size;
-  --case-max: 17vmin; --gap: 2vmin; --pad: 1vmin; --plank: 3.6vmin;
-  border-style: solid; border-width: 4.5vmin 5vmin 9.6vmin;
-  border-image: url(art/cabinet.webp) 90 144 192 fill / 4.5vmin 5vmin 9.6vmin / 0 stretch; padding: 1.4vmin 0 0; }
+  --case-max: 15vmin; --gap: 2vmin; --pad: 1vmin; --plank: 3.6vmin;
+  border-style: solid; border-width: 4vmin 5vmin 8vmin;
+  border-image: url(art/cabinet.webp) 90 144 192 fill / 4vmin 5vmin 8vmin / 0 stretch; padding: 1.4vmin 0 0; }
 .pantry:empty { padding-top: 7vmin; }
 .shelf {
   --cols: var(--n, 1);
@@ -317,13 +318,13 @@ svg { display: block; overflow: visible; }
 /* dans le rack : l'ingrédient est posé sur le bois (pas de cadre), une ombre douce dessinée dessous
    (dégradé fixe, pas de flou) ; l'emplacement garde sa taille pour le doigt */
 .shelf .ingredient { width: var(--case); height: var(--case); border: none; border-radius: 0; background: transparent; box-shadow: none; align-items: flex-end; }
-.shelf .ingredient::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: 0; height: 14%; z-index: -1; pointer-events: none;
+.shelf .ingredient::before { content: ""; position: absolute; left: calc(50% - 36% * var(--k, 1)); right: calc(50% - 36% * var(--k, 1)); bottom: 0; height: calc(6% + 8% * var(--k, 1)); z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, rgba(70, 38, 14, .38), rgba(70, 38, 14, 0)); }
 .shelf .ingredient.dragging::before, .shelf .ingredient.used::before { display: none; }
-.shelf .ingredient svg { width: 88%; height: 88%; }
-/* téléphone en portrait : emplacements plus grands (≥ 64 px), montants plus fins ; 4 objets ou plus : deux racks */
+.shelf .ingredient svg { width: calc(100% * var(--k, 1)); height: calc(100% * var(--k, 1)); } /* taille réelle (SHELF_K, art.js) */
+/* téléphone en portrait : emplacements ≥ 64 px, montants plus fins ; 6 objets ou plus : deux racks */
 @media (orientation: portrait) and (max-aspect-ratio: 3/5) {
-  .pantry { --case-max: 26vmin; --gap: 1.5vmin; --pad: 1vmin; border-width: 4.5vmin 3.5vmin 9.6vmin; border-image-width: 4.5vmin 3.5vmin 9.6vmin; }
+  .pantry { --case-max: 24vmin; --gap: 1.5vmin; --pad: 1vmin; border-width: 4vmin 3.5vmin 8vmin; border-image-width: 4vmin 3.5vmin 8vmin; }
   .shelf[data-two] { --cols: var(--n2); }
   .shelf[data-two]::before { content: ""; position: absolute; left: 50%; width: 100cqw; transform: translateX(-50%); z-index: -1; pointer-events: none;
     top: calc(var(--case) - 1.4vmin); height: calc(var(--plank) + 2vmin); background: url(art/plank.webp) center / 100% 100% no-repeat; }
@@ -379,6 +380,7 @@ svg { display: block; overflow: visible; }
 .mix-ring .fg { fill: none; stroke: #ffd23f; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .15s; }
 
 /* Planche à découper et morceaux */
+.board, .oven, .stove { scale: var(--z, 1); } /* agrandis sur une scène haute (zoomAt, steps.js) */
 .board {
   position: absolute; width: 44vmin; height: 32vmin; border-radius: 4vmin;
   /* planche peinte (art/board.webp, poignée comprise) ; ombre portée = dégradé fixe dessous, pas de flou */

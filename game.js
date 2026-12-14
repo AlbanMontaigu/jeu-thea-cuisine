@@ -61,7 +61,7 @@ function card(parts) {
   bubbleEl.innerHTML = '';
   const row = el('div', 'card-row' + (parts.length > 5 ? ' small' : ''));
   parts.forEach(p => {
-    if (typeof p === 'string') row.appendChild(el('div', 'card-art' + (p === 'arrow' ? ' card-arrow' : ''), art(p)));
+    if (typeof p === 'string') row.appendChild(el('div', 'card-art' + (p === 'arrow' ? ' card-arrow' : ''), art(p, true)));
     else if (p.dots) {
       const d = el('div', 'card-dots');
       for (let i = 0; i < p.dots; i++) d.appendChild(el('span'));
@@ -220,8 +220,8 @@ function party() {
 
 /* Fait voler un dessin d'un point de l'écran à un autre, en arc (MotionPath).
    .then(fn) : fn est appelée à l'arrivée, jamais si l'étape a changé entre-temps. */
-function fly(name, from, to, { size = 14, dur = .65, endScale = 0.5 } = {}) {
-  const f = el('div', 'flyer', art(name)); fx.appendChild(f);
+function fly(name, from, to, { size = 14, dur = .65, endScale = 0.5, shelf = false } = {}) {
+  const f = el('div', 'flyer', art(name, shelf)); // shelf : part du meuble (image peinte, comme dans l'emplacement) fx.appendChild(f);
   f.style.width = f.style.height = size + 'vmin';
   const arrive = [];
   const lift = -Math.min(200, Math.abs(to.x - from.x) * 0.4 + 60);

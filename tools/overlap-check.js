@@ -123,6 +123,22 @@ const PAGE_HELPERS = () => {
       if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) issues.push(`${it.name} sort de l'écran`);
     });
     fixed.forEach(f => { if (f.left < -2 || f.right > innerWidth + 2 || f.top < -2 || f.bottom > innerHeight + 2) issues.push(`${f.name} sort de l'écran`); });
+    // échelle (Alban, 14/12/2026 : « les ingrédients plus gros que le bol […] bof ») : le récipient de l'étape est la vedette,
+    // un ingrédient du meuble est dessiné à moins de la moitié de sa largeur, sa zone de touche reste ≥ 56 px ;
+    // en portrait, le meuble prend au plus 25 % de la hauteur
+    if (st) {
+      const hosts = [...st.querySelectorAll('.dish, .board, .oven, .stove, .stick')].filter(vis).map(n => n.getBoundingClientRect().width);
+      const big = Math.max(0, ...hosts);
+      document.querySelectorAll('#pantry .shelf .ingredient:not(.used)').forEach(n => {
+        if (!vis(n)) return;
+        const c = n.getBoundingClientRect(), d = (n.querySelector('svg') || n).getBoundingClientRect().width * .9;
+        if (big && d >= big / 2) issues.push(`${label(n)} dessiné ${Math.round(d)} px ≥ ½ du récipient (${Math.round(big)} px)`);
+        if (Math.min(c.width, c.height) < 56) issues.push(`${label(n)} : zone de touche ${Math.round(Math.min(c.width, c.height))} px < 56`);
+      });
+      const pan = document.querySelector('#pantry');
+      if (innerHeight > innerWidth && vis(pan) && pan.getBoundingClientRect().height > innerHeight * .25)
+        issues.push(`#pantry ${Math.round(pan.getBoundingClientRect().height / innerHeight * 100)} % de la hauteur > 25 %`);
+    }
     return [...new Set(issues)];
   };
 };

@@ -143,7 +143,7 @@ Object.assign(STEPS, {
     const flavors = st.flavors, n = flavors.length;
     const slots = [{ x: 34, y: 60 }, { x: 66, y: 60 }, { x: 50, y: 34 }, { x: 50, y: 62 }].slice(0, n);
     const shelf = pantryShelf(n);
-    const tubs = flavors.map(f => { const t = el('div', 'ingredient', art('tub-' + f)); t.dataset.name = 'tub-' + f; shelf.appendChild(t); return t; });
+    const tubs = flavors.map(f => { const t = shelfItem('tub-' + f); shelf.appendChild(t); return t; });
     popIn(shelf.children, .2, .12);
     { const { W, H } = stageSize(), size = Math.max(22, Math.min(42, H - 6, W - 30));
       putDish(dishEl, (W - 14) / 2, H / 2, size); }

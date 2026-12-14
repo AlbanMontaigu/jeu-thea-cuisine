@@ -17,6 +17,9 @@ function putAt(node, cx, cy, w, h) {
   node.style.top = `calc(${cy / H * 100}% - ${h / 2}vmin)`;
   node.box = { cx, cy, w, h };
 }
+/* agrandit d'un facteur z un appareil dessiné en vmin (planche, four, plaque) : propriété CSS scale (--z, style.css),
+   indépendante du transform de GSAP ; node.box = la taille vue, pour viser et poser le plan de travail */
+function zoomAt(node, cx, cy, w, h, z) { putAt(node, cx, cy, w, h); node.style.setProperty('--z', z); node.box = { cx, cy, w: w * z, h: h * z }; }
 function putDish(node, cx, cy, size) { node.style.setProperty('--size', size + 'vmin'); putAt(node, cx, cy, size, size); }
 /* place le CENTRE d'un élément centré par translate(-50%, -50%) */
 function centerAt(node, cx, cy) { const { W, H } = stageSize(); node.style.left = cx / W * 100 + '%'; node.style.top = cy / H * 100 + '%'; }
@@ -71,11 +74,20 @@ const onTap = (node, fn) => node.addEventListener('pointerdown', Scope.bind(e =>
 
 /* Le meuble sous le plan de travail (#pantry, sous la scène) : des racks ouverts où sont posés les objets à prendre,
    un emplacement par objet (Alban, 14/12/2026 : « comme un meuble avec des racks en dessous du plan de travail »).
-   4 objets ou plus : deux racks sur téléphone en portrait (--n2 par rack, style.css). Un objet lâché à côté revient à sa place (drag). */
+   Une seule rangée basse ; 6 objets ou plus : deux racks sur téléphone en portrait (--n2 par rack, style.css).
+   Un objet lâché à côté revient à sa place (drag). */
 function pantryShelf(n) {
   const shelf = el('div', 'shelf'); shelf.style.setProperty('--n', n); shelf.style.setProperty('--n2', Math.ceil(n / 2));
-  if (n >= 4) shelf.dataset.two = ''; pantry.appendChild(shelf); return shelf;
+  if (n >= 6) shelf.dataset.two = ''; pantry.appendChild(shelf); return shelf;
 }
+/* un objet du meuble : peint, dessiné à sa taille réelle (--k, SHELF_K) dans un emplacement qui garde sa zone de touche
+   (Alban, 14/12/2026 : « les ingrédients plus gros que le bol […] bof ») */
+function shelfItem(name, cls = 'ingredient') {
+  const ing = el('div', cls, art(name, true)); ing.dataset.name = name;
+  ing.style.setProperty('--k', SHELF_K[name] || .7); return ing;
+}
+/* taille dessinée d'un objet du meuble, en vmin : le vol qui en part démarre à cette taille */
+const drawnV = ing => vOf((ing.querySelector('svg') || ing).getBoundingClientRect().width);
 /* Étagère : les bons ingrédients (src × st.n) mélangés aux intrus (st.wrong).
    Un intrus posé ou tapé : l'ours dit non. drop(ing, p, from) pour un bon ; renvoie { shelf, next() }. */
 function shelfOf(st, src, { target, drop, canStart = () => true }) {
@@ -84,8 +96,7 @@ function shelfOf(st, src, { target, drop, canStart = () => true }) {
   const shelf = pantryShelf(list.length);
   const good = [];
   list.forEach(name => {
-    const ing = el('div', 'ingredient', art(name));
-    ing.dataset.name = name; shelf.appendChild(ing);
+    const ing = shelfItem(name); shelf.appendChild(ing);
     if (name !== src) { drag(ing, { target, onDrop: () => false }); return; }
     good.push(ing);
     drag(ing, { target, canStart: () => canStart() && !ing.classList.contains('used'),
@@ -135,7 +146,8 @@ const STEPS = {
     let count = 0;
     const sh = shelfOf(st, st.src, { target: () => dishEl, drop: (ing, p, from) => {
       const spot = st.center ? { x: 50, y: 50 } : screenToSpot(dishEl, p);
-      fly(st.src, from, spotToScreen(dishEl, spot), { endScale: st.res ? landScale(dishEl, st.res, st.rs || 0.85) : 0.3 }).then(() => {
+      const fs = drawnV(ing);
+      fly(st.src, from, spotToScreen(dishEl, spot), { shelf: true, size: fs, endScale: st.res ? landScale(dishEl, st.res, st.rs || 0.85, fs) : 0.3 }).then(() => {
         count++;
         cardCount(count);
         if (st.res) addItem(dish, st.res, spot, st.rs || 0.85);
@@ -147,8 +159,8 @@ const STEPS = {
       });
     } });
     // le plat posé sur le plan de travail, au plus près du meuble (glisser court) ; scène haute (portrait) : un peu plus grand
-    // (Alban, 14/12/2026 : bol réduit d'un tiers, il mangeait la moitié de l'écran du téléphone)
-    { const { W, H } = stageSize(), size = Math.max(22, Math.min(H > 90 ? 44 : 34, H - 6, W - 6));
+    // (Alban, 14/12/2026 : le bol est la vedette, entre trop gros (64) et rikiki (44) ; les ingrédients restent bien plus petits)
+    { const { W, H } = stageSize(), size = Math.max(22, Math.min(H > 90 ? 58 : 44, H - 6, W - 6));
       putDish(dishEl, W / 2, Math.max(H / 2, H - size / 2 - 8), size); }
     card([st.src, 'arrow', dish.type + '-icon'].concat(st.n > 1 ? [{ dots: st.n }] : []));
     Cue.set({ from: sh.next, to: () => dishEl });
@@ -162,7 +174,9 @@ const STEPS = {
     { const { W, H } = stageSize(), BW = 44, BH = 32, K = 10; // K : le couteau dépasse au-dessus de la planche
       // côte à côte ; l'un sous l'autre si la place manque en largeur ou si la scène est haute (téléphone en portrait)
       if (H < W * 1.3 && W >= BW + 32 + 16) { const [bx, dx] = share([BW + 5, 32], W); putAt(board, bx - 2.5, Math.max(H / 2, BH / 2 + K + 1), BW, BH); putDish(dishEl, dx, H / 2, 32); }
-      else { const ds = Math.max(20, Math.min(32, H - BH - K - 8)), [by, dy] = share([BH + K, ds], H); putAt(board, W / 2, by + K / 2, BW, BH); putDish(dishEl, W / 2, dy, ds); } }
+      else { // scène haute : la planche est la vedette, agrandie (jusqu'à × 1,5)
+        const ds = Math.max(20, Math.min(36, H - BH - K - 8)), z = Math.max(1, Math.min(1.5, (W - 8) / BW, (H - ds - 16) / (BH + K)));
+        const [by, dy] = share([(BH + K) * z, ds], H); zoomAt(board, W / 2, by + K * z / 2, BW, BH, z); putDish(dishEl, W / 2, dy, ds); } }
     const pieces = el('div', 'pieces'); board.appendChild(pieces);
     const knife = el('div', 'knife', art('knife')); board.appendChild(knife);
     stage.appendChild(board);
@@ -207,7 +221,7 @@ const STEPS = {
     const { dish, dishEl } = ctx;
     stage.appendChild(dishEl); ctx.redraw();
     const ring = el('div', 'mix-ring', '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="bg"/><circle cx="50" cy="50" r="46" class="fg" pathLength="100"/></svg>');
-    { const { W, H } = stageSize(), s = Math.min(42, H - 16, W - 16);
+    { const { W, H } = stageSize(), s = Math.min(H > 90 ? 58 : 44, H - 16, W - 16);
       putDish(dishEl, W / 2, H / 2, s); ring.style.width = ring.style.height = (s + 12) + 'vmin'; putAt(ring, W / 2, H / 2, s + 12, s + 12); }
     stage.insertBefore(ring, dishEl);
     const fg = ring.querySelector('.fg');
@@ -312,12 +326,12 @@ Object.assign(STEPS, {
     }
     // le plat à côté de l'appareil (au-dessus s'il manque de largeur ou si la scène est haute) ; le minuteur prendra la place du plat
     const AW = isOven ? 50 : 56, AH = isOven ? 52 : 44, DS = 28, { W, H } = stageSize();
-    let ax, ay, dx, dy;
+    let ax, ay, dx, dy, z = 1;
     if (H < W * 1.3 && W >= AW + DS + 10) { [dx, ax] = share([DS, AW], W); ay = H / 2 + 1; dy = H / 2; }
-    else { [dy, ay] = share([DS, AH], H); ax = dx = W / 2; }
-    putAt(app, ax, ay, AW, AH);
+    else { z = Math.max(1, Math.min(1.35, (W - 8) / AW, (H - 14) / (AH + DS))); [dy, ay] = share([DS * z, AH * z], H); ax = dx = W / 2; } // scène haute : appareil agrandi
+    zoomAt(app, ax, ay, AW, AH, z);
     stage.appendChild(app);
-    stage.appendChild(dishEl); putDish(dishEl, dx, dy, DS); ctx.redraw();
+    stage.appendChild(dishEl); putDish(dishEl, dx, dy, DS * z); ctx.redraw();
     const timer = el('div', 'timer', art('clock')); putAt(timer, dx, dy, 16, 16); timer.style.display = 'none';
     stage.appendChild(timer);
 
@@ -387,7 +401,7 @@ Object.assign(STEPS, {
       phase = 'moving'; d.disable(); Cue.clear();
       gsap.to(dishEl, { x: 0, y: 0, scale: 1, duration: .6 });
       if (isOven) {
-        putDish(dishEl, ax, ay + 8, 18);
+        putDish(dishEl, ax, ay + 8 * z, 18 * z);
         later(.65, () => {
           dishEl.remove();
           mini = makeDishEl(); mini.style.setProperty('--size', '18vmin'); // tient dans la vitre peinte
@@ -397,7 +411,7 @@ Object.assign(STEPS, {
           startCooking();
         });
       } else {
-        putDish(dishEl, ax, ay, 30);
+        putDish(dishEl, ax, ay, 30 * z);
         later(.65, () => {
           phase = 'light';
           card(['knob-icon', 'arrow', 'flame']);
@@ -448,12 +462,13 @@ Object.assign(STEPS, {
     const tray = pantryShelf(st.toppings.length);
     let count = 0, btn = null;
     st.toppings.forEach(t => {
-      const ing = el('div', 'ingredient', art(t.src));
+      const ing = shelfItem(t.src);
       tray.appendChild(ing);
       drag(ing, { target: () => dishEl, onDrop: (p, from) => {
         if (count >= 20) return;
         const spot = screenToSpot(dishEl, p, 30);
-        fly(t.src, from, spotToScreen(dishEl, spot), { endScale: landScale(dishEl, t.res, 0.8) }).then(() => {
+        const fs = drawnV(ing);
+        fly(t.src, from, spotToScreen(dishEl, spot), { shelf: true, size: fs, endScale: landScale(dishEl, t.res, 0.8, fs) }).then(() => {
           addItem(dish, t.res, spot, 0.8); ctx.redraw();
           const s = spotToScreen(dishEl, spot); sparkle(s.x, s.y, 4);
           count++;

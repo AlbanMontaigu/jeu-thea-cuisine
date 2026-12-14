@@ -21,18 +21,19 @@ Object.assign(STEPS, {
     let count = 0, busy = false;
     const ask = () => { card(['egg', 'arrow', dish.type + '-icon', { dots: st.n }]); cardCount(count); Cue.set({ from: sh.next, to: () => dishEl }); };
     const sh = shelfOf(st, 'egg', { target: () => dishEl, canStart: () => !busy, drop: (ing, p, from) => { busy = true; onRim(from); } });
-    { const { W, H } = stageSize(), size = Math.max(22, Math.min(34, H - 16, W - 6));
+    let eggS = 12; // l'œuf posé sur le bord : à l'échelle du bol
+    { const { W, H } = stageSize(), size = Math.max(22, Math.min(H > 90 ? 58 : 44, H - 16, W - 6)); eggS = Math.round(size * .27);
       putDish(dishEl, W / 2, Math.max((H + 8) / 2, H - size / 2 - 8), size); }
     ask();
 
     // l'œuf se pose sur le bord du bol ; on tape dessus pour le casser
     const onRim = from => {
       Cue.clear();
-      const egg = el('div', 'egg-rim on-dish', art('egg'));
-      egg.style.width = egg.style.height = '15vmin';
+      const egg = el('div', 'egg-rim on-dish', art('egg', true));
+      egg.style.width = egg.style.height = eggS + 'vmin';
       gsap.set(egg, { ...lt(stagePt(dishEl, .5, .1)), xPercent: -50, yPercent: -50 });
       stage.appendChild(egg);
-      fly('egg', from, centerOf(egg), { size: 15, endScale: 1, dur: .45 }).then(() => {
+      fly('egg', from, centerOf(egg), { shelf: true, size: eggS, endScale: 1, dur: .45 }).then(() => {
         egg.classList.add('in');
         card(['egg', 'tap', 'tap']); Cue.set({ to: () => egg });
       });
@@ -114,11 +115,11 @@ Object.assign(STEPS, {
 
     const onCone = from => {
       phase = 'wait'; Cue.clear();
-      const half = el('div', 'held on-dish orange-on', art('orange-half')); stage.appendChild(half);
+      const half = el('div', 'held on-dish orange-on', art('orange-half', true)); stage.appendChild(half);
       const p = stagePt(juicer, .5, .42);
       gsap.set(half, { ...lt(p), xPercent: -50, yPercent: -50 });
       const s = stage.getBoundingClientRect();
-      fly('orange-half', from, { x: s.left + p.x, y: s.top + p.y }, { size: 16, endScale: 1, dur: .45 }).then(() => {
+      fly('orange-half', from, { x: s.left + p.x, y: s.top + p.y }, { shelf: true, size: 16, endScale: 1, dur: .45 }).then(() => {
         half.classList.add('in'); phase = 'turn';
         card(['orange-half', 'turn']); Cue.set({ to: () => juicer, circle: true });
         let progress = 0, drops = 0, rot = 0;
@@ -410,7 +411,7 @@ Object.assign(STEPS, {
     };
 
     shuffle(st.pattern.slice()).forEach(name => {
-      const ing = el('div', 'ingredient', art(name));
+      const ing = shelfItem(name);
       ing.dataset.name = name; tray.appendChild(ing); ings[name] = ing;
       drag(ing, { target: () => stick, canStart: () => !busy, onDrop: (p, from) => take(name, ing, from) });
     });

@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
 // [nom, recette, étape] ; étape -1 = écran de fin
 // prep : plat dans l'état de l'étape (on saute les étapes d'avant) ; then : classes ajoutées à l'appareil pour voir l'état « allumé »
 const EGGS = [{ art: 'egg-cracked', x: 42, y: 46, s: .85, r: -10 }, { art: 'egg-cracked', x: 60, y: 56, s: .85, r: 20 }];
-const CASES = [['recette', 'crepes', 0], ['bol-lait', 'crepes', 2, { type: 'bowl', base: { kind: 'flour' }, fs: .55, items: EGGS }],
+const CASES = [['recette', 'crepes', 0], ['oeufs-intrus', 'cookies', 3, { type: 'bowl', base: { kind: 'flour' }, fs: .55 }], ['bol-lait', 'crepes', 2, { type: 'bowl', base: { kind: 'flour' }, fs: .55, items: EGGS }],
   ['bol-pate', 'crepes', 3, { type: 'bowl', base: { kind: 'liquid', color: '#fbf6ea' }, fs: .92, items: EGGS }], ['decoupe', 'fruits', 0],
   ['plaque', 'crepes', 5, { type: 'pan', base: { kind: 'crepe', t: 0 }, fs: .94 }, '.stove:on'],
   ['four', 'gateau', 6, { type: 'mold', base: { kind: 'cake', t: 0 }, fs: .94 }],
