@@ -303,7 +303,15 @@ function makeDishEl() {
    apparaissent ou s'en vont) : c'est un affichage de données, pas une animation de geste. */
 const baseKey = b => b ? `${b.kind}|${b.color || ''}|${(b.t || 0).toFixed(2)}` : '';
 function drawDish(node, d) {
-  node.classList.remove('bowl', 'pan', 'mold', 'plate', 'pot', 'sheet', 'glass', 'waffle'); node.classList.add('dish', d.type);
+  node.classList.remove(...Object.keys(DISH)); node.classList.add('dish', d.type);
+  // la peinture et l'ouverture du récipient (DISH, steps.js) : style.css les lit
+  const f = DISH[d.type];
+  if (node.dataset.frame !== d.type) {
+    node.dataset.frame = d.type;
+    const v = { '--iw': f.iw, '--ix': f.ix, '--ih': f.iw * f.ar, '--cy': f.cy, '--k': f.k, '--ow': f.ow, '--drop': f.drop, '--shx': f.shx || .5 };
+    for (const k in v) node.style.setProperty(k, v[k]);
+  }
+  if (d.type === 'glass') node.style.setProperty('--liq', (d.base && d.base.color) || '#f7a1c0'); // le verre : on voit le liquide à travers
   const [fill, sauce] = node.querySelectorAll('.fill');
   [[fill, d.base, d.fs], [sauce, d.sauce, d.ss]].forEach(([f, b, s]) => {
     const k = baseKey(b) + '|' + d.type; // le dessin peut dépendre du plat (farine en tas dans le bol)

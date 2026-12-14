@@ -404,7 +404,15 @@ const SHELF_K = {
   grape: .8, parsley: .8, strawberry: .74, cherry: .78, mint: .7, olive: .66, blueberry: .68, 'banana-slice': .68,
   'grape-one': .58, 'blueberry-one': .56,
 };
+/* Récipients et appareils peints (art/<type>.webp, vus de face un peu plongeants) : le pictogramme de la carte de l'ours
+   est la MÊME peinture que le récipient à l'écran (Alban, 14/12/2026 : la carte montrait un verre rose, la scène une coupe bleue). */
+const PAINTED_DISH = new Set(['bowl', 'plate', 'pan', 'mold', 'pot', 'sheet', 'coupe', 'glass', 'waffle', 'stove', 'oven']);
+/* Ustensiles peints (art/tool/*.webp) : dans la scène et sur la carte */
+const PAINTED_TOOL = new Set(['ice-scoop', 'whisk', 'masher', 'rolling-pin', 'piping-bag', 'peeler', 'spoon', 'knife', 'sieve', 'blender']);
 function art(name, shelf) {
+  const dish = name.endsWith('-icon') && name.slice(0, -5);
+  if (dish && PAINTED_DISH.has(dish)) return svgWrap(`<image href="art/${dish}.webp" x="2" y="2" width="96" height="96" preserveAspectRatio="xMidYMid meet"/>`, 'art painted');
+  if (PAINTED_TOOL.has(name)) return svgWrap(`<image href="art/tool/${name}.webp" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>`, 'art painted');
   if (PAINTED.has(name) || (shelf && PAINTED_SHELF.has(name))) return svgWrap(`<image href="art/ing/${name}.webp" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMax meet"/>`, 'art painted');
   return svgWrap(FLAT.has(name) ? ART[name]() : relief(ART[name](), 'object'), 'art');
 }

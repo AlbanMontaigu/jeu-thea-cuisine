@@ -3,7 +3,7 @@ const PRENOM = 'Théa';
 
 /*
   Chaque recette :
-    start   : le récipient de départ { type: 'bowl' | 'plate', base, fs }
+    start   : le récipient de départ { type: 'bowl' | 'plate' | 'pot' | 'coupe' | 'glass', base, fs } (peintures : DISH, steps.js)
     preview : à quoi ressemble le plat fini (carte de l'accueil)
     steps   : la liste des étapes. Chaque étape a un résultat visible :
       add      : glisser n fois l'ingrédient "src" dans le récipient
@@ -394,9 +394,9 @@ const byLevel = r => { const i = RECIPES.map(x => x.level || 1).lastIndexOf(r.le
 [
   {
     id: 'coupe-glacee', name: 'Coupe glacée', color: '#ff7eb6',
-    start: { type: 'glass' },
-    preview: { type: 'glass', items: [
-      { art: 'ice-vanilla', x: 34, y: 60, s: 1 }, { art: 'ice-strawberry', x: 66, y: 60, s: 1 }, { art: 'ice-chocolate', x: 50, y: 36, s: 1 },
+    start: { type: 'coupe' },
+    preview: { type: 'coupe', items: [
+      { art: 'ice-vanilla', x: 34, y: 60, s: 1 }, { art: 'ice-strawberry', x: 66, y: 60, s: 1 }, { art: 'ice-chocolate', x: 50, y: 2, s: 1 },
       { art: 'cream-swirl', x: 50, y: 56, s: .8 }, { art: 'cherry', x: 50, y: 48, s: .85 }] },
     steps: [
       { type: 'scoop', flavors: ['vanilla', 'strawberry', 'chocolate'], label: 'trois boules' },

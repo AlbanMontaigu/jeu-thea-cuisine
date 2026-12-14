@@ -44,7 +44,7 @@ Object.assign(STEPS, {
       else { const [vy, sy] = share([V, S], H), [px, bx] = share([S, S], W); putAt(veg, W / 2, vy, V, V); putDish(plate, px, sy, S); putDish(bin, bx, sy, S); }
       veg.style.width = veg.style.height = V + 'vmin'; }
     const tool = handTool('peeler', 18, [-50, -12], 20);
-    toolAt(tool, veg, .95, .45, 0);
+    restTool(tool, veg, 1, 0);
     let count = 0, k = 0, progress = 0, busy = false;
     const show = () => { veg.innerHTML = art(k === 0 ? src : k >= STRIPS ? src + '-peeled' : `${src}-peel-${k}`); };
     show(); popIn(veg, .1);
@@ -56,7 +56,7 @@ Object.assign(STEPS, {
       const spot = n > 1 ? { x: 32 + (count - 1) * 36 / (n - 1), y: 50 } : { x: 50, y: 50 }, V = vOf(veg.getBoundingClientRect().width);
       fly(src + '-peeled', centerOf(veg), spotToScreen(plate, spot), { size: V, endScale: landScale(plate, src + '-peeled', .9, V) }).then(() => {
         addItem(peeled, src + '-peeled', spot, .9).r = 0; drawDish(plate, peeled); bump(plate);
-        if (count === n) { r.disable(); Cue.clear(); toolAt(tool, veg, .95, .45); later(.5, ctx.done); }
+        if (count === n) { r.disable(); Cue.clear(); restTool(tool, veg); later(.5, ctx.done); }
         else { k = 0; progress = 0; busy = false; show(); popIn(veg); }
       });
       veg.innerHTML = '';
@@ -79,9 +79,9 @@ Object.assign(STEPS, {
   mash(st, ctx) {
     const { dish, dishEl } = ctx;
     stage.appendChild(dishEl); ctx.redraw();
-    { const { W, H } = stageSize(), D = Math.min(54, H - 10, W - 34); putDish(dishEl, (W - 16) / 2, H / 2, D); }
+    { const { W, H } = stageSize(), D = Math.min(54, H - 10, W - 34); putDishOn(dishEl, (W - 16) / 2, H - 5, D); }
     const tool = handTool('masher', 22, [-50, -88], 0);
-    toolAt(tool, dishEl, 1.08, .35, 0);
+    restTool(tool, dishEl, 1, 0);
     const n = st.n || 6, fs0 = dish.fs || 0, s0 = dish.items.map(i => i.s);
     let count = 0, busy = false;
     card(['masher', 'tap', { dots: n }]);
@@ -91,7 +91,7 @@ Object.assign(STEPS, {
       busy = true;
       const p = toStage(spotToScreen(dishEl, screenToSpot(dishEl, { x: e.clientX, y: e.clientY }, 22)));
       gsap.timeline()
-        .to(tool, { ...lt(p), duration: .2, ease: 'power2.out' })
+        .to(tool, { ...lt(p), ...inHand(tool), duration: .2, ease: 'power2.out' })
         .to(tool, { scaleY: .8, y: vm(1.5), duration: .12, ease: 'power2.in' })
         .call(Scope.bind(() => {
           count++; cardCount(count);
@@ -105,7 +105,7 @@ Object.assign(STEPS, {
           busy = false;
           if (count < n) return;
           dish.items = []; ctx.redraw(); Cue.clear();
-          toolAt(tool, dishEl, 1.08, .35); sparkleOn(dishEl, 8); later(.5, ctx.done);
+          restTool(tool, dishEl); sparkleOn(dishEl, 8); later(.5, ctx.done);
         }));
     });
   },
@@ -114,9 +114,9 @@ Object.assign(STEPS, {
   whip(st, ctx) {
     const { dish, dishEl } = ctx;
     stage.appendChild(dishEl); ctx.redraw();
-    { const { W, H } = stageSize(), s = Math.min(56, H - 10, W - 24); putDish(dishEl, W / 2, H / 2, s); }
+    { const { W, H } = stageSize(), s = Math.min(56, H - 10, W - 24); putDishOn(dishEl, W / 2, H - 5, s); }
     const tool = handTool('whisk', 20, [-50, -85], 10);
-    toolAt(tool, dishEl, .82, .3, 0);
+    restTool(tool, dishEl, 1, 0);
     card(['whisk', 'swipe']);
     Cue.set({ to: () => dishEl, swipe: true });
     const fs0 = dish.fs || .5, goal = st.fs || .95, s0 = dish.items.map(i => i.s);
@@ -131,7 +131,7 @@ Object.assign(STEPS, {
       if (now - lastDraw > 80) { lastDraw = now; ctx.redraw(); }
       if (progress >= 1) {
         r.disable(); dish.items = []; ctx.redraw(); Cue.clear();
-        toolAt(tool, dishEl, .82, .3); sparkleOn(dishEl, 8); later(.5, ctx.done);
+        restTool(tool, dishEl); sparkleOn(dishEl, 8); later(.5, ctx.done);
       }
     });
   },
@@ -141,21 +141,22 @@ Object.assign(STEPS, {
     const { dish, dishEl } = ctx;
     stage.appendChild(dishEl); ctx.redraw();
     const flavors = st.flavors, n = flavors.length;
-    const slots = [{ x: 34, y: 60 }, { x: 66, y: 60 }, { x: 50, y: 34 }, { x: 50, y: 62 }].slice(0, n);
+    // deux boules posées dans la coupe, la troisième par-dessus (posée sur les deux autres)
+    const slots = [{ x: 33, y: 56 }, { x: 67, y: 56 }, { x: 50, y: 2 }, { x: 50, y: 62 }].slice(0, n);
     const shelf = pantryShelf(n);
     const tubs = flavors.map(f => { const t = shelfItem('tub-' + f); shelf.appendChild(t); return t; });
     popIn(shelf.children, .2, .12);
-    { const { W, H } = stageSize(), size = Math.max(22, Math.min(42, H - 6, W - 30));
-      putDish(dishEl, (W - 14) / 2, H / 2, size); }
-    const tool = handTool('ice-scoop', 15, [-50, -20], 20);
-    const park = (d = .4) => toolAt(tool, dishEl, 1.12, .55, d);
+    { const { W, H } = stageSize(), size = Math.max(22, Math.min(H > 90 ? 54 : 44, H - 22, W - 34)); // la coupe est la vedette ; place au-dessus pour les boules
+      putDishOn(dishEl, (W - 14) / 2, H - 5, size); }
+    const tool = handTool('ice-scoop', 18, [-50, -20], 20);
+    const park = (d = .4) => restTool(tool, dishEl, 1, d);
     park(0);
     let count = 0, busy = false;
     tubs.forEach((tub, i) => drag(tub, { target: () => dishEl, canStart: () => !busy && !tub.classList.contains('done'), onDrop: () => {
       busy = true; tub.classList.add('done');
       const f = flavors[i], spot = slots[count], b = tub.getBoundingClientRect(), at = toStage({ x: b.left + b.width / 2, y: b.top + b.height * .3 });
       gsap.timeline()
-        .to(tool, { ...lt(at), duration: .3, ease: 'power2.out' })
+        .to(tool, { ...lt(at), ...inHand(tool), duration: .3, ease: 'power2.out' })
         .to(tool, { rotation: 85, duration: .25, ease: 'power1.inOut' }) // on racle le bac
         .to(tool, { rotation: 20, duration: .2 })
         .call(Scope.bind(() => {
@@ -176,9 +177,9 @@ Object.assign(STEPS, {
   pipe(st, ctx) {
     const { dish, dishEl } = ctx;
     stage.appendChild(dishEl); ctx.redraw();
-    { const { W, H } = stageSize(), D = Math.min(56, H - 10, W - 34); putDish(dishEl, (W - 16) / 2, H / 2, D); }
+    { const { W, H } = stageSize(), D = Math.min(56, H - 10, W - 34); putDishOn(dishEl, (W - 16) / 2, H - 5, D); }
     const tool = handTool('piping-bag', 16, [-50, -95], 0);
-    const park = (d = .4) => toolAt(tool, dishEl, 1.08, .4, d);
+    const park = (d = .4) => restTool(tool, dishEl, 1, d);
     park(0);
     const n = st.n || 6;
     const spots = (st.spots || Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; return [50 + Math.cos(a) * 25, 50 + Math.sin(a) * 25]; }))
@@ -191,7 +192,7 @@ Object.assign(STEPS, {
       const s = nearest(spots.filter(s => !s.used), screenToSpot(dishEl, { x: e.clientX, y: e.clientY }, 30));
       s.used = true; busy = true;
       gsap.timeline()
-        .to(tool, { ...lt(toStage(spotToScreen(dishEl, s))), duration: .25, ease: 'power2.out' })
+        .to(tool, { ...lt(toStage(spotToScreen(dishEl, s))), ...inHand(tool), duration: .25, ease: 'power2.out' })
         .to(tool, { scaleX: 1.12, scaleY: .88, duration: .16, yoyo: true, repeat: 1 }) // on presse la poche
         .call(Scope.bind(() => {
           addItem(dish, st.res || 'cream-swirl', s, st.rs || .8).r = rand(0, 360); ctx.redraw();
@@ -210,9 +211,11 @@ Object.assign(STEPS, {
     const timer = el('div', 'timer', art('clock')); timer.style.display = 'none'; stage.appendChild(timer);
     // le couvercle ouvert se dresse au-dessus du gaufrier : on lui laisse la place en haut
     const { W, H } = stageSize(), D = Math.min(44, (H - 6) / 1.55, W - 44), cx = (W - 22) / 2, cy = H - D / 2 - 3;
-    putDish(dishEl, cx, cy, D); putAt(lid, cx, cy, D, D); lid.style.width = lid.style.height = D + 'vmin';
+    // le couvercle : une ellipse de la taille de la plaque peinte (ouverture DISH.waffle), charnière à l'arrière
+    const LW = D * .94, LH = LW * .62, ly = cy - D / 2 + DISH.waffle.cy * D + LH * .06;
+    putDish(dishEl, cx, cy, D); putAt(lid, cx, ly, LW, LH); lid.style.width = LW + 'vmin'; lid.style.height = LH + 'vmin';
     putAt(timer, Math.min(W - 9, cx + D / 2 + 12), cy, 16, 16);
-    gsap.set(lid, { transformOrigin: '50% 0%', transformPerspective: vm(140), rotationX: -118 }); // ouvert
+    gsap.set(lid, { transformOrigin: '50% 0%', transformPerspective: vm(140), rotationX: -104 }); // ouvert
     let phase = 'close', lastDraw = 0, steam = null;
     card(['waffle-icon', 'tap']);
     Cue.set({ to: () => lid });
@@ -239,11 +242,11 @@ Object.assign(STEPS, {
         sparkle(e.clientX, e.clientY, 3);
       } else if (phase === 'ready') {
         phase = 'out'; Cue.clear(); timer.remove();
-        gsap.to(lid, { rotationX: -118, duration: .5, ease: 'power2.out' }); // on ouvre : elle est dorée
+        gsap.to(lid, { rotationX: -104, duration: .5, ease: 'power2.out' }); // on ouvre : elle est dorée
         later(.9, () => {
           gsap.to(lid, { opacity: 0, duration: .3 });
           dish.type = st.after || 'plate';
-          putDish(dishEl, W / 2, H / 2, Math.min(46, H - 8)); ctx.redraw();
+          putDishOn(dishEl, W / 2, H - 5, Math.min(50, H - 8)); ctx.redraw();
           sparkleOn(dishEl, 10); later(.7, ctx.done);
         });
       }

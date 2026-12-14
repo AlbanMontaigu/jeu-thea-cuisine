@@ -148,6 +148,23 @@ const PAGE_HELPERS = () => {
       if (innerHeight > innerWidth && vis(pan) && pan.getBoundingClientRect().height > innerHeight * .25)
         issues.push(`#pantry ${Math.round(pan.getBoundingClientRect().height / innerHeight * 100)} % de la hauteur > 25 %`);
     }
+    // posés sur le plan de travail (Alban, 14/12/2026 : la coupe et la cuillère à glace flottaient sur le mur) :
+    // le bas de chaque récipient de la scène est sous la ligne avant du plan de travail (haut de .stage::before),
+    // et un ustensile qui n'est pas en main (pas de doigt posé pendant la mesure) aussi
+    if (st && document.querySelector('#game.active')) {
+      const s = st.getBoundingClientRect(), top = s.bottom - parseFloat(getComputedStyle(st, '::before').height);
+      st.querySelectorAll(':scope > .dish:not(.pouring), :scope > .board').forEach(n => {
+        if (!vis(n) || gsap.getProperty(n, 'y') || gsap.getProperty(n, 'rotationX')) return; // en vol / retourné : geste en cours
+        if (window.__onAppliance && n.classList.contains('dish')) return; // posé sur le foyer de la plaque (lui-même posé)
+        const b = n.getBoundingClientRect();
+        if (b.bottom < top + 2) issues.push(`${label(n)} flotte au-dessus du plan de travail (${Math.round(top - b.bottom)} px)`);
+      });
+      if (!window.__pointerDown) st.querySelectorAll(':scope > .tool, :scope > .spoon:not(.blender), :scope > .sieve, :scope > .cutter').forEach(n => {
+        if (!vis(n) || +getComputedStyle(n).opacity < .1) return;
+        const b = n.getBoundingClientRect();
+        if (b.bottom < top + 2) issues.push(`${label(n)} flotte au-dessus du plan de travail (${Math.round(top - b.bottom)} px)`);
+      });
+    }
     return [...new Set(issues)];
   };
 };

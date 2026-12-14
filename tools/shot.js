@@ -21,7 +21,11 @@ const CASES = [['recette', 'crepes', 0], ['oeufs-intrus', 'cookies', 3, { type: 
   ['bol-pate', 'crepes', 3, { type: 'bowl', base: { kind: 'liquid', color: '#fbf6ea' }, fs: .92, items: EGGS }], ['decoupe', 'fruits', 0],
   ['plaque', 'crepes', 5, { type: 'pan', base: { kind: 'crepe', t: 0 }, fs: .94 }, '.stove:on'],
   ['four', 'gateau', 6, { type: 'mold', base: { kind: 'cake', t: 0 }, fs: .94 }],
-  ['four-chaud', 'gateau', 6, { type: 'mold', base: { kind: 'cake', t: 0 }, fs: .94 }, '.oven:on'], ['fin', 'gateau', -1]];
+  ['four-chaud', 'gateau', 6, { type: 'mold', base: { kind: 'cake', t: 0 }, fs: .94 }, '.oven:on'], ['fin', 'gateau', -1],
+  ['glace', 'coupe-glacee', 0], ['glace-deco', 'coupe-glacee', 2, { type: 'coupe', items: [{ art: 'ice-vanilla', x: 33, y: 56, s: 1 }, { art: 'ice-strawberry', x: 67, y: 56, s: 1 }, { art: 'ice-chocolate', x: 50, y: 2, s: 1 }] }],
+  ['pizza', 'pizza', 2, { type: 'plate', base: { kind: 'dough', t: 0 }, fs: 1, sauce: { kind: 'sauce', t: 0 }, ss: .8 }],
+  ['tarte', 'tarte', 1, { type: 'plate', base: { kind: 'dough', t: 0 }, fs: 1 }], ['soupe', 'soupe', 0, { type: 'pot' }],
+  ['soupe-feu', 'soupe', 4, { type: 'pot', base: { kind: 'liquid', color: '#cfe9f7' }, fs: .86 }], ['cookies-forme', 'cookies', 6, { type: 'bowl', base: { kind: 'batter', color: '#dcae72', t: 1 }, fs: .8 }], ['gaufre', 'gaufres', 6, { type: 'waffle', base: { kind: 'waffle', t: 0 }, fs: .92 }], ['gaufre-sucre', 'gaufres', 7, { type: 'plate', base: { kind: 'waffle', t: 1 }, fs: .92 }]];
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const b = await chromium.launch({ executablePath: CHROME, headless: true });

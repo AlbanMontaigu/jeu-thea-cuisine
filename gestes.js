@@ -69,7 +69,7 @@ Object.assign(STEPS, {
     const { W, H } = stageSize(), GW = 22, GH = 36, BS = 17;
     let gx, gy, bx, by, dx, dy, D;
     if (W >= BS + GW + 34 + 20) { // côte à côte : morceau | râpe | plat
-      D = Math.max(30, Math.min(46, H - 8, W - BS - GW - 24)); [bx, gx, dx] = share([BS, GW, D], W); gy = dy = H / 2; by = gy - GH / 4;
+      D = Math.max(30, Math.min(46, H - 8, W - BS - GW - 24)); [bx, gx, dx] = share([BS, GW, D], W); gy = H - 4 - GH / 2; dy = H - 4 - D / 2; by = gy - GH / 4; // posés
     } else { // la râpe et le morceau en haut, le plat dessous
       D = Math.max(26, Math.min(42, H - GH - 14, W - 8)); const [ry, ddy] = share([GH, D], H); [bx, gx] = share([BS, GW], W); gy = ry; by = ry - GH / 4; dx = W / 2; dy = ddy;
     }
@@ -109,7 +109,7 @@ Object.assign(STEPS, {
     const sh = shelfOf(st, 'orange-half', { target: () => juicer, canStart: () => phase === 'take', drop: (ing, p, from) => onCone(from) });
     { const { W, H } = stageSize(), sb = 0, A = H, J = 28;
       if (W >= J + 34 + 16) { const D = Math.max(26, Math.min(40, A - 6, W - J - 20)), [jx, dx] = share([J, D], W), y = sb + A / 2;
-        putAt(juicer, jx, y, J, J); putDish(dishEl, dx, y, D); }
+        putAt(juicer, jx, H - 4 - J / 2, J, J); putDishOn(dishEl, dx, H - 4, D); } // posés côte à côte
       else { const D = Math.max(24, Math.min(36, A - J - 8)), [jy, dy] = share([J, D], A); putAt(juicer, W / 2, sb + jy, J, J); putDish(dishEl, W / 2, sb + dy, D); } }
     ask();
 
@@ -157,10 +157,10 @@ Object.assign(STEPS, {
     gsap.set(cutter, { xPercent: -50, yPercent: -50 });
     const { W, H } = stageSize();
     let B = 46, S = 40, bx, by, sx, sy;
-    if (W >= (B + S) * .8 + 12) { const k = Math.min(1, (W - 12) / (B + S), (H - 6) / B); B *= k; S *= k; [bx, sx] = share([B, S], W); by = sy = H / 2; }
+    if (W >= (B + S) * .8 + 12) { const k = Math.min(1, (W - 12) / (B + S), (H - 6) / B); B *= k; S *= k; [bx, sx] = share([B, S], W); by = H - 4 - B / 2; sy = H - 4 - S / 2; }
     else { const k = Math.min(1, (H - 12) / (B + S)); B *= k; S *= k; [by, sy] = share([B, S], H); bx = sx = W / 2; }
     putDish(dishEl, bx, by, B); putDish(tEl, sx, sy, S);
-    toolAt(cutter, dishEl, .88, .1, 0);
+    restTool(cutter, dishEl, -1, 0);
     const n = st.n || 6;
     const SPOTS = [[32, 34], [50, 27], [68, 34], [32, 64], [50, 72], [68, 64]].map(([x, y]) => ({ x, y }));
     const SHEET = COOKIE_SPOTS.map(([x, y]) => ({ x, y }));
@@ -176,14 +176,14 @@ Object.assign(STEPS, {
         const s = nearest(SPOTS.filter(s => !s.used), p);
         s.used = true; busy = true;
         gsap.timeline()
-          .to(cutter, { ...lt(toStage(spotToScreen(dishEl, s))), duration: .25, ease: 'power2.out' })
+          .to(cutter, { ...lt(toStage(spotToScreen(dishEl, s))), ...inHand(cutter), duration: .25, ease: 'power2.out' })
           .to(cutter, { scale: .82, duration: .15, yoyo: true, repeat: 1 })
           .call(Scope.bind(() => {
             const it = addItem(dish, st.res, s, 1); it.r = 0; cut.push(it); ctx.redraw();
             const c = spotToScreen(dishEl, s); sparkle(c.x, c.y, 4);
             count++; cardCount(count); busy = false;
             if (count === n) {
-              phase = 'move'; Cue.clear(); later(.3, () => toolAt(cutter, dishEl, .88, .1));
+              phase = 'move'; Cue.clear(); later(.3, () => restTool(cutter, dishEl, -1));
               // deuxième geste : chaque forme part sur la plaque
               later(.5, () => { card([st.res, 'arrow', target.type + '-icon', { dots: n }]); Cue.set({ from: () => dishEl, to: () => tEl }); });
             }
@@ -223,7 +223,7 @@ Object.assign(STEPS, {
     stage.appendChild(dishEl); ctx.redraw();
     const jar = el('div', 'ingredient loose', art(st.src || 'sugar'));
     { const { W, H } = stageSize(), D = Math.min(56, H - 8, W - 17 - 16), [dx, jx] = share([D, 17], W);
-      putDish(dishEl, dx, H / 2, D); putAt(jar, jx, Math.max(10.5, H / 2 - D / 2 + 8.5), 17, 17); }
+      putDishOn(dishEl, dx, H - 5, D); putAt(jar, jx, H - 5 - 8.5, 17, 17); }
     stage.appendChild(jar); popIn(jar, .2);
     card([st.src || 'sugar', 'arrow', 'sieve']);
     Cue.set({ from: () => jar, to: () => dishEl });
@@ -231,7 +231,7 @@ Object.assign(STEPS, {
       jar.classList.add('used'); Cue.clear();
       const sieve = el('div', 'sieve', art('sieve')); stage.appendChild(sieve);
       gsap.set(sieve, { xPercent: -50, yPercent: -50 });
-      toolAt(sieve, dishEl, .5, .5, 0);
+      restTool(sieve, dishEl, 1, 0);
       card(['sieve', 'swipe']);
       Cue.set({ to: () => dishEl, swipe: true });
       const n = st.n || 6;
@@ -260,12 +260,12 @@ Object.assign(STEPS, {
     const tEl = makeDishEl(); stage.appendChild(tEl); drawDish(tEl, target);
     const { W, H } = stageSize();
     let B = 36, S = 50, bx, by, sx, sy;
-    if (W >= (B + S) * .8 + 12) { const k = Math.min(1, (W - 12) / (B + S), (H - 6) / S); B *= k; S *= k; [bx, sx] = share([B, S], W); by = sy = H / 2; }
+    if (W >= (B + S) * .8 + 12) { const k = Math.min(1, (W - 12) / (B + S), (H - 6) / S); B *= k; S *= k; [bx, sx] = share([B, S], W); by = H - 4 - B / 2; sy = H - 4 - S / 2; }
     else { const k = Math.min(1, (H - 12) / (B + S)); B *= k; S *= k; [by, sy] = share([B, S], H); bx = sx = W / 2; }
     putDish(dishEl, bx, by, B); putDish(tEl, sx, sy, S);
     const spots = COOKIE_SPOTS.map(([x, y]) => ({ x, y }));
     // la boule est posée DANS le bol (on la prend dedans) : seul chevauchement voulu
-    const ball = el('div', 'ingredient loose on-dish', art(st.src)); putAt(ball, bx, by, 17, 17); stage.appendChild(ball);
+    const ball = el('div', 'ingredient loose on-dish', art(st.src)); putAt(ball, bx, by + (DISH.bowl.cy - .5) * B - 5, 17, 17); stage.appendChild(ball); // dans l'ouverture du bol
     popIn(ball, .2);
     const fs0 = dish.fs, n0 = dish.items.length;
     let count = 0, busy = false;
@@ -302,7 +302,7 @@ Object.assign(STEPS, {
   roll(st, ctx) {
     const { dish, dishEl } = ctx;
     stage.appendChild(dishEl); ctx.redraw();
-    { const { W, H } = stageSize(), s = Math.min(60, H - 22, W - 10); putDish(dishEl, W / 2, (H - 8) / 2, s); }
+    { const { W, H } = stageSize(), s = Math.min(60, H - 12, W - 10); putDishOn(dishEl, W / 2, H - 5, s); }
     const pin = el('div', 'pin', art('rolling-pin')); stage.appendChild(pin);
     toolAt(pin, dishEl, .5, .92, 0);
     card(['rolling-pin', 'swipe']);
@@ -329,7 +329,7 @@ Object.assign(STEPS, {
     stage.appendChild(dishEl); ctx.redraw();
     const jar = el('div', 'ingredient loose', art(st.src));
     { const { W, H } = stageSize(), D = Math.min(56, H - 8, W - 17 - 16), [dx, jx] = share([D, 17], W);
-      putDish(dishEl, dx, H / 2, D); putAt(jar, jx, Math.max(10.5, H / 2 - D / 2 + 8.5), 17, 17); }
+      putDishOn(dishEl, dx, H - 5, D); putAt(jar, jx, H - 5 - 8.5, 17, 17); }
     stage.appendChild(jar); popIn(jar, .2);
     card([st.src, 'arrow', dish.type + '-icon']);
     Cue.set({ from: () => jar, to: () => dishEl });
@@ -339,7 +339,7 @@ Object.assign(STEPS, {
         // un petit tas au milieu...
         dish.sauce = clone(st.sauce); dish.ss = 0.22; ctx.redraw(); bump(dishEl);
         const spoon = el('div', 'spoon', art('spoon')); stage.appendChild(spoon);
-        toolAt(spoon, dishEl, .82, .3, 0);
+        restTool(spoon, dishEl, 1, 0);
         card(['spoon', 'swipe']);
         Cue.set({ to: () => dishEl, swipe: true });
         // ... qu'on étale jusqu'au bord
@@ -352,7 +352,7 @@ Object.assign(STEPS, {
           if (now - lastDraw > 80) { lastDraw = now; ctx.redraw(); }
           if (progress >= 1) {
             r.disable(); ctx.redraw(); Cue.clear();
-            toolAt(spoon, dishEl, .82, .3); sparkleOn(dishEl, 8);
+            restTool(spoon, dishEl); sparkleOn(dishEl, 8);
             later(.5, ctx.done);
           }
         });
@@ -421,7 +421,7 @@ Object.assign(STEPS, {
       const A = W - 2, SW = Math.min(76, A - 4), P = Math.max(22, Math.min(34, H - 26, A - 4));
       stick.style.width = SW + 'vmin'; putAt(stick, A / 2 + 1, 11, SW, 14);
       stick.style.setProperty('--pc', Math.min(9, SW * .72 / Math.max(1, seq.length - 1) * 1.15) + 'vmin');
-      putDish(pEl, A / 2 + 1, (20 + H) / 2, P); }
+      putDishOn(pEl, A / 2 + 1, H - 4, P); }
     newSkewer();
   },
 });

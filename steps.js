@@ -34,10 +34,27 @@ function toStage(p) { const s = stage.getBoundingClientRect(); return { x: p.x -
 function stagePt(node, fx = .5, fy = .5) { const b = node.box; return { x: vm(b.cx + b.w * (fx - .5)), y: vm(b.cy + b.h * (fy - .5)) }; }
 /* échelle de fin d'un vol pour qu'il se pose à la taille exacte du morceau (largeur .it = 22 % du plat, cf. style.css) */
 const landScale = (dishEl, name, s, flyVmin = 14) => dishEl.getBoundingClientRect().width * .22 * s * itemSize(name) / vm(flyVmin);
-/* point d'un plat (x, y en %) ↔ point de l'écran. Le bol est vu de face, un peu plongeant : son contenu est dans
-   l'ouverture, ellipse centrée à cy % de la hauteur et écrasée à k (style.css, .dish.bowl) ; les autres plats, vus du dessus. */
-const BOWL = { cy: 68, k: .28 };
-const spotFrame = node => node.classList.contains('bowl') ? BOWL : { cy: 50, k: 1 };
+/* Récipients peints, vus de face un peu plongeants et POSÉS (Alban, 14/12/2026 : plus de disque vu du dessus collé au mur).
+   Le plat est une boîte carrée (--size) ; sa peinture (art/<type>.webp) est posée en bas de la boîte : largeur iw × la boîte
+   (une poêle ou une marmite déborde par son manche / ses anses), décalée de ix, rapport hauteur / largeur ar.
+   Le contenu est dans l'ouverture : ellipse centrée à cy (fraction de la hauteur de la boîte), large de ow, écrasée à k ;
+   moins plein, il descend de drop (fraction de la boîte). Mesuré sur chaque peinture ; style.css lit ces valeurs (drawDish).
+   Point d'un plat (x, y en %) ↔ point de l'écran : spotToScreen / screenToSpot. */
+const DISH = {
+  bowl:   { iw: 1,    ix: 0,     ar: .461, cy: .68, k: .28, ow: .84, drop: .06 },
+  plate:  { iw: 1,    ix: 0,     ar: .527, cy: .70, k: .42, ow: .80, drop: 0 },
+  pan:    { iw: 1.45, ix: -.01,  ar: .483, cy: .55, k: .42, ow: .84, drop: 0, shx: .34 },
+  mold:   { iw: 1,    ix: 0,     ar: .689, cy: .54, k: .36, ow: .86, drop: .06 },
+  pot:    { iw: 1.25, ix: -.125, ar: .714, cy: .27, k: .31, ow: .88, drop: .10 },
+  sheet:  { iw: 1,    ix: 0,     ar: .425, cy: .77, k: .35, ow: .84, drop: 0 },
+  coupe:  { iw: 1,    ix: 0,     ar: 1,    cy: .19, k: .26, ow: .86, drop: .04 },
+  glass:  { iw: .6,   ix: .2,    ar: 1.66, cy: .07, k: .17, ow: .52, drop: 0 },
+  waffle: { iw: 1,    ix: 0,     ar: .708, cy: .55, k: .52, ow: .86, drop: 0 },
+};
+const dishType = node => Object.keys(DISH).find(t => node.classList.contains(t)) || 'plate';
+const spotFrame = node => { const f = DISH[dishType(node)]; return { cy: f.cy * 100, k: f.k }; };
+/* bas du dessin d'un plat placé par putDish (vmin de la scène) = bas de sa boîte ; poser un plat : son bas sur baseY */
+const putDishOn = (node, cx, baseY, size) => putDish(node, cx, baseY - size / 2, size);
 function spotToScreen(node, s) {
   const r = node.getBoundingClientRect(), f = spotFrame(node);
   return { x: r.left + r.width * s.x / 100, y: r.top + r.height * (f.cy + (s.y - 50) * f.k) / 100 };
@@ -51,9 +68,9 @@ function screenToSpot(node, p, maxR = 28) {
   return { x: 50 + x, y: 50 + y };
 }
 /* Le dessus du plan de travail (.stage::before) monte jusque derrière ce qui est posé dessus : un objet debout (bol, four,
-   râpe…) y pose sa base, un objet à plat vu du dessus (assiette, planche) y est en entier ; au moins 18 vmin.
+   râpe…, et tous les plats peints) y pose sa base, la planche vue du dessus y est en entier ; au moins 18 vmin.
    En % de la scène (--counter) : il suit un redimensionnement comme le reste. Appelé après la mise en place d'une étape. */
-const UPRIGHT = '.dish.bowl, .dish.glass, .oven, .stove, .grater, .juicer, .peel-veg, .ingredient.loose:not(.on-dish)';
+const UPRIGHT = '.dish, .board, .oven, .stove, .grater, .juicer, .peel-veg, .ingredient.loose:not(.on-dish)';
 function layCounter() {
   const { H } = stageSize(); let top = H - 18;
   for (const n of stage.children) {
@@ -132,7 +149,7 @@ function rub(zone, tool, perWidth, onStep) {
   const over = d => hitTest(d.pointerX, d.pointerY, zone, 20);
   return Draggable.create(tool, {
     type: 'left,top', trigger: stage, zIndexBoost: false,
-    onPressInit() { gsap.set(tool, lt(toStage({ x: this.pointerX, y: this.pointerY }))); }, // l'outil saute sous le doigt
+    onPressInit() { gsap.set(tool, { ...lt(toStage({ x: this.pointerX, y: this.pointerY })), ...inHand(tool) }); }, // l'outil saute sous le doigt (et se redresse)
     onDrag: Scope.bind(function () {
       if (over(this)) onStep(Math.hypot(this.deltaX, this.deltaY) / (zone.getBoundingClientRect().width * perWidth));
     }),
@@ -153,8 +170,24 @@ function turn(center, onTurn, { follow } = {}) {
 }
 /* l'outil (cuillère, rouleau, passoire…) va se ranger au point (fx, fy) d'un élément */
 const toolAt = (tool, node, fx, fy, duration = .4) => gsap.to(tool, { ...lt(stagePt(node, fx, fy)), duration, ease: 'power2.out' });
-/* l'outil suit le doigt */
-const follow = tool => d => gsap.set(tool, lt(toStage({ x: d.pointerX, y: d.pointerY })));
+/* l'outil suit le doigt (il se redresse s'il était couché) */
+const follow = tool => d => gsap.set(tool, { ...lt(toStage({ x: d.pointerX, y: d.pointerY })), ...inHand(tool) });
+/* Ustensile au repos : COUCHÉ sur le plan de travail, à côté du plat, sur la ligne de sa base (Alban, 14/12/2026 : jamais
+   flottant sur le mur ; contrôlé par overlap-check). side : 1 à droite du plat, -1 à gauche (s'il n'y a pas la place, de
+   l'autre côté). L'ustensile garde sa prise (xPercent / yPercent) : on vise le centre de son dessin. inHand(tool) = les
+   propriétés qui le redressent (à mettre dans le premier gsap.set / to du geste). */
+function restTool(tool, node, side = 1, duration = .4) {
+  if (tool._use === undefined) tool._use = gsap.getProperty(tool, 'rotation');
+  const b = node.box, { W, H } = stageSize(), w = tool.offsetWidth, h = tool.offsetHeight, L = vOf(h) * .9;
+  const right = b.cx + b.w / 2 + L / 2 + 1, left = b.cx - b.w / 2 - L / 2 - 1;
+  let cx = side > 0 ? (right + L / 2 < W ? right : left) : (left - L / 2 > 0 ? left : right);
+  cx = Math.max(L / 2 + 1, Math.min(W - L / 2 - 1, cx));
+  const cy = Math.min(H - 3, b.cy + b.h / 2 - 2);
+  const xp = gsap.getProperty(tool, 'xPercent') / 100, yp = gsap.getProperty(tool, 'yPercent') / 100;
+  tool.classList.add('resting');
+  return gsap.to(tool, { left: vm(cx) - w / 2 - xp * w, top: vm(cy) - h / 2 - yp * h, rotation: side > 0 ? 90 : -90, scaleX: 1, scaleY: 1, x: 0, y: 0, duration, ease: 'power2.out' });
+}
+const inHand = tool => { if (!tool.classList.contains('resting')) return {}; tool.classList.remove('resting'); return { rotation: tool._use }; };
 
 const STEPS = {
 
@@ -191,9 +224,9 @@ const STEPS = {
     const { dish, dishEl } = ctx;
     stage.appendChild(dishEl); ctx.redraw();
     const board = el('div', 'board');
-    { const { W, H } = stageSize(), BW = 44, BH = 32, K = 10; // K : le couteau dépasse au-dessus de la planche
-      // côte à côte ; l'un sous l'autre si la place manque en largeur ou si la scène est haute (téléphone en portrait)
-      if (H < W * 1.3 && W >= BW + 32 + 16) { const [bx, dx] = share([BW + 5, 32], W); putAt(board, bx - 2.5, Math.max(H / 2, BH / 2 + K + 1), BW, BH); putDish(dishEl, dx, H / 2, 32); }
+    { const { W, H } = stageSize(), BW = 46, BH = 19, K = 18; // K : les morceaux et le couteau dépassent au-dessus de la planche
+      // côte à côte, posés ; l'un derrière l'autre si la place manque en largeur ou si la scène est haute (téléphone en portrait)
+      if (H < W * 1.3 && W >= BW + 32 + 16) { const [bx, dx] = share([BW + 5, 32], W); putAt(board, bx - 2.5, H - 5 - BH / 2, BW, BH); putDishOn(dishEl, dx, H - 5, 32); }
       else { // scène haute : la planche est la vedette, agrandie (jusqu'à × 1,5)
         const ds = Math.max(20, Math.min(36, H - BH - K - 8)), z = Math.max(1, Math.min(1.5, (W - 8) / BW, (H - ds - 16) / (BH + K)));
         const [by, dy] = share([(BH + K) * z, ds], H); zoomAt(board, W / 2, by + K * z / 2, BW, BH, z); putDish(dishEl, W / 2, dy, ds); } }
@@ -242,12 +275,13 @@ const STEPS = {
     stage.appendChild(dishEl); ctx.redraw();
     const ring = el('div', 'mix-ring', '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="bg"/><circle cx="50" cy="50" r="46" class="fg" pathLength="100"/></svg>');
     { const { W, H } = stageSize(), s = Math.min(H > 90 ? 58 : 44, H - 16, W - 16);
-      putDish(dishEl, W / 2, H / 2, s); ring.style.width = ring.style.height = (s + 12) + 'vmin'; putAt(ring, W / 2, H / 2, s + 12, s + 12); }
+      putDishOn(dishEl, W / 2, H - 5, s); ring.style.width = ring.style.height = (s + 12) + 'vmin'; putAt(ring, W / 2, H - 5 - s / 2, s + 12, s + 12); }
     stage.insertBefore(ring, dishEl);
     const fg = ring.querySelector('.fg');
     const tool = st.tool || 'spoon', keep = st.keep || [];
     const spoon = el('div', 'spoon ' + tool, art(tool)); stage.appendChild(spoon);
-    toolAt(spoon, dishEl, .78, .3, 0);
+    const rest = d => (tool === 'blender' ? toolAt(spoon, dishEl, .62, DISH[dish.type].cy, d) : restTool(spoon, dishEl, 1, d)); // le mixeur reste dans la marmite
+    rest(0);
     const startColor = (dish.base && dish.base.color) || '#f4ede0';
     const startItems = dish.items.map(i => i.s);
     card([tool, 'turn']);
@@ -270,7 +304,7 @@ const STEPS = {
       if (progress >= 1) {
         finished = true; spin.disable();
         if (st.batter) { dish.items = dish.items.filter(i => keep.includes(i.art)); dish.base = { kind: 'batter', color: st.batter, t: 1 }; }
-        ctx.redraw(); toolAt(spoon, dishEl, .78, .3); Cue.clear();
+        ctx.redraw(); rest(.4); Cue.clear();
         later(.3, ctx.done);
       }
     }, { follow: follow(spoon) });
@@ -286,7 +320,7 @@ const STEPS = {
     stage.appendChild(dishEl); ctx.redraw(); // le bol après : il est dessiné par-dessus
     const { W, H } = stageSize(), TS = 42;
     let tx, ty = H - TS / 2 - 1; // en bas de la scène
-    if (W >= 40 + TS + 12) { const [a, b] = share([40, TS], W); tx = b; putDish(dishEl, a, Math.max(21, Math.min(H * .38, ty - 30)), 40); }
+    if (W >= 40 + TS + 12) { const [a, b] = share([40, TS], W); tx = b; putDishOn(dishEl, a, H - 3, 40); } // côte à côte, posés
     else { tx = W * .64; putDish(dishEl, W * .3, 22, 40); } // en diagonale
     putDish(tEl, tx, ty, TS);
     card([dish.type + '-icon', 'arrow', st.to + '-icon']);
@@ -303,7 +337,7 @@ const STEPS = {
       putDish(dishEl, tx - lx * PS, lipY - ly * PS, PS); // place et taille : transition CSS de .dish.pouring
       // un filet de pâte tombe du bec jusqu'au fond du récipient (dessiné entre les deux)
       const stream = el('div', 'stream'), ax = vm(tx), ay = vm(lipY);
-      Object.assign(stream.style, { left: (ax - 12) + 'px', top: ay + 'px', height: Math.max(20, stagePt(tEl).y - ay) + 'px',
+      Object.assign(stream.style, { left: (ax - 12) + 'px', top: ay + 'px', height: Math.max(20, stagePt(tEl, .5, DISH[st.to].cy).y - ay) + 'px', // jusqu'au fond de l'ouverture
         background: (dish.base && dish.base.color) || '#f3dc9c' });
       stage.insertBefore(stream, dishEl);
       gsap.timeline()
@@ -345,9 +379,9 @@ Object.assign(STEPS, {
       knob = app.querySelector('.knob');
     }
     // le plat à côté de l'appareil (au-dessus s'il manque de largeur ou si la scène est haute) ; le minuteur prendra la place du plat
-    const AW = isOven ? 50 : 56, AH = isOven ? 52 : 44, DS = 28, { W, H } = stageSize();
+    const AW = isOven ? 50 : 56, AH = isOven ? 52 : 37.5, DS = 28, { W, H } = stageSize();
     let ax, ay, dx, dy, z = 1;
-    if (H < W * 1.3 && W >= AW + DS + 10) { [dx, ax] = share([DS, AW], W); ay = H / 2 + 1; dy = H / 2; }
+    if (H < W * 1.3 && W >= AW + DS + 10) { [dx, ax] = share([DS, AW], W); ay = H - 4 - AH / 2; dy = H - 4 - DS / 2; } // posés côte à côte
     else { z = Math.max(1, Math.min(1.35, (W - 8) / AW, (H - 14) / (AH + DS))); [dy, ay] = share([DS * z, AH * z], H); ax = dx = W / 2; } // scène haute : appareil agrandi
     zoomAt(app, ax, ay, AW, AH, z);
     stage.appendChild(app);
@@ -431,7 +465,8 @@ Object.assign(STEPS, {
           startCooking();
         });
       } else {
-        putDish(dishEl, ax, ay, 30 * z);
+        // la poêle / la marmite posée sur le foyer peint (centre à 46 % / 32 % de la plaque, style.css .stove .burner)
+        putDishOn(dishEl, ax + (.46 - .5) * AW * z, ay + (.32 - .5 + .14) * AH * z, 30 * z);
         later(.65, () => {
           phase = 'light';
           card(['knob-icon', 'arrow', 'flame']);
@@ -467,7 +502,7 @@ Object.assign(STEPS, {
           gsap.to(app, { opacity: 0, duration: .5 }); timer.remove();
           if (mini) mini.remove();
           stage.appendChild(dishEl);
-          putDish(dishEl, W / 2, H / 2, Math.min(46, H - 8)); ctx.redraw();
+          putDishOn(dishEl, W / 2, H - 5, Math.min(50, H - 8)); ctx.redraw();
           sparkleOn(dishEl, 10);
           later(.7, ctx.done);
         });
@@ -494,7 +529,7 @@ Object.assign(STEPS, {
           count++;
           if (count === 3 && !btn) {
             btn = el('button', 'done-btn', art('check'));
-            putAt(btn, doneX, dishY, 20, 20);
+            putAt(btn, doneX, dishY + D / 2 - 14, 20, 20);
             stage.appendChild(btn);
             btn.onclick = Scope.bind(() => { btn.disabled = true; ctx.done(); });
             card([st.toppings[0].src, 'arrow', 'plate-icon', 'check']);
@@ -507,7 +542,7 @@ Object.assign(STEPS, {
     // le plat sur le plan de travail (les décorations sont dans l'étagère du bas), le bouton ✓ (qui viendra) à sa droite
     const { W, H } = stageSize(), tt = H - 2;
     const D = Math.max(22, Math.min(50, tt - 6, W - 2 * 27));
-    const dishY = tt / 2, dishX = (W - D - 25) / 2 + D / 2, doneX = dishX + D / 2 + 15;
+    const dishY = H - 5 - D / 2, dishX = (W - D - 25) / 2 + D / 2, doneX = dishX + D / 2 + 15;
     putDish(dishEl, dishX, dishY, D);
     card([st.toppings[0].src, st.toppings[1].src, 'arrow', dish.type + '-icon']);
     Cue.set({ from: () => tray.firstChild, to: () => dishEl });

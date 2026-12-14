@@ -199,87 +199,45 @@ svg { display: block; overflow: visible; }
 .hand svg { width: 100%; height: 100%; }
 
 /* ===== Plats ===== */
+/* Tous les récipients sont peints (art/<type>.webp), vus de face un peu plongeants, POSÉS au bas de leur boîte carrée
+   (Alban, 14/12/2026 : plus de disque vu du dessus qui flotte sur le mur). La peinture et l'ouverture viennent de DISH
+   (steps.js), écrites par drawDish : --iw/--ix/--ih = largeur, décalage, hauteur de la peinture (fractions de la boîte) ;
+   --cy/--ow/--k = centre, largeur et écrasement de l'ouverture ; --drop = de combien le contenu descend quand c'est moins plein.
+   Le contenu (.fill, .items) est écrasé à --k ; les morceaux sont redressés (ils gardent leur forme). */
 .dish {
   position: absolute; width: var(--size, 46vmin); height: var(--size, 46vmin);
-  border-radius: 50%; transition: left .6s, top .6s;
+  transition: left .6s, top .6s;
 }
+.dish::before { /* la peinture + son ombre douce sur le plan de travail (dégradé fixe, pas de flou) */
+  content: ""; position: absolute; pointer-events: none;
+  left: calc(var(--ix, 0) * 100%); width: calc(var(--iw, 1) * 100%); bottom: -2.5%; height: calc(var(--ih, .5) * 100% + 2.5%);
+  background: var(--img) 50% 0 / 100% auto no-repeat,
+    radial-gradient(closest-side, rgba(90,50,40,.3), rgba(90,50,40,0)) calc(var(--shx, .5) * 100%) 100% / calc(76% / var(--iw, 1)) 7% no-repeat;
+}
+.dish.bowl { --img: url(art/bowl.webp); } .dish.plate { --img: url(art/plate.webp); } .dish.pan { --img: url(art/pan.webp); }
+.dish.mold { --img: url(art/mold.webp); } .dish.pot { --img: url(art/pot.webp); } .dish.sheet { --img: url(art/sheet.webp); }
+.dish.coupe { --img: url(art/coupe.webp); } .dish.glass { --img: url(art/glass.webp); } .dish.waffle { --img: url(art/waffle.webp); }
 .dish .fill {
-  position: absolute; inset: 14%; border-radius: 50%;
-  transform: scale(var(--fs, 0)); transition: transform .6s cubic-bezier(.3,1.5,.5,1), filter 1s;
+  position: absolute; border-radius: 50%; --w: calc(var(--ow, .8) * var(--sw, 1));
+  left: calc(50% - var(--w) * 50%); width: calc(var(--w) * 100%); top: calc(var(--cy, .5) * 100% - var(--w) * 50%); height: calc(var(--w) * 100%);
+  transform: translateY(calc((1 - var(--fs, 0)) * var(--drop, 0) / var(--w) * 100%)) scale(var(--fs, 0), calc(var(--fs, 0) * var(--k, 1)));
+  transition: transform .6s cubic-bezier(.3,1.5,.5,1), filter 1s;
 }
+.dish .fill.sauce { --sw: .72; }
 .dish .fill svg { width: 100%; height: 100%; }
-.dish .items { position: absolute; inset: 0; }
+.dish .items { position: absolute; left: 0; width: 100%; height: 100%; top: calc(var(--cy, .5) * 100% - 50%); transform: scaleY(var(--k, 1)); }
 .dish .it {
   position: absolute; width: calc(var(--size, 46vmin) * .22); height: calc(var(--size, 46vmin) * .22);
-  transform: translate(-50%, -50%) rotate(var(--r, 0deg)) scale(var(--s, 1));
+  transform: translate(-50%, -50%) scaleY(calc(1 / var(--k, 1))) rotate(var(--r, 0deg)) scale(var(--s, 1));
   transition: left .5s, top .5s, opacity .5s, transform .5s;
 }
 .dish .it svg { width: 100%; height: 100%; filter: drop-shadow(0 .4vmin 0.32vmin rgba(60,35,20,.23)); }
-/* bol peint vu de face, un peu plongeant (art/bowl.webp, posé en bas de la boîte carrée du plat) : saladier large et bas
-   (Alban, 14/12/2026 : « des bols moins hauts »). Le contenu est dans l'ouverture, une ellipse centrée à 68 % de la hauteur,
-   écrasée à .28 (BOWL dans steps.js) ; les morceaux gardent leur forme */
-.dish.bowl { border-radius: 0; background: url(art/bowl.webp) center bottom / 100% auto no-repeat; }
-.dish.bowl::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: -2.5%; height: 7%; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(90,40,50,.3), rgba(90,40,50,0)); }
-.dish.bowl .fill { inset: auto; left: 8%; top: 26%; width: 84%; height: 84%; /* plein : l'ouverture ; moins plein : plus bas et plus étroit */
-  transform: translateY(calc((1 - var(--fs, 0)) * 6%)) scale(var(--fs, 0), calc(var(--fs, 0) * .28)); }
-.dish.bowl .fill.sauce { left: 20%; top: 38%; width: 60%; height: 60%; }
-.dish.bowl .items { inset: auto; left: 0; top: 18%; width: 100%; height: 100%; transform: scaleY(.28); }
-.dish.bowl .it { transform: translate(-50%, -50%) scaleY(3.571) rotate(var(--r, 0deg)) scale(var(--s, 1)); }
-.dish.pan {
-  /* fond métallique : reflet en haut à gauche, paroi plus sombre */
-  background: radial-gradient(circle at 38% 34%, #72727f 0, #565662 30%, #43434d 56%, #34343c 62%, #4b4b56 78%, #2c2c33);
-  border: calc(var(--size) * .05) solid #2b2b31;
-  box-shadow: inset 0 0 0 .3vmin rgba(255,255,255,.08), 0 1.2vmin 0 #1c1c20, 0 2.2vmin 3vmin rgba(0,0,0,.3);
-}
-.dish.pan::after {
-  content: ""; position: absolute; left: 96%; top: 42%; width: 55%; height: 16%;
-  background: linear-gradient(#f37a83, #e8505b 45%, #c43a46); border-radius: 0 3vmin 3vmin 0; box-shadow: 0 .8vmin .4vmin rgba(120,20,30,.45);
-}
-.dish.mold {
-  background: radial-gradient(circle at 42% 38%, #f6f9fb 0, #e3e9ef 45%, #cdd6df 60%, #b3bfcb 80%, #9eabb8);
-  border: calc(var(--size) * .05) dotted #9aa8b5;
-  box-shadow: inset .4vmin .6vmin 1.2vmin rgba(40,60,80,.18), 0 1.2vmin 0 #8796a5, 0 2.2vmin 3vmin rgba(0,0,0,.22);
-}
-.dish.plate {
-  /* porcelaine : fond légèrement creusé, aile qui prend la lumière en haut à gauche */
-  background: radial-gradient(circle at 46% 42%, #fff 0 50%, #f1f7fc 57%, #dcebf6 61%, #fff 66%, #f4f9fd 80%, #cfe3f2);
-  box-shadow: inset .4vmin .6vmin 1vmin rgba(255,255,255,.9), inset -.4vmin -.6vmin 1.2vmin rgba(90,140,180,.2), 0 1.2vmin 0 #b5dcf5, 0 2.2vmin 3vmin rgba(20,50,80,.2);
-}
-.dish.pot {
-  background: radial-gradient(circle at 42% 38%, #a3aeb9 0, #8995a1 50%, #76828e 61%, #d2dae1 63%, #aab5c0 75%, #8794a0);
-  border: calc(var(--size) * .06) solid #6f7c88;
-  box-shadow: inset .5vmin .8vmin 1.4vmin rgba(20,30,40,.2), 0 1.2vmin 0 #56616c, 0 2.2vmin 3vmin rgba(0,0,0,.28);
-}
-.dish.pot::before, .dish.pot::after {
-  content: ""; position: absolute; top: 42%; width: 16%; height: 14%; background: #4b4b55;
-  border-radius: 3vmin; box-shadow: 0 .6vmin 0 #2b2b31;
-}
-.dish.pot::before { left: -18%; } .dish.pot::after { right: -18%; }
-.dish.sheet {
-  /* papier cuisson sur la plaque : lumière en haut à gauche */
-  border-radius: 12%;
-  background: linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,0) 45%, rgba(120,90,50,.08)), repeating-linear-gradient(90deg, #fbf5e8 0 4%, #f6eedd 4% 8%);
-  border: calc(var(--size) * .06) solid #a9b6c2;
-  box-shadow: inset 0 0 1vmin rgba(80,70,50,.15), 0 1.2vmin 0 #7f8c98, 0 2.2vmin 3vmin rgba(0,0,0,.22);
-}
-.dish.glass {
-  background: radial-gradient(circle at 44% 40%, #f7fdff 0 52%, #dff3ff 59%, #ffffff 64%, #d4eefc 78%, #b5dcf3);
-  border: calc(var(--size) * .045) solid #9fd6f2;
-  box-shadow: inset .4vmin .6vmin 1vmin rgba(255,255,255,.9), 0 1.2vmin 0 #7fbfe0, 0 2.2vmin 3vmin rgba(20,60,90,.2);
-}
-/* garnitures : l'ordre compte (la sauce d'une marmite ou d'un verre prend la marge du récipient) */
-.dish.plate .fill, .dish.pan .fill, .dish.mold .fill { inset: 10%; }
-.dish .fill.sauce { inset: 20%; }
-.dish.pot .fill { inset: 9%; }
-.dish.glass .fill { inset: 12%; }
-/* gaufrier : plaque quadrillée dans un boîtier rose ; le couvercle (.waffle-lid) pivote au-dessus (GSAP rotationX) */
-.dish.waffle {
-  background: radial-gradient(circle at 40% 36%, #60606c, #40404a 62%, #2c2c33);
-  border: calc(var(--size) * .09) solid #ff8fb1;
-  box-shadow: inset 0 0 1.4vmin rgba(0,0,0,.45), 0 1.2vmin 0 #d94c7a, 0 2.2vmin 3vmin rgba(0,0,0,.25);
-}
-.dish.waffle .fill { inset: 6%; }
+/* le verre : le liquide se voit à travers, de profil (il monte depuis le fond) ; sa surface reste l'ouverture */
+.dish.glass .fill { border-radius: 0 0 22% 22% / 0 0 6% 6%; left: 25%; width: 50%; top: 9%; height: 84%; transform-origin: 50% 100%;
+  transform: scaleY(var(--fs, 0)); background: var(--liq); opacity: .82; }
+.dish.glass .fill svg { display: none; }
+.dish.glass .fill.sauce { display: none; }
+/* gaufrier : plaque peinte (art/waffle.webp, .dish.waffle) ; le couvercle (.waffle-lid), une ellipse rose de la taille de la plaque, pivote sur son bord arrière (GSAP rotationX) */
 .waffle-lid {
   position: absolute; z-index: 4; border-radius: 50%; pointer-events: auto;
   background: radial-gradient(circle at 40% 34%, #ffc6d8, #ff8fb1 58%, #ec6592);
@@ -385,16 +343,15 @@ svg { display: block; overflow: visible; }
 /* Planche à découper et morceaux */
 .board, .oven, .stove { scale: var(--z, 1); } /* agrandis sur une scène haute (zoomAt, steps.js) */
 .board {
-  position: absolute; width: 44vmin; height: 32vmin; border-radius: 4vmin;
-  /* planche peinte (art/board.webp, poignée comprise) ; ombre portée = dégradé fixe dessous, pas de flou */
-  background: url(art/board.webp) center / contain no-repeat;
-  display: flex; align-items: center; justify-content: center;
+  position: absolute; width: 46vmin; height: 19vmin;
+  /* planche peinte vue de face un peu plongeante, posée (art/board.webp, poignée à droite comprise) ; ombre = dégradé fixe dessous */
+  background: url(art/board.webp) center / 100% 100% no-repeat;
 }
-.board::before { content: ""; position: absolute; inset: 14% 4% -4% 2%; z-index: -1; pointer-events: none;
+.board::before { content: ""; position: absolute; inset: 70% 4% -6% 2%; z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, rgba(90,55,25,.3), rgba(90,55,25,0)); }
 .knife { position: absolute; top: -10vmin; right: 2vmin; width: 14vmin; height: 14vmin; pointer-events: none; z-index: var(--z-tool); transform-origin: 80% 80%; }
 .knife svg { width: 100%; height: 100%; }
-.pieces { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1vmin; width: 80%; }
+.pieces { position: absolute; left: 6%; width: 70%; bottom: 36%; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; gap: 0 1vmin; } /* posés sur la planche */
 .piece { width: 12vmin; height: 12vmin; transform: rotate(var(--r, 0deg)); animation: pop-in .3s; }
 .piece svg { width: 100%; height: 100%; }
 .pieces[data-n="1"] .piece { width: 22vmin; height: 22vmin; }
@@ -452,19 +409,19 @@ svg { display: block; overflow: visible; }
 
 /* ===== Plaque de cuisson =====
    Peinte (art/stove.webp, le foyer au centre) ; allumée, le foyer rougit : une couche orange en opacité. */
-.stove { position: absolute; width: 56vmin; height: 44vmin; background: url(art/stove.webp) center / 100% 100% no-repeat; }
-.stove::before { content: ""; position: absolute; left: 3%; right: 3%; bottom: -4%; height: 12%; z-index: -1; pointer-events: none;
+.stove { position: absolute; width: 56vmin; height: 37.5vmin; background: url(art/stove.webp) center / 100% 100% no-repeat; }
+.stove::before { content: ""; position: absolute; left: 3%; right: 3%; bottom: -5%; height: 14%; z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, rgba(60,70,80,.3), rgba(60,70,80,0)); }
 .stove .burner {
-  position: absolute; left: 50%; top: 50%; width: 34vmin; height: 34vmin; transform: translate(-50%, -50%); border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,120,20,.55) 0 30%, rgba(255,80,0,.4) 55%, rgba(220,50,0,.28) 68%, rgba(255,120,0,0) 72%);
+  position: absolute; left: 46%; top: 32%; width: 56%; height: 50%; transform: translate(-50%, -50%); border-radius: 50%; /* le foyer peint, vu un peu plongeant */
+  background: radial-gradient(closest-side, rgba(255,120,20,.55) 0 30%, rgba(255,80,0,.4) 55%, rgba(220,50,0,.28) 68%, rgba(255,120,0,0) 72%);
   opacity: 0; transition: opacity .6s;
 }
 .stove.on .burner { opacity: 1; }
-.stove .knob { position: absolute; right: 5%; bottom: 7%; width: 7vmin; height: 7vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #eef3f2 65%, #cfdad8); box-shadow: inset 0 -.7vmin 0 #d8e2e0, 0 .4vmin .5vmin rgba(30,80,90,.35); transition: transform .5s; }
+.stove .knob { position: absolute; right: 6%; bottom: 14%; width: 7vmin; height: 7vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #eef3f2 65%, #cfdad8); box-shadow: inset 0 -.7vmin 0 #d8e2e0, 0 .4vmin .5vmin rgba(30,80,90,.35); transition: transform .5s; }
 .stove .knob::after { content: ""; display: block; width: 1.2vmin; height: 3.4vmin; margin: .6vmin auto; background: #3f9fa8; border-radius: 1vmin; }
 .stove.on .knob { transform: rotate(120deg); }
-.flames { position: absolute; left: 50%; top: 88%; transform: translate(-50%, -50%); display: flex; gap: 1vmin; opacity: 0; transition: opacity .5s; white-space: nowrap; }
+.flames { position: absolute; left: 46%; top: 62%; transform: translate(-50%, -50%); display: flex; gap: 1vmin; opacity: 0; transition: opacity .5s; white-space: nowrap; }
 .flames svg { width: 7vmin; height: 7vmin; }
 .stove.on .flames { opacity: 1; animation: flicker .3s infinite alternate; }
 @keyframes flicker { to { transform: translate(-50%, -54%) scale(1.08); } }
