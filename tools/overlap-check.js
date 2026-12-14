@@ -1,7 +1,7 @@
 // Contrôle des chevauchements : node tools/overlap-check.js [--shots DIR] [--only crepes,pizza]
 // Ouvre le jeu dans Chrome sans écran, sur plusieurs tailles de tablette/téléphone,
 // passe par l'accueil, chaque étape de chaque recette (et ses sous-états) puis l'écran de fin,
-// et vérifie qu'AUCUN bouton fixe (🏠, aide, 🌈, 🔄, plein écran, ours + sa carte, barre d'étapes)
+// et vérifie qu'AUCUN bouton fixe (🏠, aide, 🌈, 🔄, plein écran, ours + sa carte)
 // ne touche un élément de jeu (ingrédients, plats, planche, four, plateau, bouton ✓, cartes de recettes…),
 // que les éléments de jeu ne se chevauchent pas entre eux et qu'ils restent dans l'écran.
 // Dépendance de dev : playwright-core (npm i playwright-core) + Chrome / Chromium.
@@ -66,9 +66,9 @@ const PAGE_HELPERS = () => {
     const label = n => n.id ? '#' + n.id : '.' + [...n.classList].join('.') + (n.dataset.name ? `[${n.dataset.name}]` : '');
     const screen = document.querySelector('.screen.active');
     // boutons et repères fixes (gonflés de 0,8 vmin : ils pulsent / grossissent un peu)
-    const FIXED = ['#btn-home', '#btn-help', '#progress', '.tk-home', '.tk-upd', '.tk-fs', '#guide .guide-char', '#bubble', '.tk-build'];
+    const FIXED = ['#btn-home', '#btn-help', '.tk-home', '.tk-upd', '.tk-fs', '#guide .guide-char', '#bubble', '.tk-build'];
     const fixed = [];
-    FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) { const b = box(n, s, (s === '#progress' || s === '#bubble' || s === '.tk-build') ? 0 : .8 * vmin); if (b) fixed.push(b); } }));
+    FIXED.forEach(s => document.querySelectorAll(s).forEach(n => { if (vis(n)) { const b = box(n, s, (s === '#bubble' || s === '.tk-build') ? 0 : .8 * vmin); if (b) fixed.push(b); } }));
     // éléments de jeu
     const GAME = ['.ingredient:not(.used)', '.dish', '.peel-veg', '.waffle-lid', '.board', '.done-btn', '.stick', '.tray', '.shelf', '.oven', '.stove', '.timer', '.grater', '.juicer', '.recipe-card', '.big-btn', '.end-title', '.title'];
     const items = [];

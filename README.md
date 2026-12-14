@@ -79,7 +79,8 @@ On mange le plat comme une vraie bouchée : chaque tape croque le bord du côté
 
 ## Mise en page : jamais un bouton sur le jeu
 
-- L'ours et sa carte ont leur bande à eux (à gauche en paysage, en bas en portrait) ; le jeu est dans `#stage` uniquement.
+- L'ours et sa carte ont leur bande à eux (à gauche en paysage, en bas en portrait), avec les boutons 🏠 👆 🌈 ⛶ 🔄 ; le jeu est dans `#stage` uniquement, sur toute la hauteur.
+- Pas de frise des étapes (14/12/2026) : seul l'ours, avec sa carte, montre l'étape en cours.
 - Les boutons du kit (🌈, 🔄, plein écran) ont leurs coins réservés, placés par écran dans `style.css` (`body[data-screen=…]`).
 - Chaque étape range ses éléments selon la taille réelle de la scène (`stageSize()`, `share()` dans `steps.js`).
 - Partie complète : `node tools/play-check.js [--only sables,carottes] [--size 1280x800]` joue chaque recette du début à la fin (tapes, glissés, tours), vérifie qu'aucune étape ne bloque, que le four froid refuse le plat et qu'en versant le bol est au-dessus et devant ; dernière ligne `VERDICT: OK|FAIL`. Il tape un objet une fois arrivé à sa place (fin de ses transitions CSS).
@@ -126,5 +127,5 @@ On mange le plat comme une vraie bouchée : chaque tape croque le bord du côté
 
 `thea-kit.js` (copie du kit dont la source est dans le dépôt `jeux-thea` ; ne pas la modifier ici) ajoute :
 - un bouton 🌈 en bas à gauche pour revenir à la liste des jeux (https://thea.montaigu.org), une tape suffit ;
-- le numéro de build en tout petit (en bas à droite ; pendant une partie, dans la bande de l'ours) et un petit bouton 🔄 discret (blanc, pastille verte, en haut à droite ; la barre du jeu se décale pour lui laisser le coin) qui n'apparaît que si le serveur a un autre numéro de build (vérification toutes les 60 s) ; une tape recharge le jeu ;
+- la date du build en tout petit (tout en haut à droite) et un petit bouton 🔄 discret (blanc, pastille verte ; pendant une partie, dans la bande de l'ours) qui n'apparaît que si le serveur a un autre numéro de build (vérification toutes les 60 s) ; une tape recharge le jeu ;
 - un bouton plein écran (en haut à gauche sur l'accueil, à côté du 🌈 pendant une recette).

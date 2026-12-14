@@ -329,10 +329,6 @@ function drawDish(node, d) {
 
 /* ====== Partie ====== */
 const game = { recipe: null, step: 0, dish: null, dishEl: null };
-const stepIcon = st => ({ add: st.src, cut: st.src, mix: st.tool || 'spoon', pour: st.to + '-icon', cook: st.with + '-icon', decorate: 'sprinkles',
-  shape: st.src, roll: 'rolling-pin', spread: st.src, skewer: 'brochette',
-  crack: 'egg', grate: 'grater', squeeze: 'juicer', stamp: 'cutter-star', sift: 'sieve',
-  peel: 'peeler', mash: 'masher', whip: 'whisk', scoop: 'ice-scoop', pipe: 'piping-bag', waffle: 'waffle-icon' })[st.type];
 
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
@@ -352,10 +348,6 @@ function startRecipe(recipe) {
   game.dish = newDish(recipe.start);
   game.dishEl = makeDishEl();
   drawDish(game.dishEl, game.dish);
-  const prog = $('#progress'); prog.innerHTML = '';
-  prog.classList.toggle('many', recipe.steps.length > 6);
-  prog.classList.toggle('lots', recipe.steps.length > 9);
-  recipe.steps.forEach(st => prog.appendChild(el('div', 'pstep', art(stepIcon(st)) + '<span class="tick">' + art('check') + '</span>')));
   show('game');
   runStep(0);
 }
@@ -363,7 +355,6 @@ function startRecipe(recipe) {
 function runStep(i) {
   clearAll();
   game.step = i;
-  [...$('#progress').children].forEach((d, k) => { d.className = 'pstep' + (k < i ? ' done' : k === i ? ' current' : ''); });
   const st = game.recipe.steps[i];
   Scope.run(() => STEPS[st.type](st, { dish: game.dish, dishEl: game.dishEl, redraw: () => drawDish(game.dishEl, game.dish), done: stepDone }));
 }

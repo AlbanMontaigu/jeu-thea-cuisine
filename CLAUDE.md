@@ -30,7 +30,8 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
 
 ## Règles propres à la cuisine
 
-- L'ours et sa carte ont leur bande (gauche en paysage, bas en portrait) ; le jeu est dans `#stage` uniquement.
+- L'ours et sa carte ont leur bande (gauche en paysage, bas en portrait), qui porte aussi 🏠 👆 🌈 ⛶ 🔄 ; le jeu est dans `#stage` uniquement, sur toute la hauteur (seule la date du build, en haut à droite, garde sa marge).
+- **Pas de frise des étapes** (Alban, 14/12/2026, comme le potager) : seule la carte de l'ours montre l'étape en cours (ingrédient, ustensile, geste) ; chaque étape appelle `card()`.
 - Verser : le bol monte au-dessus du récipient, penche, passe devant ; le filet tombe dedans.
 - Four : l'allumer d'abord ; un plat dans un four froid est refusé ; au « Ding » il s'éteint. Plaque : poêle d'abord, puis le feu.
 - Fin de recette : on mange le plat, une bouchée par tape prise sur le bord du côté tapé (recroquer du même côté s'enfonce), 7 bouchées (`finish()` et `biteMask()` dans `game.js`).
@@ -51,7 +52,7 @@ Migré sur le framework le 28/11/2026 (GSAP 3.15.1 + canvas-confetti, plus aucun
 ## Mise en ligne
 
 `python3 ../jeux-thea/tools/build.py` (numéro de build, vérifié par `play-check.js`), commit, `git push`, puis `python3 ~/.openclaw/scripts/coolify-deploy.py cuisine` (Coolify construit depuis le dépôt ; pas de webhook).
-Le numéro de build s'affiche en bas à droite (accueil, fin) et en haut de la bande de l'ours en paysage / en bas à droite de la bande en portrait pendant une partie (`TheaKit.buildIn`, dans `show()`).
+La date du build s'affiche tout en haut à droite (kit), sur tous les écrans.
 
 <!-- COMMUN:DEBUT (bloc synchronisé depuis jeux-thea/docs/CLAUDE-commun.md, ne pas éditer ici) -->
 ## Consignes communes aux jeux de Théa

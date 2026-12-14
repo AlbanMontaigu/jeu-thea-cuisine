@@ -4,7 +4,7 @@
   <meta charset="utf-8">
 <script>/* thea.montaigu.org/<jeu> sans « / » final : les chemins relatifs partiraient vers l'accueil (14/12/2026) */
 if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);</script>
-<meta name="thea-build" content="20261214-1019-4b6a5d">
+<meta name="thea-build" content="20261214-1043-29461b">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -31,13 +31,12 @@ if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname +
 
   <!-- Écran de jeu -->
   <section id="game" class="screen">
-    <div class="topbar">
-      <button id="btn-home" class="round-btn" aria-label="Accueil">🏠</button>
-      <div id="progress" class="progress"></div>
-      <button id="btn-help" class="round-btn" aria-label="Montre-moi"><svg viewBox="0 0 100 100"><path d="M40 8 Q48 2 54 8 L56 46 Q62 40 70 44 Q78 42 82 50 Q90 50 90 60 L88 80 Q84 96 64 96 L50 96 Q36 96 30 84 L18 62 Q14 54 22 52 Q28 52 34 60 L36 64 L36 14 Q36 10 40 8Z" fill="#ffe0c2" stroke="#5b3a29" stroke-width="4" stroke-linejoin="round"/><path d="M56 46 L57 62 M70 44 L71 62" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/></svg></button>
-    </div>
-    <!-- Zone de jeu : l'ours a sa propre bande (à gauche en paysage, en bas en portrait),
-         les boutons 🌈/🔄 ont leurs coins réservés : rien ne passe dessous. -->
+    <!-- 🏠 et 👆 rangés dans la bande de l'ours (en haut en paysage, à droite en portrait) : la scène a toute la hauteur.
+         Pas de frise des étapes : seul l'ours (sa carte) montre l'étape en cours. -->
+    <button id="btn-home" class="round-btn" aria-label="Accueil">🏠</button>
+    <button id="btn-help" class="round-btn" aria-label="Montre-moi"><svg viewBox="0 0 100 100"><path d="M40 8 Q48 2 54 8 L56 46 Q62 40 70 44 Q78 42 82 50 Q90 50 90 60 L88 80 Q84 96 64 96 L50 96 Q36 96 30 84 L18 62 Q14 54 22 52 Q28 52 34 60 L36 64 L36 14 Q36 10 40 8Z" fill="#ffe0c2" stroke="#5b3a29" stroke-width="4" stroke-linejoin="round"/><path d="M56 46 L57 62 M70 44 L71 62" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/></svg></button>
+    <!-- Zone de jeu : l'ours a sa propre bande (à gauche en paysage, en bas en portrait), qui porte aussi
+         les boutons 🏠 👆 🌈 ⛶ 🔄 : rien ne passe dessous. -->
     <div class="play">
       <aside id="guide" class="guide hidden">
         <div id="bubble" class="bubble"></div>
