@@ -306,8 +306,8 @@ function drawDish(node, d) {
   node.classList.remove('bowl', 'pan', 'mold', 'plate', 'pot', 'sheet', 'glass', 'waffle'); node.classList.add('dish', d.type);
   const [fill, sauce] = node.querySelectorAll('.fill');
   [[fill, d.base, d.fs], [sauce, d.sauce, d.ss]].forEach(([f, b, s]) => {
-    const k = baseKey(b);
-    if (f.dataset.key !== k) { f.dataset.key = k; f.innerHTML = fillSVG(b); }
+    const k = baseKey(b) + '|' + d.type; // le dessin peut dépendre du plat (farine en tas dans le bol)
+    if (f.dataset.key !== k) { f.dataset.key = k; f.innerHTML = fillSVG(b, d.type); }
     f.style.setProperty('--fs', b ? s : 0);
   });
   const box = node.querySelector('.items');
@@ -356,6 +356,7 @@ function runStep(i) {
   game.step = i;
   const st = game.recipe.steps[i];
   Scope.run(() => STEPS[st.type](st, { dish: game.dish, dishEl: game.dishEl, redraw: () => drawDish(game.dishEl, game.dish), done: stepDone }));
+  layCounter();
 }
 
 function stepDone() {

@@ -70,10 +70,16 @@ const ART = {
     `<ellipse cx="40" cy="40" rx="7" ry="11" fill="#fff" opacity=".85"/>` +
     `<circle cx="62" cy="70" r="2" fill="#d9b48c"/><circle cx="56" cy="78" r="1.5" fill="#d9b48c"/>`,
 
+  /* œuf cru dans le bol, vu un peu de biais : blanc transparent et brillant (pas un œuf au plat), jaune bombé */
   'egg-cracked': () =>
-    `<path d="${blob(50, 50, 42, .13, 9, 4)}" fill="#fffef6" stroke="#e8dcc0" stroke-width="3"/>` +
-    `<circle cx="53" cy="52" r="19" fill="#ffc21a" stroke="#e59400" stroke-width="3"/>` +
-    `<ellipse cx="47" cy="45" rx="6" ry="4" fill="#fff" opacity=".75"/>`,
+    `<path d="M10 58 C8 40 30 30 50 31 C74 30 94 40 91 58 C89 74 70 80 50 79 C28 80 12 74 10 58 Z" fill="#ffffff" opacity=".42"/>` +
+    `<path d="M20 60 C20 48 36 42 52 42 C68 42 82 48 80 60 C78 70 64 73 50 73 C34 73 20 70 20 60 Z" fill="#ffffff" opacity=".3"/>` +
+    `<path d="M10 58 C8 40 30 30 50 31 C74 30 94 40 91 58 C89 74 70 80 50 79 C28 80 12 74 10 58 Z" fill="none" stroke="#ffffff" stroke-width="2.5" opacity=".95"/>` +
+    `<path d="M18 50 C24 40 36 36 46 36" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".95"/>` +
+    `<ellipse cx="53" cy="60" rx="19" ry="8" fill="#c9861c" opacity=".25"/>` +
+    `<circle cx="52" cy="50" r="19" fill="#ffb31a" stroke="#e08a00" stroke-width="2.5"/>` +
+    `<ellipse cx="45" cy="42" rx="6" ry="3.8" fill="#fff" opacity=".9" transform="rotate(-25 45 42)"/>` +
+    `<circle cx="59" cy="46" r="1.6" fill="#fff" opacity=".8"/>`,
 
   milk: () =>
     `<path d="M38 18 H62 V28 Q74 36 74 48 V86 Q74 93 67 93 H33 Q26 93 26 86 V48 Q26 36 38 28 Z" fill="#fff" ${S()}/>` +
@@ -276,13 +282,19 @@ const ART = {
 /* ================= CONTENU DES PLATS (fond) =================
    base = { kind, color, t }  (t = mélange ou cuisson, de 0 à 1) */
 const FILL = {
-  flour: () =>
-    `<path d="${blob(50, 50, 47, .07, 10, 1)}" fill="#ece2d0"/>` +
+  /* dans le bol vu de profil (contenu écrasé à .42) : un petit tas de farine blanche, poudreux, dessiné étiré en hauteur
+     pour qu'il garde sa bosse une fois écrasé (Alban, 14/12/2026 : la galette grise était illisible) ; ailleurs, vue du dessus */
+  flour: (b, type) => type === 'bowl'
+    ? `<path d="M5 54 C16 34 30 -26 50 -30 C70 -26 84 34 95 54 A45 45 0 0 1 5 54 Z" fill="#fffdf8" stroke="#e4d8c2" stroke-width="2.5"/>` +
+      `<path d="M50 -30 C70 -26 84 34 95 54 A45 45 0 0 1 58 98 C70 60 66 10 50 -30 Z" fill="#d8c9ad" opacity=".35"/>` +
+      `<path d="M44 -18 C36 0 28 30 24 50" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".9"/>` +
+      dots(43, 14, 4, 40, '#e2d4ba', 1.8, .9) + dots(44, 10, 4, 36, '#ffffff', 2.4, .9)
+    : `<path d="${blob(50, 50, 47, .07, 10, 1)}" fill="#ece2d0"/>` +
     `<path d="${blob(47, 46, 36, .09, 8, 3)}" fill="#f7f1e6"/>` +
     `<path d="${blob(43, 41, 21, .12, 7, 5)}" fill="#fffdf8"/>` + dots(41, 10, 10, 44, '#e2d5bd', 1.6),
   liquid: ({ color }) =>
     `<circle cx="50" cy="50" r="48" fill="${color}"/>` +
-    `<circle cx="50" cy="50" r="46" fill="none" stroke="${shade(color, -.12)}" stroke-width="3"/>` +
+    `<circle cx="50" cy="50" r="46.5" fill="none" stroke="${shade(color, -.07)}" stroke-width="2"/>` +
     `<ellipse cx="36" cy="30" rx="16" ry="6" fill="#fff" opacity=".45" transform="rotate(-25 36 30)"/>`,
   batter: ({ color, t = 1 }) =>
     FILL.liquid({ color }) +
@@ -325,7 +337,7 @@ const ITEM_REAL = {
   'apple-cube': .6, 'apple-soft': .6, 'apple-skin': .9, 'ice-vanilla': 1.45, 'ice-strawberry': 1.45, 'ice-chocolate': 1.45,
 };
 const ITEM_FOOT = {
-  'egg-cracked': 0.77, 'candle': 0.87, 'apple-slice': 0.76, 'apple-slice-baked': 0.76, 'apple-quarter': 0.58,
+  'egg-cracked': 0.81, 'candle': 0.87, 'apple-slice': 0.76, 'apple-slice-baked': 0.76, 'apple-quarter': 0.58,
   'honey-spot': 0.68, 'cheese-melted': 0.75, 'strawberry': 0.73, 'strawberry-half': 0.68, 'grape': 0.73,
   'cream-swirl': 0.68, 'tomato-quarter': 0.5, 'mushroom-slice': 0.68, 'sugar-pile': 0.66, 'cherry': 0.78,
   'carrot-shred': 0.65, 'banana-slice': 0.68, 'cheese-shred': 0.62, 'butter-cube': 0.54, 'choc-piece': 0.56,
@@ -372,7 +384,7 @@ function relief(inner, mode) {
   });
   return defs ? `<defs>${defs}</defs>${out}` : out;
 }
-function fillSVG(base) { return base ? svgWrap(relief(FILL[base.kind](base), 'fill')) : ''; }
+function fillSVG(base, type) { return base ? svgWrap(relief(FILL[base.kind](base, type), 'fill')) : ''; }
 /* Ingrédients peints (Gemini, détourés : art/ing/*.webp, sources dans art-src/) : la même image partout (étagère,
    carte de l'ours, barre d'étapes), l'ombre et le volume sont dans la peinture. Seulement des ingrédients de départ
    qui ne se posent jamais tels quels dans un plat (ITEM_FOOT inchangé) et qui ne changent pas d'état (pas l'œuf,

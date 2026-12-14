@@ -1,6 +1,6 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main. */
-const VERSION = 'cuisine-20261214-1139-4d5b92';
+const VERSION = 'cuisine-20261214-1317-4a9c4b';
 const FILES = [
   './', './index.html', './style.css', './art.js', './recipes.js', './steps.js', './gestes.js', './ustensiles.js', './game.js', './thea-kit.js',
   './vendor/gsap.min.js', './vendor/Draggable.min.js', './vendor/MotionPathPlugin.min.js', './vendor/confetti.browser.js',

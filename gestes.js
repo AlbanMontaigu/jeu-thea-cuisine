@@ -21,7 +21,7 @@ Object.assign(STEPS, {
     let count = 0, busy = false;
     const ask = () => { card(['egg', 'arrow', dish.type + '-icon', { dots: st.n }]); cardCount(count); Cue.set({ from: sh.next, to: () => dishEl }); };
     const sh = shelfOf(st, 'egg', { target: () => dishEl, canStart: () => !busy, drop: (ing, p, from) => { busy = true; onRim(from); } });
-    { const { W, H } = stageSize(), size = Math.max(22, Math.min(42, H - 16, W - 6));
+    { const { W, H } = stageSize(), size = Math.max(22, Math.min(34, H - 16, W - 6));
       putDish(dishEl, W / 2, Math.max((H + 8) / 2, H - size / 2 - 8), size); }
     ask();
 

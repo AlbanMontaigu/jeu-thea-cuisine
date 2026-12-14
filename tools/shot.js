@@ -1,5 +1,5 @@
 // Captures pour relecture des graphismes : node tools/shot.js [dossier] [--tag avant]
-// accueil, début des crêpes (étagère + bol), découpe (fruits), plaque (crêpes), four (gâteau), fin ; tablette paysage + portrait, téléphone portrait (S25+, 384×832).
+// accueil, début des crêpes (étagère + bol), bol farine + œufs (lait), bol à mélanger, découpe (fruits), plaque (crêpes), four (gâteau), fin ; tablette paysage + portrait, téléphone portrait (S25+, 384×832).
 // --only telephone[,portrait,paysage] : un seul format.
 const path = require('path'), fs = require('fs'), http = require('http');
 const { chromium } = require('playwright-core');
@@ -16,7 +16,9 @@ const server = http.createServer((req, res) => {
 });
 // [nom, recette, étape] ; étape -1 = écran de fin
 // prep : plat dans l'état de l'étape (on saute les étapes d'avant) ; then : classes ajoutées à l'appareil pour voir l'état « allumé »
-const CASES = [['recette', 'crepes', 0], ['decoupe', 'fruits', 0],
+const EGGS = [{ art: 'egg-cracked', x: 42, y: 46, s: .85, r: -10 }, { art: 'egg-cracked', x: 60, y: 56, s: .85, r: 20 }];
+const CASES = [['recette', 'crepes', 0], ['bol-lait', 'crepes', 2, { type: 'bowl', base: { kind: 'flour' }, fs: .55, items: EGGS }],
+  ['bol-pate', 'crepes', 3, { type: 'bowl', base: { kind: 'liquid', color: '#fbf6ea' }, fs: .92, items: EGGS }], ['decoupe', 'fruits', 0],
   ['plaque', 'crepes', 5, { type: 'pan', base: { kind: 'crepe', t: 0 }, fs: .94 }, '.stove:on'],
   ['four', 'gateau', 6, { type: 'mold', base: { kind: 'cake', t: 0 }, fs: .94 }],
   ['four-chaud', 'gateau', 6, { type: 'mold', base: { kind: 'cake', t: 0 }, fs: .94 }, '.oven:on'], ['fin', 'gateau', -1]];
@@ -30,7 +32,7 @@ const CASES = [['recette', 'crepes', 0], ['decoupe', 'fruits', 0],
     await p.screenshot({ path: path.join(OUT, `${TAG}${tag}-accueil.png`) });
     for (const [name, id, i, prep, then] of (tag === 'telephone' ? CASES.filter(c => c[0] !== 'four-chaud') : CASES)) {
       await p.evaluate(([id, i, prep]) => { const r = RECIPES.find(r => r.id === id); startRecipe(r);
-        if (prep) Object.assign(game.dish, JSON.parse(JSON.stringify(prep)));
+        if (prep) Object.assign(game.dish, newDish(JSON.parse(JSON.stringify(prep))));
         if (i > 0) runStep(i); if (i < 0) finish(); }, [id, i, prep]);
       if (then) { await p.waitForTimeout(700); await p.evaluate(t => { const [sel, c] = t.split(':'); document.querySelector('#stage ' + sel).classList.add(c); }, then); }
       await p.waitForTimeout(1600);

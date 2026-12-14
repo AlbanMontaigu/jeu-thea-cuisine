@@ -47,6 +47,19 @@ function screenToSpot(node, p, maxR = 28) {
   if (d > maxR) { x *= maxR / d; y *= maxR / d; }
   return { x: 50 + x, y: 50 + y };
 }
+/* Le dessus du plan de travail (.stage::before) monte jusque derrière ce qui est posé dessus : un objet debout (bol, four,
+   râpe…) y pose sa base, un objet à plat vu du dessus (assiette, planche) y est en entier ; au moins 18 vmin.
+   En % de la scène (--counter) : il suit un redimensionnement comme le reste. Appelé après la mise en place d'une étape. */
+const UPRIGHT = '.dish.bowl, .dish.glass, .oven, .stove, .grater, .juicer, .peel-veg, .ingredient.loose:not(.on-dish)';
+function layCounter() {
+  const { H } = stageSize(); let top = H - 18;
+  for (const n of stage.children) {
+    const b = n.box; if (!b) continue;
+    if (n.matches(UPRIGHT)) top = Math.min(top, b.cy + b.h / 2 - 7);
+    else if (n.matches('.dish, .board')) top = Math.min(top, b.cy - b.h / 2 - 3);
+  }
+  stage.style.setProperty('--counter', Math.min(100, (H - Math.max(0, top)) / H * 100).toFixed(1) + '%');
+}
 /* {x, y} px → position left/top (les outils et le pivot sont placés en left/top, leur transform reste au CSS) */
 const lt = p => ({ left: p.x, top: p.y });
 const nearest = (list, p) => list.reduce((a, b) => (Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a));
@@ -133,8 +146,9 @@ const STEPS = {
         if (count === st.n) { Cue.clear(); later(.6, ctx.done); }
       });
     } });
-    // le plat posé sur le plan de travail, au plus près du meuble (glisser court) ; scène haute (portrait) : plus grand
-    { const { W, H } = stageSize(), size = Math.max(22, Math.min(H > 90 ? 64 : 44, H - 6, W - 6));
+    // le plat posé sur le plan de travail, au plus près du meuble (glisser court) ; scène haute (portrait) : un peu plus grand
+    // (Alban, 14/12/2026 : bol réduit d'un tiers, il mangeait la moitié de l'écran du téléphone)
+    { const { W, H } = stageSize(), size = Math.max(22, Math.min(H > 90 ? 44 : 34, H - 6, W - 6));
       putDish(dishEl, W / 2, Math.max(H / 2, H - size / 2 - 8), size); }
     card([st.src, 'arrow', dish.type + '-icon'].concat(st.n > 1 ? [{ dots: st.n }] : []));
     Cue.set({ from: sh.next, to: () => dishEl });
@@ -193,7 +207,7 @@ const STEPS = {
     const { dish, dishEl } = ctx;
     stage.appendChild(dishEl); ctx.redraw();
     const ring = el('div', 'mix-ring', '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="bg"/><circle cx="50" cy="50" r="46" class="fg" pathLength="100"/></svg>');
-    { const { W, H } = stageSize(), s = Math.min(54, H - 16, W - 16);
+    { const { W, H } = stageSize(), s = Math.min(42, H - 16, W - 16);
       putDish(dishEl, W / 2, H / 2, s); ring.style.width = ring.style.height = (s + 12) + 'vmin'; putAt(ring, W / 2, H / 2, s + 12, s + 12); }
     stage.insertBefore(ring, dishEl);
     const fg = ring.querySelector('.fg');

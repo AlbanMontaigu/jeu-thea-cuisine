@@ -107,11 +107,13 @@ svg { display: block; overflow: visible; }
 .stage { position: relative; flex: 1; width: 100%; min-width: 0; min-height: 0; margin-top: calc(3vmin + max(9px, 1.4vmin)); }
 /* le dessus du plan de travail (peint, art/worktop.webp), au bas de la scène, d'un seul tenant avec le meuble dessous :
    les plats et appareils posés en bas de la scène sont dessus */
-.stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(16vmin, 42%, 40vmin); z-index: -1; pointer-events: none;
-  background: url(art/worktop.webp) center / 100% 100% no-repeat; }
-/* téléphone en portrait : la scène est haute et les appareils s'y empilent (couper, cuire) : le plan de travail, vu un peu
-   d'en haut, en prend presque toute la hauteur ; le mur garde le haut (casseroles, fenêtre) */
-@media (orientation: portrait) and (max-aspect-ratio: 3/5) { .stage::before { height: 80%; } }
+.stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--counter, clamp(16vmin, 42%, 40vmin)); z-index: -1; pointer-events: none;
+  /* bord du fond contre le mur (ombre douce), plus clair vers l'avant, planches de bois peintes (Gemini, art-src/p-worktop.txt) */
+  background: linear-gradient(to bottom, rgba(110,62,26,.5), rgba(110,62,26,.2) .5vmin, rgba(110,62,26,.08) 1.2vmin, transparent 3.5vmin),
+    linear-gradient(to bottom, rgba(120,70,30,.12), rgba(255,244,222,.15)),
+    url(art/worktop.webp) center bottom / 100% auto repeat-y; }
+/* hauteur : --counter, posée par layCounter() (steps.js) selon ce qui est dessus (téléphone en portrait, couper / cuire
+   l'un sous l'autre : presque toute la scène) ; le mur peint reste visible au-dessus, d'un seul tenant */
 
 /* L'ours et sa carte-image */
 .guide { position: relative; z-index: 5; flex: none; display: flex; pointer-events: none; }
@@ -218,7 +220,8 @@ svg { display: block; overflow: visible; }
 .dish.bowl { border-radius: 0; background: url(art/bowl.webp) center bottom / 100% auto no-repeat; }
 .dish.bowl::before { content: ""; position: absolute; left: 22%; right: 22%; bottom: -3%; height: 9%; z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, rgba(90,40,50,.3), rgba(90,40,50,0)); }
-.dish.bowl .fill { inset: auto; left: 14%; top: 5%; width: 72%; height: 72%; transform: scale(var(--fs, 0), calc(var(--fs, 0) * .42)); }
+.dish.bowl .fill { inset: auto; left: 8%; top: -1%; width: 84%; height: 84%; /* plein : l'ouverture ; moins plein : plus bas et plus étroit */
+  transform: translateY(calc((1 - var(--fs, 0)) * 12%)) scale(var(--fs, 0), calc(var(--fs, 0) * .42)); }
 .dish.bowl .fill.sauce { left: 20%; top: 11%; width: 60%; height: 60%; }
 .dish.bowl .items { inset: auto; left: 0; top: -9%; width: 100%; height: 100%; transform: scaleY(.42); }
 .dish.bowl .it { transform: translate(-50%, -50%) scaleY(2.381) rotate(var(--r, 0deg)) scale(var(--s, 1)); }
