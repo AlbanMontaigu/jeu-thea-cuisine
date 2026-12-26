@@ -48,7 +48,7 @@ const DISH = {
   pot:    { iw: 1.25, ix: -.125, ar: .714, cy: .27, k: .31, ow: .88, drop: .10 },
   sheet:  { iw: 1,    ix: 0,     ar: .425, cy: .77, k: .35, ow: .84, drop: 0 },
   coupe:  { iw: 1,    ix: 0,     ar: 1,    cy: .19, k: .26, ow: .86, drop: .04 },
-  glass:  { iw: .6,   ix: .2,    ar: 1.66, cy: .07, k: .17, ow: .52, drop: 0 },
+  glass:  { iw: .6,   ix: .2,    ar: 1.66, cy: .07, k: .17, ow: .52, drop: 0, fond: .88 },   // fond : verre transparent, ce qu'on verse coule jusqu'en bas
   waffle: { iw: 1,    ix: 0,     ar: .708, cy: .55, k: .52, ow: .86, drop: 0 },
 };
 const dishType = node => Object.keys(DISH).find(t => node.classList.contains(t)) || 'plate';
@@ -337,7 +337,7 @@ const STEPS = {
       putDish(dishEl, tx - lx * PS, lipY - ly * PS, PS); // place et taille : transition CSS de .dish.pouring
       // un filet de pâte tombe du bec jusqu'au fond du récipient (dessiné entre les deux)
       const stream = el('div', 'stream'), ax = vm(tx), ay = vm(lipY);
-      Object.assign(stream.style, { left: (ax - 12) + 'px', top: ay + 'px', height: Math.max(20, stagePt(tEl, .5, DISH[st.to].cy).y - ay) + 'px', // jusqu'au fond de l'ouverture
+      Object.assign(stream.style, { left: (ax - 12) + 'px', top: ay + 'px', height: Math.max(20, stagePt(tEl, .5, DISH[st.to].fond || DISH[st.to].cy).y - ay) + 'px', // jusqu'au fond de l'ouverture
         background: (dish.base && dish.base.color) || '#f3dc9c' });
       stage.insertBefore(stream, dishEl);
       gsap.timeline()

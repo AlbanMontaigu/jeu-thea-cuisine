@@ -1,6 +1,6 @@
 /* Mode hors ligne : les fichiers du jeu ; le code commun est dans thea-sw.js (source : jeux-thea).
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main. */
-const VERSION = 'cuisine-20261226-1329-e2c5fd';
+const VERSION = 'cuisine-20261226-1345-34fe43';
 const FILES = [
   './', './index.html', './style.css', './art.js', './recipes.js', './steps.js', './gestes.js', './ustensiles.js', './game.js', './thea-kit.js', './thea-sw.js',
   './vendor/gsap.min.js', './vendor/Draggable.min.js', './vendor/MotionPathPlugin.min.js', './vendor/confetti.browser.js',
