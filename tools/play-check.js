@@ -28,6 +28,9 @@ const server = http.createServer((req, res) => {
     const page = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: true });
     const errs = []; page.on('pageerror', e => errs.push(e.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
+    // mémoire des étoiles illisible : l'accueil montre quand même les recettes (il restait vide avant le 26/12/2026)
+    await page.evaluate(() => localStorage.setItem('thea-cuisine', '{abîmé')); await page.reload();
+    if (!(await page.evaluate(() => document.querySelectorAll('.recipe-card').length))) { console.log(`✗ ${w}x${h} accueil vide (mémoire illisible)`); bad++; }
     const C = sel => page.evaluate(s => { const n = document.querySelector(s); if (!n) return null; const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }, sel);
     const tapAt = async (x, y) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up(); };
     // on tape un objet arrivé à sa place : un plat qui glisse (transition CSS left/top) n'est plus sous le doigt

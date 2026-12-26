@@ -376,12 +376,16 @@ function stepDone() {
   later(1.5, () => (next < game.recipe.steps.length ? runStep(next) : finish()));
 }
 
+/* recettes déjà faites (étoile sur l'accueil) ; illisible ou absent = aucune */
+function readDone() {
+  try { return JSON.parse(localStorage.getItem('thea-cuisine')) || {}; } catch (e) { return {}; }
+}
 function finish() {
   clearAll();
   const r = game.recipe;
-  const done = JSON.parse(localStorage.getItem('thea-cuisine') || '{}');
+  const done = readDone();
   done[r.id] = (done[r.id] || 0) + 1;
-  localStorage.setItem('thea-cuisine', JSON.stringify(done));
+  try { localStorage.setItem('thea-cuisine', JSON.stringify(done)); } catch (e) { /* stockage plein ou absent : pas d'étoile, la fête a lieu */ }
 
   show('end');
   $('#end-title').textContent = `Bravo ${PRENOM} !`;
@@ -460,7 +464,7 @@ function goHome() {
 /* ====== Accueil : chaque carte montre le plat fini ====== */
 function buildHome() {
   $('#title-name').textContent = PRENOM;
-  const done = JSON.parse(localStorage.getItem('thea-cuisine') || '{}');
+  const done = readDone();
   const list = $('#recipe-list'); list.innerHTML = '';
   RECIPES.forEach((r, i) => {
     const c = el('button', 'recipe-card');
