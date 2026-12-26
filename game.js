@@ -221,7 +221,7 @@ function party() {
 /* Fait voler un dessin d'un point de l'écran à un autre, en arc (MotionPath).
    .then(fn) : fn est appelée à l'arrivée, jamais si l'étape a changé entre-temps. */
 function fly(name, from, to, { size = 14, dur = .65, endScale = 0.5, shelf = false } = {}) {
-  const f = el('div', 'flyer', art(name, shelf)); // shelf : part du meuble (image peinte, comme dans l'emplacement) fx.appendChild(f);
+  const f = el('div', 'flyer', art(name, shelf)); fx.appendChild(f); // shelf : part du meuble (image peinte, comme dans l'emplacement)
   f.style.width = f.style.height = size + 'vmin';
   const arrive = [];
   const lift = -Math.min(200, Math.abs(to.x - from.x) * 0.4 + 60);

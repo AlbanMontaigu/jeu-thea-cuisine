@@ -59,7 +59,7 @@ const server = http.createServer((req, res) => {
       if (ONLY.length && !ONLY.includes(id)) continue;
       const steps = await page.evaluate(id => { startRecipe(RECIPES.find(r => r.id === id)); return RECIPES.find(r => r.id === id).steps; }, id);
       await page.waitForTimeout(500);
-      let fail = null, tapChecked = false;
+      let fail = null, tapChecked = false, flyChecked = false;
       for (let i = 0; i < steps.length && !fail; i++) {
         const st = steps[i];
         for (let tries = 0; tries < 40; tries++) {
@@ -71,7 +71,12 @@ const server = http.createServer((req, res) => {
                 await tap(goodIngredient(st.src)); await page.waitForTimeout(700);
                 if (await page.evaluate(n => document.querySelectorAll('.ingredient.used').length !== n, before)) { fail = 'une tape a déplacé un ingrédient'; break; }
               }
-              await move(goodIngredient(st.src), '#stage > .dish'); await page.waitForTimeout(800); break;
+              await move(goodIngredient(st.src), '#stage > .dish');
+              if (!flyChecked) { // l'ingrédient lâché vole jusqu'au plat (vol perdu du 14/12 au 26/12/2026 : il n'était plus ajouté à #fx)
+                flyChecked = true;
+                if (!(await page.evaluate(() => document.querySelector('#fx .flyer')))) { fail = 'aucun vol visible vers le plat'; break; }
+              }
+              await page.waitForTimeout(800); break;
             case 'crack':
               if (await C('.egg-rim.in')) { await tap('.egg-rim.in'); await page.waitForTimeout(250); await tap('.egg-rim.in'); await page.waitForTimeout(1000); }
               else { await move(goodIngredient('egg'), '#stage > .dish'); await page.waitForTimeout(700); }
