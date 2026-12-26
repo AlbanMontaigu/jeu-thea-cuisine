@@ -265,6 +265,8 @@ function drag(node, { target, onDrop, canStart = () => true, stay = false }) {
     type: 'x,y', zIndexBoost: false, minimumMovement: 12,
     onPress: Scope.bind(() => { if (canStart()) gsap.to(node, { scale: 1.15, duration: .12 }); }),
     onClick: Scope.bind(() => (canStart() ? show() : back())),
+    // appui annulé par le système (paume, geste d'Android) : ni clic ni glisser, l'objet restait grossi
+    onRelease: Scope.bind(function (e) { if (!this.isDragging && /cancel/.test(e.type)) back(); }),
     onDragStart: Scope.bind(() => node.classList.add('dragging')),
     onDrag: Scope.bind(function () { const t = target(); hover(t && hitTest(this.pointerX, this.pointerY, t) ? t : null); }),
     onDragEnd: Scope.bind(function () {
