@@ -373,7 +373,7 @@ Object.assign(STEPS, {
     let app, knob = null, mini = null;
     if (isOven) {
       app = el('div', 'oven', '<div class="knobs"><span></span><span></span><span></span></div><div class="thermo"><i></i></div>' +
-        '<div class="door"><div class="handle"></div><div class="glass"><div class="inside"></div></div></div>');
+        '<div class="door"><div class="glass"><div class="inside"></div></div></div>');
     } else {
       app = el('div', 'stove', '<div class="burner"></div><div class="flames">' + art('flame') + art('flame') + art('flame') + '</div><div class="knob"></div>');
       knob = app.querySelector('.knob');

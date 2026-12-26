@@ -390,7 +390,6 @@ svg { display: block; overflow: visible; }
   transition: transform .5s; transform-origin: bottom;
 }
 .oven.open .door { transform: perspective(60vmin) rotateX(-70deg); }
-.oven .handle { display: none; }
 /* la vitre peinte reste visible ; ce qui cuit se voit à travers, la chaleur l'éclaire */
 .oven .glass { position: absolute; left: 13.4%; right: 12.5%; top: 23.6%; bottom: 16.7%; border-radius: 1.6vmin; overflow: hidden; }
 .oven .glass::before {

@@ -134,8 +134,8 @@ const Cue = {
      un outline-offset animé repeignait l'objet visé à chaque image. Un innerHTML de la cible les efface : draw() les remet. */
   mark(to) {
     if (this.target === to) { if (to && !to.querySelector(':scope > .cue-ring')) this.ring(to); return; }
-    if (this.target) { this.target.classList.remove('drop-target'); this.target.querySelectorAll(':scope > .cue-ring').forEach(r => r.remove()); }
-    this.target = to; if (to) { to.classList.add('drop-target'); this.ring(to); }
+    if (this.target) this.target.querySelectorAll(':scope > .cue-ring').forEach(r => r.remove());
+    this.target = to; if (to) this.ring(to);
   },
   ring(to) {
     if (getComputedStyle(to).position === 'static') to.style.position = 'relative';
@@ -395,7 +395,6 @@ function finish() {
   const d = clone(game.dish);
   const node = makeDishEl(); node.style.setProperty('--size', '40vmin');
   holder.appendChild(node); drawDish(node, d);
-  node.classList.add('drop-target');
   $('#end-stars').innerHTML = [0, 1, 2].map(i => `<span style="animation-delay:${0.4 + i * 0.3}s">${STAR('#ffd23f')}</span>`).join('');
   party();
 
@@ -418,7 +417,7 @@ function finish() {
     while (edge > 0 && eaten(50 + Math.cos(a) * edge, 50 + Math.sin(a) * edge)) edge -= 1;
     const c = edge + BR * .45, x = 50 + Math.cos(a) * c, y = 50 + Math.sin(a) * c; // la bouchée mord ~55 % de son rayon
     bites.push({ x, y, r: BR, a });
-    node.classList.remove('drop-target'); bump(node);
+    bump(node);
     { const s = spotToScreen(node, { x: 50 + Math.cos(a) * edge, y: 50 + Math.sin(a) * edge }); sparkle(s.x, s.y, 5); }
     d.items = d.items.filter(it => Math.hypot(it.x - x, it.y - y) > BR - 2);
     if (bites.length >= BITES) {

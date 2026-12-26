@@ -107,10 +107,10 @@ Object.assign(STEPS, {
     const fs0 = dish.base ? dish.fs : 0, n = st.n || 2;
     const ask = () => { phase = 'take'; card(['orange-half', 'arrow', 'juicer', { dots: n }]); cardCount(count); Cue.set({ from: sh.next, to: () => juicer }); };
     const sh = shelfOf(st, 'orange-half', { target: () => juicer, canStart: () => phase === 'take', drop: (ing, p, from) => onCone(from) });
-    { const { W, H } = stageSize(), sb = 0, A = H, J = 28;
-      if (W >= J + 34 + 16) { const D = Math.max(26, Math.min(40, A - 6, W - J - 20)), [jx, dx] = share([J, D], W), y = sb + A / 2;
+    { const { W, H } = stageSize(), J = 28;
+      if (W >= J + 34 + 16) { const D = Math.max(26, Math.min(40, H - 6, W - J - 20)), [jx, dx] = share([J, D], W);
         putAt(juicer, jx, H - 4 - J / 2, J, J); putDishOn(dishEl, dx, H - 4, D); } // posés côte à côte
-      else { const D = Math.max(24, Math.min(36, A - J - 8)), [jy, dy] = share([J, D], A); putAt(juicer, W / 2, sb + jy, J, J); putDish(dishEl, W / 2, sb + dy, D); } }
+      else { const D = Math.max(24, Math.min(36, H - J - 8)), [jy, dy] = share([J, D], H); putAt(juicer, W / 2, jy, J, J); putDish(dishEl, W / 2, dy, D); } }
     ask();
 
     const onCone = from => {
